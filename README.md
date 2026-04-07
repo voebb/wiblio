@@ -1,4 +1,4 @@
-# **Plugin Name** Plugin
+# **Zlb Community** Plugin
 
 **Plugin Summary**
 
