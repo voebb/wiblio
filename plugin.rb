@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-# name: zlb-community
+# name: ZLB Community
 # about: TODO
 # meta_topic_id: TODO
 # version: 0.0.1
-# authors: Discourse
+# authors: bitcrowd
 # url: TODO
 # required_version: 2.7.0
 

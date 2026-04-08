@@ -1,6 +1,6 @@
-# **ZLB Community** Plugin
+# ZLB Community Plugin
 
-This plugin enables community group features for discourse.
+This plugin enables community group features for Discourse.
 
 - Add an age checkbox to the registration form for confirming 18+
 
