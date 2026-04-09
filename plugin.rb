@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# name: ZLB Community
+# name: zlb-community
 # about: TODO
 # meta_topic_id: TODO
 # version: 0.0.1
