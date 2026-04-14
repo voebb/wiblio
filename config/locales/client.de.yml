@@ -1,0 +1,10 @@
+de:
+  admin_js:
+    admin:
+      site_settings:
+        categories:
+          zlb_community: "ZLB Community"
+  js:
+    zlb_community:
+      age_confirmation:
+        label: "Ich bestätige, älter als 18 Jahre zu sein."

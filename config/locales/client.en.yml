@@ -3,7 +3,8 @@ en:
     admin:
       site_settings:
         categories:
-          zlb_community: "Zlb Community"
+          zlb_community: "ZLB Community"
   js:
     zlb_community:
-      placeholder: placeholder
+      age_confirmation:
+        label: "I confirm that I am at least 18 years old."
