@@ -18,7 +18,7 @@ export default class AgeConfirmation extends Component {
   }
 
   <template>
-    <label>
+    <label ...attributes>
       <input
         type="checkbox"
         checked={{this.checked}}

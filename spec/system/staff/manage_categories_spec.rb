@@ -1,0 +1,221 @@
+# frozen_string_literal: true
+
+describe "Manage categories" do
+  fab!(:admin)
+  let(:category_page) { PageObjects::Pages::Category.new }
+
+  before { sign_in(admin) }
+
+  context "with the simplified category creation form" do
+    let(:form) { PageObjects::Components::FormKit.new(".form-kit") }
+
+    before { SiteSetting.enable_simplified_category_creation = true }
+
+    it "does not show a community group setting on the category form" do
+      category_page.visit_new_category
+
+      form.field("name").fill_in("Some Category")
+      category_page.toggle_advanced_settings
+      find(".edit-category-settings a").click
+
+      expect(page).not_to have_content("ZLB Community")
+
+      category_page.save_settings
+
+      expect(page).to have_current_path("/c/some-category/edit/general")
+
+      category = Category.find_by(name: "Some Category")
+      expect(category.custom_fields).to eq({})
+    end
+
+    context "with zlb_community plugin enabled" do
+      before { enable_current_plugin }
+
+      fab!(:knitters_group) { Fabricate(:group, name: "Tennis-Knitters") }
+      fab!(:marx_group) { Fabricate(:group, name: "Marx-Readers") }
+      let(:community_group_chooser) do
+        PageObjects::Components::SelectKit.new(
+          "[data-testid='community-group-settings'] .group-chooser",
+        )
+      end
+
+      it "allows to set a community group for a category" do
+        category_page.visit_new_category
+
+        # Create a new category
+        form.field("name").fill_in("Knit Category")
+
+        category_page.toggle_advanced_settings
+        find(".edit-category-settings a").click
+
+        expect(page).to have_content("ZLB Community")
+        community_group_chooser.select_row_by_name(knitters_group.name)
+        category_page.save_settings
+
+        expect(page).to have_current_path("/c/knit-category/edit/general")
+
+        category = Category.find_by(name: "Knit Category")
+        expect(category.custom_fields).to eq(
+          { "zlb_community_community_group_id" => knitters_group.id },
+        )
+        expect(category.community_group).to eq(knitters_group)
+
+        # Edit the category
+
+        # Field is pre-filled in the edit form
+        find(".edit-category-settings a").click
+        expect(community_group_chooser).to have_selected_value(knitters_group.id)
+
+        # Can be unset again
+        community_group_chooser.clear
+        community_group_chooser.send_keys(:escape) # to unfocus the field
+        expect(community_group_chooser).to have_no_selection
+        category_page.save_settings
+
+        category = Category.find_by(name: "Knit Category")
+        expect(category.custom_fields).to eq({})
+        expect(category.community_group).to be(nil)
+
+        # Now set a different group
+        expect(page).to have_content("ZLB Community")
+        community_group_chooser.select_row_by_name(marx_group.name)
+        category_page.save_settings
+
+        category = Category.find_by(name: "Knit Category")
+        expect(category.custom_fields).to eq(
+          { "zlb_community_community_group_id" => marx_group.id },
+        )
+        expect(category.community_group).to eq(marx_group)
+      end
+
+      it "does not allow to set the same group on multiple cateogries" do
+        Fabricate(
+          :category,
+          custom_fields: {
+            ZlbCommunity::COMMUNITY_GROUP_ID => knitters_group.id,
+          },
+        )
+
+        category_page.visit_new_category
+
+        form.field("name").fill_in("Knitters Category Copy")
+
+        category_page.toggle_advanced_settings
+        find(".edit-category-settings a").click
+
+        expect(page).to have_content("ZLB Community")
+        community_group_chooser.select_row_by_name(knitters_group.name)
+        category_page.save_settings
+
+        expect(page).to have_content("Community group has already been taken")
+        expect(Category.find_by(name: "Knitters Category Copy")).to be(nil)
+      end
+    end
+  end
+
+  context "with the legacy category creation form" do
+    before { SiteSetting.enable_simplified_category_creation = false }
+
+    it "does not show a community group setting on the category form" do
+      category_page.visit_new_category
+
+      category_page.find(".edit-category-tab-general input.category-name").fill_in(
+        with: "New Category",
+      )
+
+      category_page.click_setting_tab("settings")
+      expect(page).not_to have_content("ZLB Community")
+      expect(page).not_to have_css(".community-group-setting")
+      category_page.save_settings
+
+      expect(page).to have_current_path("/c/new-category/edit/general")
+
+      category = Category.find_by(name: "New Category")
+      expect(category.custom_fields).to eq({})
+    end
+
+    context "with the zlb_community plugin enabled" do
+      before { enable_current_plugin }
+
+      fab!(:knitters_group) { Fabricate(:group, name: "Tennis-Knitters") }
+      fab!(:marx_group) { Fabricate(:group, name: "Marx-Readers") }
+      let(:community_group_chooser) { PageObjects::Components::SelectKit.new(".group-chooser") }
+
+      it "allows to set a community group when creating a category" do
+        category_page.visit_new_category
+
+        category_page.find(".edit-category-tab-general input.category-name").fill_in(
+          with: "New Category",
+        )
+
+        category_page.click_setting_tab("settings")
+        within(".community-group-setting") do
+          expect(page).to have_css("h3", text: "ZLB Community")
+          community_group_chooser.select_row_by_name(knitters_group.name)
+        end
+        category_page.save_settings
+
+        expect(page).to have_current_path("/c/new-category/edit/general")
+
+        category = Category.find_by(name: "New Category")
+        expect(category.custom_fields).to eq(
+          { "zlb_community_community_group_id" => knitters_group.id },
+        )
+
+        # Edit the category
+        # change group
+        category_page.click_setting_tab("settings")
+        within(".community-group-setting") do
+          expect(page).to have_css("h3", text: "ZLB Community")
+          community_group_chooser.select_row_by_name(marx_group.name)
+        end
+        category_page.save_settings
+
+        category = Category.find_by(name: "New Category")
+        expect(category.custom_fields).to eq(
+          { "zlb_community_community_group_id" => marx_group.id },
+        )
+
+        # Unset the group
+        category_page.click_setting_tab("general")
+        category_page.find(".edit-category-tab-general input.category-name").fill_in(
+          with: "Orphaned Category",
+        )
+        category_page.click_setting_tab("settings")
+        within(".community-group-setting") do
+          expect(page).to have_css("h3", text: "ZLB Community")
+          community_group_chooser.clear
+        end
+        category_page.save_settings
+
+        category = Category.find_by(name: "Orphaned Category")
+        expect(category.custom_fields).to eq({})
+      end
+
+      it "does not allow to set the same group on multiple cateogries" do
+        Fabricate(
+          :category,
+          custom_fields: {
+            ZlbCommunity::COMMUNITY_GROUP_ID => knitters_group.id,
+          },
+        )
+
+        category_page.visit_new_category
+
+        category_page.find(".edit-category-tab-general input.category-name").fill_in(
+          with: "Knitters Category Copy",
+        )
+
+        category_page.click_setting_tab("settings")
+        within(".community-group-setting") do
+          expect(page).to have_css("h3", text: "ZLB Community")
+          community_group_chooser.select_row_by_name(knitters_group.name)
+        end
+        category_page.save_settings
+
+        expect(page).to have_content("Community group has already been taken")
+        expect(Category.find_by(name: "Knitters Category Copy")).to be(nil)
+      end
+    end
+  end
+end

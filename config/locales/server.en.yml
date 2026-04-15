@@ -1,1 +1,6 @@
 en:
+  activerecord:
+    errors:
+      models:
+        category:
+          community_group_id_taken: "ZLB Community: Community group has already been taken."

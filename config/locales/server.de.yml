@@ -1,0 +1,6 @@
+de:
+  activerecord:
+    errors:
+      models:
+        category:
+          community_group_id_taken: "ZLB Community: Community Gruppe ist bereits vergeben."

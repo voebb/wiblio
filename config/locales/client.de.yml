@@ -8,3 +8,6 @@ de:
     zlb_community:
       age_confirmation:
         label: "Ich bestätige, älter als 18 Jahre zu sein."
+      category_setting:
+        title: "ZLB Community"
+        community_group: "Community Gruppe"

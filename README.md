@@ -22,6 +22,10 @@ From the root of the `discourse` repo, run:
 
 Visit http://localhost:4200/tests to run JavaScript acceptance tests in the browser.
 
+#### System tests
+
+To run system tests in a headfull browser for debugging, set `PLAYWRIGHT_HEADLESS=0`.
+
 ### Linting & Formatting
 
 From the root of the `discourse` repo, run:

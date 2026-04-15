@@ -12,10 +12,18 @@ enabled_site_setting :zlb_community_enabled
 
 module ::ZlbCommunity
   PLUGIN_NAME = "zlb-community"
+  COMMUNITY_GROUP_ID = "zlb_community_community_group_id"
 end
 
 require_relative "lib/zlb_community/engine"
 
 after_initialize do
   # Code which should run after Rails has finished booting
+  register_category_custom_field_type(ZlbCommunity::COMMUNITY_GROUP_ID, :integer)
+
+  reloadable_patch { Category.include(ZlbCommunity::CategoryExtension) }
+
+  on(:category_created) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }
+
+  on(:category_updated) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }
 end

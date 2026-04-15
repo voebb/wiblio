@@ -8,3 +8,6 @@ en:
     zlb_community:
       age_confirmation:
         label: "I confirm that I am at least 18 years old."
+      category_setting:
+        title: "ZLB Community"
+        community_group: "Community group"
