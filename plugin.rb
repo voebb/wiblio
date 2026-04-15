@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
 # name: zlb-community
-# about: TODO
+# about: Enhances Discourse with community group features.
 # meta_topic_id: TODO
 # version: 0.0.1
 # authors: bitcrowd
-# url: TODO
+# url: https://github.com/bitcrowd/zlb-community
 # required_version: 2.7.0
 
 enabled_site_setting :zlb_community_enabled
