@@ -66,5 +66,56 @@ RSpec.describe ZlbCommunity::DashboardController do
         expect(response.status).to eq(200)
       end
     end
+
+    context "with a private category" do
+      fab!(:user)
+
+      context "when permission group is the community group" do
+        fab!(:category) { Fabricate(:private_category, group:) }
+
+        it "returns 200 for user with access" do
+          # User still also needs to be a community member
+          group.add(user)
+          sign_in(user)
+
+          get "/zlb-community/c/#{category.id}/dashboard.json"
+          expect(response.status).to eq(200)
+          expect(response.parsed_body["category"]["id"]).to eq(category.id)
+        end
+      end
+
+      context "when permission group is a different group" do
+        fab!(:category) { Fabricate(:private_category, group: Fabricate(:group)) }
+
+        it "returns 404" do
+          # User still also needs to be a community member
+          group.add(user)
+          sign_in(user)
+
+          get "/zlb-community/c/#{category.id}/dashboard.json"
+          expect(response.status).to eq(404)
+        end
+      end
+    end
+  end
+
+  describe "GET /zlb-community/c/:category_id/dashboard.html" do
+    fab!(:user)
+
+    before do
+      group.add(user)
+      sign_in(user)
+    end
+
+    it "stores preloaded category" do
+      get "/zlb-community/c/#{category.id}/dashboard.html"
+      expect(response.status).to eq(200)
+
+      expect(response.body).to have_tag("div#data-preloaded") do |element|
+        json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
+        dashboard_store = JSON.parse(json["zlb-community-dashboard"])
+        expect(dashboard_store["category"]["id"]).to eq(category.id)
+      end
+    end
   end
 end
