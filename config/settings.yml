@@ -1,4 +1,4 @@
-zlb_community:
+plugins:
   zlb_community_enabled:
     default: false
     client: true

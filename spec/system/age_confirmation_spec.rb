@@ -34,7 +34,7 @@ RSpec.describe "Adds an age-confirmation" do
 
     invite_form.click_create_account
 
-    expect(page).to have_content("Welcome to Discourse")
+    expect(page).to have_content("Yay, you’ve been invited!")
   end
 
   it "adds the age-check to the registration" do

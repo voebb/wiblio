@@ -21,7 +21,11 @@ after_initialize do
   # Code which should run after Rails has finished booting
   register_category_custom_field_type(ZlbCommunity::COMMUNITY_GROUP_ID, :integer)
 
-  reloadable_patch { Category.include(ZlbCommunity::CategoryExtension) }
+  reloadable_patch do
+    Category.include(ZlbCommunity::CategoryExtension)
+    Group.include(ZlbCommunity::GroupExtension)
+    InvitesController.prepend(ZlbCommunity::InviteShowExtension)
+  end
 
   on(:category_created) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }
 

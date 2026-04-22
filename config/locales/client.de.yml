@@ -6,6 +6,11 @@ de:
           zlb_community: "ZLB Community"
   js:
     zlb_community:
+      invite:
+        your_community: Deine Community
+        welcome_invite_markdown: |
+          Willkommen bei **wiblio**. Deine Plattform für Austausch und Zusammenarbeit – *bereitgestellt von deinen öffentlichen Bibiliotheken Berlins*
+
       age_confirmation:
         label: "Ich bestätige, älter als 18 Jahre zu sein."
       category_setting:
