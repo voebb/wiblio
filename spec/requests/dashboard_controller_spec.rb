@@ -87,13 +87,13 @@ RSpec.describe ZlbCommunity::DashboardController do
       context "when permission group is a different group" do
         fab!(:category) { Fabricate(:private_category, group: Fabricate(:group)) }
 
-        it "returns 404" do
+        it "returns 403" do
           # User still also needs to be a community member
           group.add(user)
           sign_in(user)
 
           get "/zlb-community/c/#{category.id}/dashboard.json"
-          expect(response.status).to eq(404)
+          expect(response.status).to eq(403)
         end
       end
     end

@@ -10,6 +10,8 @@
 
 enabled_site_setting :zlb_community_enabled
 
+register_asset "stylesheets/common/zlb-community.scss"
+
 module ::ZlbCommunity
   PLUGIN_NAME = "zlb-community"
   COMMUNITY_GROUP_ID = "zlb_community_community_group_id"
@@ -30,6 +32,7 @@ after_initialize do
     Group.include(ZlbCommunity::GroupExtension)
     User.include(ZlbCommunity::UserExtension)
     InvitesController.prepend(ZlbCommunity::InviteShowExtension)
+    InvitesController.include(ZlbCommunity::InvitesControllerExtension)
     ListController.include(ZlbCommunity::RedirectToCommunity)
     UserOption.prepend(ZlbCommunity::UserOptionExtension)
   end
@@ -41,6 +44,7 @@ after_initialize do
   add_to_serializer(:current_user, :default_community_category_id) do
     object.default_community_category&.id
   end
+  add_to_serializer(:current_user, :email_confirmed) { object.email_confirmed? }
   add_to_serializer(:group_show, :community_category_id) do
     object.category_community_group&.category_id
   end

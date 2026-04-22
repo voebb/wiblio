@@ -1,0 +1,151 @@
+# frozen_string_literal: true
+
+RSpec.describe ZlbCommunity::WelcomeController do
+  fab!(:group)
+  fab!(:category)
+
+  before do
+    SiteSetting.zlb_community_enabled = true
+    ZlbCommunity::CategoryCommunityGroup.create!(category:, group:)
+  end
+
+  describe "GET /zlb-community/c/:category_id/welcome.json" do
+    it "returns 403 for a non signed in user" do
+      get "/zlb-community/c/#{category.id}/welcome.json"
+      expect(response.status).to eq(403)
+    end
+
+    context "with a regular user" do
+      fab!(:user)
+
+      it "returns 403 for a user not in the community group" do
+        sign_in(user)
+        get "/zlb-community/c/#{category.id}/welcome.json"
+        expect(response.status).to eq(403)
+      end
+
+      it "returns 200 for a community group member" do
+        group.add(user)
+        sign_in(user)
+
+        get "/zlb-community/c/#{category.id}/welcome.json"
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["category"]).to eq(
+          { "id" => category.id, "name" => category.name },
+        )
+        expect(response.parsed_body["events"]).to eq([])
+      end
+    end
+
+    context "with current events happening" do
+      fab!(:user)
+      fab!(:event)
+      fab!(:other_event, :event)
+
+      before do
+        group.add(user)
+        sign_in(user)
+        allow(ZlbCommunity::CurrentCommunityEvents).to receive(:call).and_return(
+          [event, other_event],
+        )
+      end
+
+      it "includes the events in the response" do
+        get "/zlb-community/c/#{category.id}/welcome.json"
+        expect(response.status).to eq(200)
+        expect(response.parsed_body["category"]).to eq(
+          { "id" => category.id, "name" => category.name },
+        )
+        expect(response.parsed_body["events"]).to match(
+          [include(id: event.id), include(id: other_event.id)],
+        )
+      end
+    end
+
+    context "with an admin user" do
+      fab!(:staff_user, :admin)
+
+      before { sign_in(staff_user) }
+
+      it "returns 200 for admins" do
+        get "/zlb-community/c/#{category.id}/welcome.json"
+        expect(response.status).to eq(200)
+      end
+
+      it "returns 404 for a nonexistent category" do
+        get "/zlb-community/c/999999/welcome.json"
+        expect(response.status).to eq(404)
+      end
+
+      it "returns 404 for a category without a community group" do
+        category_without_group = Fabricate(:category)
+        get "/zlb-community/c/#{category_without_group.id}/welcome.json"
+        expect(response.status).to eq(404)
+      end
+    end
+
+    context "with a moderator user" do
+      fab!(:staff_user, :moderator)
+
+      it "returns 200 for moderators" do
+        sign_in(staff_user)
+
+        get "/zlb-community/c/#{category.id}/welcome.json"
+        expect(response.status).to eq(200)
+      end
+    end
+
+    context "with a private category" do
+      fab!(:user)
+
+      context "when permission group is the community group" do
+        fab!(:category) { Fabricate(:private_category, group:) }
+
+        it "returns 200 for user with access" do
+          group.add(user)
+          sign_in(user)
+
+          get "/zlb-community/c/#{category.id}/welcome.json"
+          expect(response.status).to eq(200)
+          expect(response.parsed_body["category"]).to eq(
+            { "id" => category.id, "name" => category.name },
+          )
+          expect(response.parsed_body["events"]).to eq([])
+        end
+      end
+
+      context "when permission group is a different group" do
+        fab!(:category) { Fabricate(:private_category, group: Fabricate(:group)) }
+
+        it "returns 403" do
+          group.add(user)
+          sign_in(user)
+
+          get "/zlb-community/c/#{category.id}/welcome.json"
+          expect(response.status).to eq(403)
+        end
+      end
+    end
+  end
+
+  describe "GET /zlb-community/c/:category_id/welcome.html" do
+    fab!(:user)
+
+    before do
+      group.add(user)
+      sign_in(user)
+    end
+
+    it "stores preloaded data" do
+      get "/zlb-community/c/#{category.id}/welcome.html"
+      expect(response.status).to eq(200)
+
+      expect(response.body).to have_tag("div#data-preloaded") do |element|
+        json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
+        welcome_store = JSON.parse(json["zlb-community-welcome"])
+        expect(welcome_store["events"]).to eq([])
+        expect(welcome_store["category"]).to eq({ "id" => category.id, "name" => category.name })
+      end
+    end
+  end
+end

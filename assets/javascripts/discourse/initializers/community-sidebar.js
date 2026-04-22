@@ -4,7 +4,6 @@ export default {
   name: "zlb-community-sidebar",
 
   initialize(container) {
-    const currentUser = container.lookup("service:current-user");
     const communityCategoryService = container.lookup(
       "service:community-category-service"
     );

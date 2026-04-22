@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 require "rails_helper"
-# frozen_string_literal: true
 
 RSpec.describe "Adds an age-confirmation" do
   let(:invite) { Fabricate(:invite, email: nil, email_token: nil) }
@@ -34,7 +33,8 @@ RSpec.describe "Adds an age-confirmation" do
 
     invite_form.click_create_account
 
-    expect(page).to have_content("Yay, you’ve been invited!")
+    expect(page).to have_content(I18n.t("js.invites.welcome_to", site_name: SiteSetting.title))
+    expect(page).to have_content("We sent an activation mail")
   end
 
   it "adds the age-check to the registration" do

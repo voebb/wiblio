@@ -4,7 +4,7 @@ class AddInviteWelcomeTranslations < ActiveRecord::Migration[8.0]
     TranslationOverride.find_or_create_by!(
       locale: "en",
       translation_key: "js.invites.welcome_to",
-    ) { |t| t.value = "Yay, you’ve been invited!" }
+    ) { |t| t.value = "Yay, you've been invited!" }
 
     TranslationOverride.find_or_create_by!(
       locale: "de",

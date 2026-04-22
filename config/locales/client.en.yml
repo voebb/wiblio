@@ -15,3 +15,11 @@ en:
       category_setting:
         title: "ZLB Community"
         community_group: "Community group"
+      welcome:
+        title: "You are in!"
+        community_name: "Your community: %{name}"
+        message: "Not only as part of your community but also as a pioneer of wiblio. Glad you're here <3"
+        email_message: "We sent you an email to verify your email address. You don't have to do that right now — your community is waiting for you!"
+        events_prompt: "There is currently an event happening, would you like to join?"
+        community_link: "Go to Community"
+        join_lobby: "Go to Lobby"
