@@ -18,13 +18,17 @@ end
 require_relative "lib/zlb_community/engine"
 register_asset "stylesheets/user_home.scss"
 
+register_asset "stylesheets/community-sidebar.scss"
+
 after_initialize do
   # Code which should run after Rails has finished booting
   register_category_custom_field_type(ZlbCommunity::COMMUNITY_GROUP_ID, :integer)
+  register_preloaded_category_custom_fields(ZlbCommunity::COMMUNITY_GROUP_ID)
 
   reloadable_patch do
     Category.include(ZlbCommunity::CategoryExtension)
     Group.include(ZlbCommunity::GroupExtension)
+    User.include(ZlbCommunity::UserExtension)
     InvitesController.prepend(ZlbCommunity::InviteShowExtension)
     ListController.include(ZlbCommunity::RedirectToCommunity)
     UserOption.prepend(ZlbCommunity::UserOptionExtension)
@@ -33,4 +37,11 @@ after_initialize do
   on(:category_created) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }
 
   on(:category_updated) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }
+
+  add_to_serializer(:current_user, :default_community_category_id) do
+    object.default_community_category&.id
+  end
+  add_to_serializer(:group_show, :community_category_id) do
+    object.category_community_group&.category_id
+  end
 end

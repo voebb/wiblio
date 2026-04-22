@@ -1,0 +1,60 @@
+import Service, { service } from "@ember/service";
+import Category from "discourse/models/category";
+
+const COMMUNITY_GROUP_CUSTOM_FIELD = "zlb_community_community_group_id";
+
+export default class CommunityCategoryService extends Service {
+  @service router;
+  @service discovery;
+  @service currentUser;
+
+  get communityCategoryId() {
+    return (
+      this.#fromDashboardRoute() ??
+      this.#fromCategoryRoute() ??
+      this.#fromGroupRoute() ??
+      this.#fromUser()
+    );
+  }
+
+  #fromDashboardRoute() {
+    if (this.router.currentRouteName !== "zlbCommunityDashboard") {
+      return null;
+    }
+    const categoryId = this.router.currentRoute?.attributes?.category?.id;
+    return categoryId ?? null;
+  }
+
+  #fromCategoryRoute() {
+    const category = this.discovery.category;
+    if (!category) {
+      return null;
+    }
+
+    if (category.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
+      return category.id;
+    }
+
+    if (category.parent_category_id) {
+      // findById is a synchronous lookup in already existing client data
+      const parent = Category.findById(category.parent_category_id);
+      if (parent?.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
+        return parent.id;
+      }
+    }
+
+    return null;
+  }
+
+  #fromGroupRoute() {
+    if (!this.router.currentRouteName?.startsWith("group.")) {
+      return null;
+    }
+    const group = this.router.currentRoute?.parent?.attributes;
+    return group?.community_category_id ?? null;
+  }
+
+  #fromUser() {
+    return this.currentUser?.default_community_category_id;
+  }
+}

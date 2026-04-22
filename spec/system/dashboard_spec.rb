@@ -6,11 +6,25 @@ RSpec.describe "Community Dashboard" do
   fab!(:category)
   let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
 
+  def expect_sidebar_restricted
+    expect(page).to have_css("[data-section-name='community-nav']")
+    %w[community categories].each do |item|
+      expect(page).not_to have_css("[data-section-name='#{item}']")
+    end
+  end
+
+  def expect_sidebar_not_restricted
+    %w[community categories].each do |item|
+      expect(page).to have_css("[data-section-name='#{item}']")
+    end
+  end
   shared_examples "renders the dashboard on root" do
     it "renders the dashboard on root" do
       visit "/"
       expect(page).to have_css("h1", text: category.name)
       expect(page).to have_current_path("/zlb-community/c/#{category.id}/dashboard")
+
+      expect_sidebar_restricted
     end
   end
 
@@ -18,12 +32,15 @@ RSpec.describe "Community Dashboard" do
     it "renders the dashboard" do
       visit "/zlb-community/c/#{category.id}/dashboard"
       expect(page).to have_css("h1", text: category.name)
+
+      expect_sidebar_restricted
     end
   end
 
   shared_examples "does not redirect to the community dashboard" do
     it "does not redirect to the community dashboard on root" do
       visit "/"
+
       expect(page).to have_css(".discourse-root")
       expect(page).not_to have_current_path("/zlb-community/c/#{category.id}/dashboard")
     end

@@ -1,0 +1,10 @@
+body.zlb-community-sidebar-restricted {
+  /* Core sidebar sections hidden for restricted users */
+  .sidebar-section {
+    display: none;
+  }
+
+  .sidebar-section[data-section-name="community-nav"] {
+    display: block;
+  }
+}
