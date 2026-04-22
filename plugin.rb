@@ -16,6 +16,7 @@ module ::ZlbCommunity
 end
 
 require_relative "lib/zlb_community/engine"
+register_asset "stylesheets/user_home.scss"
 
 after_initialize do
   # Code which should run after Rails has finished booting
@@ -25,6 +26,8 @@ after_initialize do
     Category.include(ZlbCommunity::CategoryExtension)
     Group.include(ZlbCommunity::GroupExtension)
     InvitesController.prepend(ZlbCommunity::InviteShowExtension)
+    ListController.include(ZlbCommunity::RedirectToCommunity)
+    UserOption.prepend(ZlbCommunity::UserOptionExtension)
   end
 
   on(:category_created) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }

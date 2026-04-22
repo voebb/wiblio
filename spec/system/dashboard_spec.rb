@@ -4,8 +4,41 @@ RSpec.describe "Community Dashboard" do
   fab!(:group)
   fab!(:user)
   fab!(:category)
+  let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
 
-  before { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
+  shared_examples "renders the dashboard on root" do
+    it "renders the dashboard on root" do
+      visit "/"
+      expect(page).to have_css("h1", text: category.name)
+      expect(page).to have_current_path("/zlb-community/c/#{category.id}/dashboard")
+    end
+  end
+
+  shared_examples "renders the community dashboard" do
+    it "renders the dashboard" do
+      visit "/zlb-community/c/#{category.id}/dashboard"
+      expect(page).to have_css("h1", text: category.name)
+    end
+  end
+
+  shared_examples "does not redirect to the community dashboard" do
+    it "does not redirect to the community dashboard on root" do
+      visit "/"
+      expect(page).to have_css(".discourse-root")
+      expect(page).not_to have_current_path("/zlb-community/c/#{category.id}/dashboard")
+    end
+  end
+
+  shared_examples "does not render the community dashboard" do
+    it "shows not found instead of the dashboard" do
+      visit "/zlb-community/c/#{category.id}/dashboard"
+      expect(page).to have_css(".page-not-found, .not-found-container")
+    end
+
+    include_examples "does not redirect to the community dashboard"
+  end
+
+  before { community }
 
   context "with zlb_community plugin enabled" do
     before { enable_current_plugin }
@@ -16,19 +49,34 @@ RSpec.describe "Community Dashboard" do
         sign_in(user)
       end
 
-      it "renders the dashboard" do
-        visit "/zlb-community/c/#{category.id}/dashboard"
-        expect(page).to have_css("h1", text: category.name)
+      include_examples "renders the community dashboard"
+      include_examples "renders the dashboard on root"
+
+      context "for a non community category" do
+        let(:community) { nil }
+
+        include_examples "does not render the community dashboard"
+      end
+
+      context "for an admin" do
+        fab!(:user) { Fabricate(:user, admin: true) }
+
+        include_examples "renders the community dashboard"
+        include_examples "does not redirect to the community dashboard"
+      end
+
+      context "for a moderator" do
+        fab!(:user) { Fabricate(:user, moderator: true) }
+
+        include_examples "renders the community dashboard"
+        include_examples "does not redirect to the community dashboard"
       end
     end
 
     context "for a non community user" do
       before { sign_in(user) }
 
-      it "shows not found for a user not in the group" do
-        visit "/zlb-community/c/#{category.id}/dashboard"
-        expect(page).to have_css(".page-not-found, .not-found-container")
-      end
+      include_examples "does not render the community dashboard"
     end
   end
 
@@ -39,10 +87,7 @@ RSpec.describe "Community Dashboard" do
         sign_in(user)
       end
 
-      it "renders not found page" do
-        visit "/zlb-community/c/#{category.id}/dashboard"
-        expect(page).to have_css("h1", text: "Oops! That page doesn’t exist or is private.")
-      end
+      include_examples "does not render the community dashboard"
     end
   end
 end
