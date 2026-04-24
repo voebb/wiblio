@@ -1,0 +1,58 @@
+:root {
+  --zlb-category-button-hover-background-color: var(--primary-low-mid);
+  --zlb-category-button-hover-border-color: var(--primary-high);
+  --zlb-category-button-hover-color: var(--primary);
+  --zlb-category-button-active-background-color: var(--primary-low);
+  --zlb-category-button-active-border-color: var(--primary-high);
+  --zlb-category-button-active-color: var(--primary);
+}
+
+.zlb-community-category-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--zlb-card-gap);
+  position: relative;
+  flex-shrink: 0;
+  width: max-content;
+  min-width: 0;
+  max-width: 100%;
+  height: min-content;
+  min-height: 0;
+  margin: 0;
+  padding: var(--zlb-card-padding);
+  border: 1px solid var(--zlb-card-border-color);
+  border-radius: var(--zlb-card-border-radius);
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  overflow-wrap: anywhere;
+  touch-action: manipulation;
+
+  &,
+  &:visited {
+    border-color: var(--zlb-card-border-color);
+    background-color: var(--zlb-card-background-color);
+    color: var(--primary);
+  }
+
+  &:hover,
+  &:focus-visible {
+    background-color: var(--zlb-category-button-hover-background-color);
+    border-color: var(--zlb-category-button-hover-border-color);
+    color: var(--zlb-category-button-hover-color);
+  }
+
+  &:active {
+    background-color: var(--zlb-category-button-active-background-color);
+    border-color: var(--zlb-category-button-active-border-color);
+    color: var(--zlb-category-button-active-color);
+  }
+}
+
+.zlb-community-category-button__description {
+  font-weight: normal;
+  overflow-wrap: anywhere;
+}

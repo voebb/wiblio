@@ -33,3 +33,7 @@ en:
           title: "[ZLB Community] Event Card"
         zlb_community_category_icon:
           title: "[ZLB Community] Category Icon"
+        zlb_community_card:
+          title: "[ZLB Community] Card"
+        zlb_community_category_button:
+          title: "[ZLB Community] Category Button"
