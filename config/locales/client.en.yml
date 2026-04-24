@@ -23,3 +23,13 @@ en:
         events_prompt: "There is currently an event happening, would you like to join?"
         community_link: "Go to Community"
         join_lobby: "Go to Lobby"
+      event_card:
+        time: "Time"
+    styleguide:
+      sections:
+        zlb_community_header:
+          title: "[ZLB Community] Header"
+        zlb_community_event_card:
+          title: "[ZLB Community] Event Card"
+        zlb_community_category_icon:
+          title: "[ZLB Community] Category Icon"

@@ -1,0 +1,9 @@
+:root {
+  --zlb-community-stack-gap: var(--space-4);
+}
+
+.stack {
+  display: grid;
+  align-content: start;
+  gap: var(--zlb-community-stack-gap);
+}

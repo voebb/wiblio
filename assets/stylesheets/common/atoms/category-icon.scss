@@ -1,0 +1,10 @@
+.zlb-community-category-icon {
+  display: inline-block;
+}
+
+.zlb-community-category-icon--square {
+  inline-size: 1em;
+  block-size: 1em;
+  font-size: var(--category-badge-size, 0.75em);
+  background: var(--category-badge-color);
+}

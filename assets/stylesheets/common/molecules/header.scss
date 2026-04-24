@@ -1,0 +1,29 @@
+@use "lib/viewport";
+
+.zlb-community-header {
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.zlb-community-header__title {
+  font-size: var(--zlb-header-title-font-size, var(--font-up-5));
+  line-height: var(--zlb-header-title-line-height, var(--line-height-medium));
+  margin: 0;
+
+  @include viewport.from(sm) {
+    font-size: var(--zlb-header-title-font-size-lg, var(--font-up-6));
+  }
+}
+
+.zlb-community-header__subtitle {
+  font-size: var(--zlb-header-subtitle-font-size, var(--font-up-1));
+  font-weight: var(
+    --zlb-header-subtitle-font-weight,
+    var(--heading-font-weight)
+  );
+  margin: 0;
+
+  @include viewport.from(sm) {
+    font-size: var(--zlb-header-subtitle-font-size-lg, var(--font-up-3));
+  }
+}

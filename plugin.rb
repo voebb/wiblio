@@ -10,7 +10,7 @@
 
 enabled_site_setting :zlb_community_enabled
 
-register_asset "stylesheets/common/zlb-community.scss"
+register_asset "stylesheets/common/index.scss"
 
 module ::ZlbCommunity
   PLUGIN_NAME = "zlb-community"
