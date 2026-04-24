@@ -30,7 +30,7 @@ RSpec.describe "Inviting into a community" do
   end
 
   context "when there is a community group linked to the invite" do
-    fab!(:group)
+    fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
     fab!(:category)
 
     before do
@@ -44,7 +44,17 @@ RSpec.describe "Inviting into a community" do
         "Welcome to wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
       )
 
-      expect(page).to have_content("Your Community: #{category.name}")
+      expect(page).to have_content("Your Community: drums-lover-group")
+    end
+
+    context "when the group has a full name" do
+      fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+
+      it "uses the full name as community name" do
+        invite_form.open(invite.invite_key)
+
+        expect(page).to have_content("Your Community: Drum Lovers Group")
+      end
     end
   end
 

@@ -44,14 +44,14 @@ export default <template>
       @title={{i18n "zlb_community.welcome.title"}}
       @subtitle={{i18n
         "zlb_community.welcome.community_name"
-        name=@model.category.name
+        name=@model.community.name
       }}
     />
     <Messages />
     <EventList @events={{@model.events}} />
     <LinkTo
       @route="zlbCommunityDashboard"
-      @model={{@model.category.id}}
+      @model={{@model.community.category_id}}
       class="btn btn-link"
     >
       {{icon "arrow-right"}}

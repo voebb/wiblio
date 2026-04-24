@@ -20,7 +20,23 @@ RSpec.describe InvitesController do
         expect(response.body).to have_tag("div#data-preloaded") do |element|
           json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
           community_info = JSON.parse(json["invite_communities"])
-          expect(community_info).to eq [{ "id" => category.id, "name" => category.name }]
+          expect(community_info).to eq [{ "category_id" => category.id, "name" => group.name }]
+        end
+      end
+
+      context "when the group has a full name" do
+        fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+        it "uses the full name as community name" do
+          get "/invites/#{invite.invite_key}"
+          expect(response.status).to eq(200)
+
+          expect(response.body).to have_tag("div#data-preloaded") do |element|
+            json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
+            community_info = JSON.parse(json["invite_communities"])
+            expect(community_info).to eq [
+                 { "category_id" => category.id, "name" => "Drum Lovers Group" },
+               ]
+          end
         end
       end
     end

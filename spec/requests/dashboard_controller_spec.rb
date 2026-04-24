@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe ZlbCommunity::DashboardController do
-  fab!(:group)
+  fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
   fab!(:category)
 
   before do
@@ -30,7 +30,21 @@ RSpec.describe ZlbCommunity::DashboardController do
 
         get "/zlb-community/c/#{category.id}/dashboard.json"
         expect(response.status).to eq(200)
-        expect(response.parsed_body["category"]["id"]).to eq(category.id)
+        expect(response.parsed_body["community"]["category_id"]).to eq(category.id)
+        expect(response.parsed_body["community"]["name"]).to eq("drums-lover-group")
+      end
+
+      context "when the group has a full name" do
+        fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+
+        it "uses the full name as community name" do
+          group.add(user)
+          sign_in(user)
+
+          get "/zlb-community/c/#{category.id}/dashboard.json"
+          expect(response.status).to eq(200)
+          expect(response.parsed_body["community"]["name"]).to eq("Drum Lovers Group")
+        end
       end
     end
 
@@ -80,7 +94,7 @@ RSpec.describe ZlbCommunity::DashboardController do
 
           get "/zlb-community/c/#{category.id}/dashboard.json"
           expect(response.status).to eq(200)
-          expect(response.parsed_body["category"]["id"]).to eq(category.id)
+          expect(response.parsed_body["community"]["category_id"]).to eq(category.id)
         end
       end
 
@@ -114,7 +128,24 @@ RSpec.describe ZlbCommunity::DashboardController do
       expect(response.body).to have_tag("div#data-preloaded") do |element|
         json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
         dashboard_store = JSON.parse(json["zlb-community-dashboard"])
-        expect(dashboard_store["category"]["id"]).to eq(category.id)
+        expect(dashboard_store["community"]["category_id"]).to eq(category.id)
+        expect(dashboard_store["community"]["name"]).to eq("drums-lover-group")
+      end
+    end
+
+    context "when the group has a full name" do
+      fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+
+      it "uses the full name for the community name" do
+        get "/zlb-community/c/#{category.id}/dashboard.html"
+        expect(response.status).to eq(200)
+
+        expect(response.body).to have_tag("div#data-preloaded") do |element|
+          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
+          dashboard_store = JSON.parse(json["zlb-community-dashboard"])
+          expect(dashboard_store["community"]["category_id"]).to eq(category.id)
+          expect(dashboard_store["community"]["name"]).to eq("Drum Lovers Group")
+        end
       end
     end
   end

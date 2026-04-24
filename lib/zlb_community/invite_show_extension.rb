@@ -8,7 +8,7 @@ module ZlbCommunity
           invite
             .groups
             .joins(:category_community_group)
-            .map { |g| { id: g.community_category.id, name: g.community_category.name } },
+            .map { |g| { category_id: g.community_category.id, name: g.name_full_preferred } },
         ),
       )
 

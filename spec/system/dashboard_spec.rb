@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe "Community Dashboard" do
-  fab!(:group)
+  fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
   fab!(:user)
   fab!(:category)
   let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
@@ -21,7 +21,7 @@ RSpec.describe "Community Dashboard" do
   shared_examples "renders the dashboard on root" do
     it "renders the dashboard on root" do
       visit "/"
-      expect(page).to have_css("h1", text: category.name)
+      expect(page).to have_css("h1", text: "drums-lover-group")
       expect(page).to have_current_path("/zlb-community/c/#{category.id}/dashboard")
 
       expect_sidebar_restricted
@@ -31,9 +31,20 @@ RSpec.describe "Community Dashboard" do
   shared_examples "renders the community dashboard" do
     it "renders the dashboard" do
       visit "/zlb-community/c/#{category.id}/dashboard"
-      expect(page).to have_css("h1", text: category.name)
+      expect(page).to have_css("h1", text: "drums-lover-group")
 
       expect_sidebar_restricted
+    end
+
+    context "when the group has a full name" do
+      fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+
+      it "uses the full name as community name" do
+        visit "/zlb-community/c/#{category.id}/dashboard"
+        expect(page).to have_css("h1", text: "Drum Lovers Group")
+
+        expect_sidebar_restricted
+      end
     end
   end
 

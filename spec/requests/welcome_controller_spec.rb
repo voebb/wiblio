@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe ZlbCommunity::WelcomeController do
-  fab!(:group)
+  fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
   fab!(:category)
 
   before do
@@ -30,10 +30,24 @@ RSpec.describe ZlbCommunity::WelcomeController do
 
         get "/zlb-community/c/#{category.id}/welcome.json"
         expect(response.status).to eq(200)
-        expect(response.parsed_body["category"]).to eq(
-          { "id" => category.id, "name" => category.name },
+        expect(response.parsed_body["community"]).to eq(
+          { "category_id" => category.id, "name" => "drums-lover-group" },
         )
         expect(response.parsed_body["events"]).to eq([])
+      end
+
+      context "when the group has a full name" do
+        fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+        it "uses the full name as community name" do
+          group.add(user)
+          sign_in(user)
+
+          get "/zlb-community/c/#{category.id}/welcome.json"
+          expect(response.status).to eq(200)
+          expect(response.parsed_body["community"]).to eq(
+            { "category_id" => category.id, "name" => "Drum Lovers Group" },
+          )
+        end
       end
     end
 
@@ -53,8 +67,8 @@ RSpec.describe ZlbCommunity::WelcomeController do
       it "includes the events in the response" do
         get "/zlb-community/c/#{category.id}/welcome.json"
         expect(response.status).to eq(200)
-        expect(response.parsed_body["category"]).to eq(
-          { "id" => category.id, "name" => category.name },
+        expect(response.parsed_body["community"]).to eq(
+          { "category_id" => category.id, "name" => "drums-lover-group" },
         )
         expect(response.parsed_body["events"]).to match(
           [include(id: event.id), include(id: other_event.id)],
@@ -107,8 +121,8 @@ RSpec.describe ZlbCommunity::WelcomeController do
 
           get "/zlb-community/c/#{category.id}/welcome.json"
           expect(response.status).to eq(200)
-          expect(response.parsed_body["category"]).to eq(
-            { "id" => category.id, "name" => category.name },
+          expect(response.parsed_body["community"]).to eq(
+            { "category_id" => category.id, "name" => "drums-lover-group" },
           )
           expect(response.parsed_body["events"]).to eq([])
         end
@@ -144,7 +158,25 @@ RSpec.describe ZlbCommunity::WelcomeController do
         json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
         welcome_store = JSON.parse(json["zlb-community-welcome"])
         expect(welcome_store["events"]).to eq([])
-        expect(welcome_store["category"]).to eq({ "id" => category.id, "name" => category.name })
+        expect(welcome_store["community"]).to eq(
+          { "category_id" => category.id, "name" => "drums-lover-group" },
+        )
+      end
+    end
+
+    context "when the group has a full name" do
+      fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+      it "uses the full name as community name" do
+        get "/zlb-community/c/#{category.id}/welcome.html"
+        expect(response.status).to eq(200)
+
+        expect(response.body).to have_tag("div#data-preloaded") do |element|
+          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
+          welcome_store = JSON.parse(json["zlb-community-welcome"])
+          expect(welcome_store["community"]).to eq(
+            { "category_id" => category.id, "name" => "Drum Lovers Group" },
+          )
+        end
       end
     end
   end

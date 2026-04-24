@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 RSpec.describe "Community Welcome Page" do
-  fab!(:group)
+  fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
   fab!(:category)
   fab!(:user)
   fab!(:inviter, :admin)
@@ -17,6 +17,7 @@ RSpec.describe "Community Welcome Page" do
     sign_in(user)
     visit "/zlb-community/c/#{category.id}/welcome"
     expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
+    expect(page).to have_css(".qa-header-subtitle", text: "Your community: drums-lover-group")
     expect(page).to have_content("We sent you an email to verify your email address")
     expect(page).to have_link("Go to Community", href: "/zlb-community/c/#{category.id}/dashboard")
     expect(page).to have_no_css(".qa-welcome-events")
@@ -27,9 +28,20 @@ RSpec.describe "Community Welcome Page" do
     sign_in(user)
     visit "/zlb-community/c/#{category.id}/welcome"
     expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
+    expect(page).to have_css(".qa-header-subtitle", text: "Your community: drums-lover-group")
     expect(page).to have_no_content("We sent you an email to verify your email address")
     expect(page).to have_link("Go to Community", href: "/zlb-community/c/#{category.id}/dashboard")
     expect(page).to have_no_css(".qa-welcome-events")
+  end
+
+  context "when the group has a full name" do
+    fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
+
+    it "uses the full name as community name" do
+      sign_in(user)
+      visit "/zlb-community/c/#{category.id}/welcome"
+      expect(page).to have_css(".qa-header-subtitle", text: "Your community: Drum Lovers Group")
+    end
   end
 
   context "when there is an upcoming event with a chat channel" do

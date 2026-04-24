@@ -21,7 +21,8 @@ export default class CommunityCategoryService extends Service {
     if (this.router.currentRouteName !== "zlbCommunityDashboard") {
       return null;
     }
-    const categoryId = this.router.currentRoute?.attributes?.category?.id;
+    const categoryId =
+      this.router.currentRoute?.attributes?.community?.category_id;
     return categoryId ?? null;
   }
 

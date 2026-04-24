@@ -17,9 +17,9 @@ module ::ZlbCommunity
 
     def welcome_data
       {
-        category: {
-          id: @category.id,
-          name: @category.name,
+        community: {
+          name: @group.name_full_preferred,
+          category_id: @category.id,
         },
         events: serialize_data(current_events, ZlbCommunity::EventSerializer, root: nil),
       }

@@ -1,3 +1,3 @@
 export default <template>
-  <h1>{{@model.category.name}}</h1>
+  <h1>{{@model.community.name}}</h1>
 </template>
