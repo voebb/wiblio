@@ -24,3 +24,8 @@ de:
         events_prompt: "There is currently an event happening, would you like to join?"
         community_link: "Zur Community"
         join_lobby: "Zur Lobby"
+      event_card:
+        time: "Zeitraum"
+      expander:
+        expand: "Ausklappen"
+        collapse: "Einklappen"

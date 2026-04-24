@@ -1,15 +1,16 @@
 // Base
-@import "base/normalize";
-@import "base/rich-text";
-@import "base/stack";
+@use "base/normalize";
+@use "base/rich-text";
+@use "base/stack";
 
 // Atoms
-@import "atoms/category-button";
-@import "atoms/category-icon";
-@import "atoms/icon-info";
+@use "atoms/category-button";
+@use "atoms/category-icon";
+@use "atoms/icon-info";
 
 // Molecules
-@import "molecules/card";
-@import "molecules/header";
+@use "molecules/card";
+@use "molecules/expander";
+@use "molecules/header";
 
 // Organisms

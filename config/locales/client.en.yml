@@ -25,15 +25,20 @@ en:
         join_lobby: "Go to Lobby"
       event_card:
         time: "Time"
+      expander:
+        expand: "Expand"
+        collapse: "Collapse"
     styleguide:
       sections:
-        zlb_community_header:
-          title: "[ZLB Community] Header"
-        zlb_community_event_card:
-          title: "[ZLB Community] Event Card"
         zlb_community_category_icon:
           title: "[ZLB Community] Category Icon"
         zlb_community_card:
           title: "[ZLB Community] Card"
         zlb_community_category_button:
           title: "[ZLB Community] Category Button"
+        zlb_community_event_card:
+          title: "[ZLB Community] Event Card"
+        zlb_community_expander:
+          title: "[ZLB Community] Expander"
+        zlb_community_header:
+          title: "[ZLB Community] Header"
