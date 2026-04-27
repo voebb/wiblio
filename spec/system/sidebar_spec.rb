@@ -1,0 +1,150 @@
+# frozen_string_literal: true
+
+RSpec.describe "Community Sidebar" do
+  fab!(:group)
+  fab!(:category)
+
+  let(:community) do
+    category.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID] = group.id
+    category.save_custom_fields
+    ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group)
+  end
+
+  def expect_sidebar_restricted
+    expect(page).to have_css("[data-section-name='community-nav']")
+    %w[community categories].each do |item|
+      expect(page).not_to have_css("[data-section-name='#{item}']")
+    end
+  end
+
+  def expect_sidebar_not_restricted
+    %w[community categories].each do |item|
+      expect(page).to have_css("[data-section-name='#{item}']")
+    end
+  end
+
+  before { community }
+
+  context "with zlb_community plugin enabled" do
+    before { enable_current_plugin }
+
+    context "for a community member" do
+      fab!(:user)
+
+      before do
+        group.add(user)
+        sign_in(user)
+      end
+
+      it "shows community sidebar when on community category page" do
+        visit "/c/#{category.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on community subcategory page" do
+        sub_category = Fabricate(:category, parent_category_id: category.id)
+
+        visit "/c/#{sub_category.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on group show page" do
+        visit "/g/#{group.name}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on community topic show page" do
+        topic = Fabricate(:topic_with_op, category:)
+
+        visit "/t/#{topic.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on community subcategory topic show page" do
+        sub_category = Fabricate(:category, parent_category_id: category.id)
+        topic = Fabricate(:topic_with_op, category: sub_category)
+
+        visit "/t/#{topic.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on user settings page" do
+        visit "/u/#{user.username}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar on any page" do
+        random_category = Fabricate(:category)
+        visit "/c/#{random_category.id}"
+
+        expect_sidebar_restricted
+      end
+    end
+
+    context "for a staff user" do
+      fab!(:admin)
+
+      before { sign_in(admin) }
+
+      it "shows community sidebar when on community category page" do
+        visit "/c/#{category.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on community subcategory page" do
+        sub_category = Fabricate(:category, parent_category_id: category.id)
+
+        visit "/c/#{sub_category.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on group show page" do
+        visit "/g/#{group.name}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on community topic show page" do
+        topic = Fabricate(:topic_with_op, category:)
+
+        visit "/t/#{topic.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows community sidebar when on community subcategory topic show page" do
+        sub_category = Fabricate(:category, parent_category_id: category.id)
+        topic = Fabricate(:topic_with_op, category: sub_category)
+
+        visit "/t/#{topic.id}"
+        expect_sidebar_restricted
+      end
+
+      it "shows main sidebar when on user settings page" do
+        visit "/u/#{admin.username}"
+        expect_sidebar_not_restricted
+      end
+
+      it "shows community sidebar on any non community page" do
+        random_category = Fabricate(:category)
+        visit "/c/#{random_category.id}"
+
+        expect_sidebar_not_restricted
+      end
+    end
+  end
+
+  context "with zlb_community plugin disabled" do
+    context "for a community member" do
+      fab!(:user)
+
+      before do
+        group.add(user)
+        sign_in(user)
+      end
+
+      it "does not show the community sidebar" do
+        visit "/c/#{category.id}"
+        expect_sidebar_not_restricted
+      end
+    end
+  end
+end

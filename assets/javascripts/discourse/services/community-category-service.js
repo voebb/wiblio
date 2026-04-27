@@ -13,6 +13,7 @@ export default class CommunityCategoryService extends Service {
       this.#fromDashboardRoute() ??
       this.#fromCategoryRoute() ??
       this.#fromGroupRoute() ??
+      this.#fromTopicRoute() ??
       this.#fromUser()
     );
   }
@@ -32,6 +33,33 @@ export default class CommunityCategoryService extends Service {
       return null;
     }
 
+    return this.#communityCategoryIdForCategory(category);
+  }
+
+  #fromGroupRoute() {
+    if (!this.router.currentRouteName?.startsWith("group.")) {
+      return null;
+    }
+    const group = this.router.currentRoute?.parent?.attributes;
+    return group?.community_category_id ?? null;
+  }
+
+  #fromTopicRoute() {
+    if (!this.router.currentRouteName?.startsWith("topic")) {
+      return null;
+    }
+
+    const topic = this.router.currentRoute?.parent?.attributes;
+    const category = topic?.category;
+
+    return category ? this.#communityCategoryIdForCategory(category) : null;
+  }
+
+  #fromUser() {
+    return this.currentUser?.default_community_category_id;
+  }
+
+  #communityCategoryIdForCategory(category) {
     if (category.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
       return category.id;
     }
@@ -45,17 +73,5 @@ export default class CommunityCategoryService extends Service {
     }
 
     return null;
-  }
-
-  #fromGroupRoute() {
-    if (!this.router.currentRouteName?.startsWith("group.")) {
-      return null;
-    }
-    const group = this.router.currentRoute?.parent?.attributes;
-    return group?.community_category_id ?? null;
-  }
-
-  #fromUser() {
-    return this.currentUser?.default_community_category_id;
   }
 }
