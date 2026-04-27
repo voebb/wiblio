@@ -5,16 +5,68 @@ import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 acceptance("ZLB Community | Dashboard", function (needs) {
   needs.user();
   needs.settings({ zlb_community_enabled: true });
+  needs.site({
+    categories: [
+      { id: 7, name: "Test Community", slug: "test-community" },
+      { id: 8, name: "Second Community", slug: "second-community" },
+    ],
+  });
   needs.pretender((server, helper) => {
     server.get("/zlb-community/c/7/dashboard.json", () => {
       return helper.response({
         community: { name: "Test Community", category_id: 7 },
       });
     });
+
+    server.get("/zlb-community/c/8/dashboard.json", () => {
+      return helper.response({
+        community: { name: "Second Community", category_id: 8 },
+      });
+    });
+
+    server.get("/zlb-community/c/9/dashboard.json", () => {
+      return helper.response({}, 500);
+    });
   });
 
   test("renders the dashboard header with community name", async function (assert) {
     await visit("/zlb-community/c/7/dashboard");
     assert.dom("h1").hasText("Test Community");
+  });
+
+  test("sets search context from the route params", async function (assert) {
+    await visit("/zlb-community/c/7/dashboard");
+
+    const search = this.container.lookup("service:search");
+
+    assert.strictEqual(search.searchContext?.id, 7);
+    assert.strictEqual(search.searchContext?.category?.id, 7);
+  });
+
+  test("updates search context when transitioning to another dashboard category", async function (assert) {
+    const search = this.container.lookup("service:search");
+
+    await visit("/zlb-community/c/7/dashboard");
+    await visit("/zlb-community/c/8/dashboard");
+
+    assert.strictEqual(search.searchContext?.id, 8);
+    assert.strictEqual(search.searchContext?.category?.id, 8);
+  });
+
+  test("clears search context when leaving the dashboard route", async function (assert) {
+    const search = this.container.lookup("service:search");
+
+    await visit("/zlb-community/c/7/dashboard");
+    await visit("/");
+
+    assert.strictEqual(search.searchContext, null);
+  });
+
+  test("does not leak search context when the dashboard load fails", async function (assert) {
+    const search = this.container.lookup("service:search");
+
+    await visit("/zlb-community/c/9/dashboard");
+
+    assert.strictEqual(search.searchContext, null);
   });
 });

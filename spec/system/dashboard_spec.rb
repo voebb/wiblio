@@ -66,6 +66,20 @@ RSpec.describe "Community Dashboard" do
     include_examples "does not redirect to the community dashboard"
   end
 
+  shared_examples "sets the dashboard category as the search context" do
+    let(:search_page) { PageObjects::Pages::Search.new }
+
+    it "sets the search context" do
+      visit "/zlb-community/c/#{category.id}/dashboard"
+
+      search_page.click_search_icon
+
+      first_option = all(".search-menu .results .search-menu-assistant-item")[0]
+
+      expect(first_option).to have_css(".badge-category__name", text: category.name)
+    end
+  end
+
   before { community }
 
   context "with zlb_community plugin enabled" do
@@ -79,6 +93,7 @@ RSpec.describe "Community Dashboard" do
 
       include_examples "renders the community dashboard"
       include_examples "renders the dashboard on root"
+      include_examples "sets the dashboard category as the search context"
 
       context "for a non community category" do
         let(:community) { nil }
