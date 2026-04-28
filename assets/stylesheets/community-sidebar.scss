@@ -4,7 +4,28 @@ body.zlb-community-sidebar-restricted {
     display: none;
   }
 
-  .sidebar-section[data-section-name="community-nav"] {
+  .sidebar-section:is(
+    [data-section-name="community-nav"],
+    [data-section-name="general-nav"]
+  ) {
     display: block;
   }
+
+  .sidebar-section[data-section-name="general-nav"] {
+    .sidebar-section-header-collapsable {
+      justify-content: space-between;
+      flex-direction: row-reverse;
+    }
+
+    .sidebar-section-header-text {
+      display: flex;
+      align-items: center;
+    }
+  }
+}
+
+.zlb-community-sidebar__logo {
+  width: var(--space-4);
+  height: var(--space-4);
+  padding-right: var(--space-2);
 }

@@ -34,3 +34,7 @@ de:
         calendar: "Kalender"
       calendar:
         title: "Kalender"
+      general_nav:
+        platform_news: Plattform-News
+        support: Support
+        feedback: Feedback

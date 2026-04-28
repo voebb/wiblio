@@ -33,6 +33,10 @@ en:
         calendar: "Calendar"
       calendar:
         title: "Calendar"
+      general_nav:
+        platform_news: Platform News
+        support: Support
+        feedback: Feedback
     styleguide:
       sections:
         zlb_community_category_icon:
