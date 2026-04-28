@@ -3,7 +3,7 @@
 RSpec.describe "Community Dashboard" do
   fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
   fab!(:user)
-  fab!(:category)
+  fab!(:category, :category_with_definition)
   let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
 
   def expect_sidebar_restricted
@@ -20,6 +20,7 @@ RSpec.describe "Community Dashboard" do
       expect(page).to have_css("[data-section-name='#{item}']")
     end
   end
+
   shared_examples "renders the dashboard on root" do
     it "renders the dashboard on root" do
       visit "/"
@@ -38,6 +39,14 @@ RSpec.describe "Community Dashboard" do
 
       visit "/zlb-community/c/#{category.id}/dashboard"
       expect(page).to have_css("h1", text: "drums-lover-group")
+
+      expect(page).to have_css(".qa-dashboard-pinned-topic")
+      expect(page).to have_css(".qa-dashboard-pinned-topic .topic-list-item", count: 1)
+      expect(page).to have_css(".qa-dashboard-pinned-topic .main-link", text: category.topic.title)
+      expect(page).to have_css(
+        ".qa-dashboard-pinned-topic .posters [data-user-card='#{category.topic.user.username}']",
+      )
+      expect(page).not_to have_css(".qa-dashboard-pinned-topic .category")
 
       expect_sidebar_restricted
       within("[data-section-name='general-nav']") do |general_nav|

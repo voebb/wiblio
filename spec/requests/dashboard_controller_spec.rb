@@ -2,7 +2,7 @@
 
 RSpec.describe ZlbCommunity::DashboardController do
   fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
-  fab!(:category)
+  fab!(:category, :category_with_definition)
 
   before do
     SiteSetting.zlb_community_enabled = true
@@ -32,6 +32,14 @@ RSpec.describe ZlbCommunity::DashboardController do
         expect(response.status).to eq(200)
         expect(response.parsed_body["community"]["category_id"]).to eq(category.id)
         expect(response.parsed_body["community"]["name"]).to eq("drums-lover-group")
+
+        topic = response.parsed_body["pinned_topic_list"]["topic_list"]["topics"].first
+        expect(topic["id"]).to eq(category.topic.id)
+        expect(topic["posters"]).to all(include("user_id"))
+
+        expect(response.parsed_body["pinned_topic_list"]["users"]).to all(
+          include("id", "username", "avatar_template"),
+        )
       end
 
       context "when the group has a full name" do
@@ -85,7 +93,7 @@ RSpec.describe ZlbCommunity::DashboardController do
       fab!(:user)
 
       context "when permission group is the community group" do
-        fab!(:category) { Fabricate(:private_category, group:) }
+        fab!(:category) { Fabricate(:private_category_with_definition, group:) }
 
         it "returns 200 for user with access" do
           # User still also needs to be a community member
@@ -130,6 +138,10 @@ RSpec.describe ZlbCommunity::DashboardController do
         dashboard_store = JSON.parse(json["zlb-community-dashboard"])
         expect(dashboard_store["community"]["category_id"]).to eq(category.id)
         expect(dashboard_store["community"]["name"]).to eq("drums-lover-group")
+
+        expect(dashboard_store["pinned_topic_list"]["users"]).to all(
+          include("id", "username", "avatar_template"),
+        )
       end
     end
 

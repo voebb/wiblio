@@ -15,6 +15,27 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     server.get("/zlb-community/c/7/dashboard.json", () => {
       return helper.response({
         community: { name: "Test Community", category_id: 7 },
+        pinned_topic_list: {
+          topic_list: {
+            topics: [
+              {
+                id: 42,
+                title: "About Test Community",
+                fancy_title: "About Test Community",
+                slug: "about-test-community",
+                posts_count: 1,
+                reply_count: 0,
+                like_count: 0,
+                views: 0,
+                bumped_at: "2024-01-01T00:00:00.000Z",
+                created_at: "2024-01-01T00:00:00.000Z",
+                posters: [],
+              },
+            ],
+          },
+          users: [],
+          primary_groups: [],
+        },
       });
     });
 
@@ -32,6 +53,14 @@ acceptance("ZLB Community | Dashboard", function (needs) {
   test("renders the dashboard header with community name", async function (assert) {
     await visit("/zlb-community/c/7/dashboard");
     assert.dom("h1").hasText("Test Community");
+  });
+
+  test("renders the pinned topic", async function (assert) {
+    await visit("/zlb-community/c/7/dashboard");
+    assert.dom(".topic-list-item").includesText("About Test Community");
+    assert
+      .dom(".qa-dashboard-pinned-topic .topic-list-item")
+      .exists({ count: 1 });
   });
 
   test("sets search context from the route params", async function (assert) {

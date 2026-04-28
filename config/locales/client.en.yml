@@ -41,6 +41,8 @@ en:
       sections:
         zlb_community_category_icon:
           title: "[ZLB Community] Category Icon"
+        zlb_community_dashboard_pinned_topic:
+          title: "[ZLB Community] Dashboard Pinned Topic"
         zlb_community_card:
           title: "[ZLB Community] Card"
         zlb_community_category_button:

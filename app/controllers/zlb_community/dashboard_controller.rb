@@ -2,6 +2,8 @@
 
 module ::ZlbCommunity
   class DashboardController < ZlbCommunity::BaseController
+    before_action :fetch_pinned_topic_list
+
     def index
       # As this will be used as the main landing page for users, where users might
       # often get to with a full HTML request (not a client side naviation = json request),
@@ -21,8 +23,31 @@ module ::ZlbCommunity
 
     private
 
+    def fetch_pinned_topic_list
+      return if @category&.topic_id.blank?
+
+      @pinned_topic_list =
+        TopicQuery.new(current_user, guardian: guardian).create_list(
+          :latest,
+          { preload_posters: true, unordered: true },
+          Topic.where(id: @category.topic_id),
+        )
+    end
+
+    def serialize_pinned_topic_list
+      return if @pinned_topic_list.blank?
+
+      serialize_data(@pinned_topic_list, TopicListSerializer, root: "topic_list")
+    end
+
     def index_data
-      { community: { name: @group.name_full_preferred, category_id: @category.id } }
+      {
+        community: {
+          name: @group.name_full_preferred,
+          category_id: @category.id,
+        },
+        pinned_topic_list: serialize_pinned_topic_list(),
+      }
     end
   end
 end
