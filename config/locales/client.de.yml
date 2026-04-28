@@ -29,3 +29,8 @@ de:
       expander:
         expand: "Ausklappen"
         collapse: "Einklappen"
+      sidebar:
+        dashboard: "Dashboard/Home"
+        calendar: "Kalender"
+      calendar:
+        title: "Kalender"

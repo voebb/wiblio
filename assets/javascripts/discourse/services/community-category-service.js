@@ -11,6 +11,7 @@ export default class CommunityCategoryService extends Service {
   get communityCategoryId() {
     return (
       this.#fromDashboardRoute() ??
+      this.#fromCalendarRoute() ??
       this.#fromCategoryRoute() ??
       this.#fromGroupRoute() ??
       this.#fromTopicRoute() ??
@@ -24,6 +25,14 @@ export default class CommunityCategoryService extends Service {
     }
     const categoryId =
       this.router.currentRoute?.attributes?.community?.category_id;
+    return categoryId ?? null;
+  }
+
+  #fromCalendarRoute() {
+    if (this.router.currentRouteName !== "zlbCommunityCalendar") {
+      return null;
+    }
+    const categoryId = this.router.currentRoute?.attributes?.category?.id;
     return categoryId ?? null;
   }
 

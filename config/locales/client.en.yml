@@ -28,6 +28,11 @@ en:
       expander:
         expand: "Expand"
         collapse: "Collapse"
+      sidebar:
+        dashboard: "Dashboard/Home"
+        calendar: "Calendar"
+      calendar:
+        title: "Calendar"
     styleguide:
       sections:
         zlb_community_category_icon:
