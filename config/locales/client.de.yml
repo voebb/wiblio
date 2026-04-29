@@ -32,6 +32,8 @@ de:
       sidebar:
         dashboard: "Dashboard/Home"
         calendar: "Kalender"
+        community_category: "Community-Kategorie"
+        forum: "Forum"
       calendar:
         title: "Kalender"
       general_nav:

@@ -1,5 +1,7 @@
 import { trustHTML } from "@ember/template";
 import { withPluginApi } from "discourse/lib/plugin-api";
+import DiscourseURL from "discourse/lib/url";
+import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
 
 export default {
@@ -100,7 +102,6 @@ export default {
 
           return class extends BaseCustomSidebarSection {
             name = "general-nav";
-            collapsable = true;
             collapsedByDefault = false;
 
             darkMediaQuery = () => {
@@ -152,6 +153,68 @@ export default {
                   ? [new FeedbackLink()]
                   : []),
               ];
+            }
+          };
+        }
+      );
+
+      api.addSidebarSection(
+        (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
+          const CommunitySubcategoryLink = class extends BaseCustomSidebarSectionLink {
+            route = "discovery.category";
+
+            constructor(subcategory) {
+              super(...arguments);
+              this.subcategory = subcategory;
+            }
+
+            get model() {
+              return `${Category.slugFor(this.subcategory)}/${this.subcategory.id}`;
+            }
+
+            get name() {
+              return `community-subcategory-${this.subcategory.id}`;
+            }
+
+            get title() {
+              return this.subcategory.descriptionText;
+            }
+
+            get text() {
+              return this.subcategory.displayName;
+            }
+          };
+
+          return class extends BaseCustomSidebarSection {
+            name = "forum";
+            text = i18n("zlb_community.sidebar.forum");
+
+            displaySection = true;
+
+            collapsedByDefault = true;
+
+            actionsIcon = "far-note-sticky";
+
+            get actions() {
+              const category = communityCategoryService.communityCategory;
+
+              if (!category) {
+                return [];
+              }
+
+              return [
+                {
+                  id: "community-category",
+                  title: i18n("zlb_community.sidebar.community_category"),
+                  action: () => DiscourseURL.routeTo(category.path),
+                },
+              ];
+            }
+
+            get links() {
+              return communityCategoryService.communitySubcategories.map(
+                (subcategory) => new CommunitySubcategoryLink(subcategory)
+              );
             }
           };
         }

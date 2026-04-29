@@ -11,6 +11,7 @@
 enabled_site_setting :zlb_community_enabled
 
 register_asset "stylesheets/common/index.scss"
+register_svg_icon "far-note-sticky"
 
 module ::ZlbCommunity
   PLUGIN_NAME = "zlb-community"

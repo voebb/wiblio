@@ -6,7 +6,8 @@ body.zlb-community-sidebar-restricted {
 
   .sidebar-section:is(
     [data-section-name="community-nav"],
-    [data-section-name="general-nav"]
+    [data-section-name="general-nav"],
+    [data-section-name="forum"]
   ) {
     display: block;
   }
@@ -20,6 +21,21 @@ body.zlb-community-sidebar-restricted {
     .sidebar-section-header-text {
       display: flex;
       align-items: center;
+    }
+  }
+
+  .sidebar-section[data-section-name="forum"] {
+    .sidebar-section-header-button {
+      opacity: 1;
+    }
+
+    .sidebar-section-header-collapsable {
+      justify-content: space-between;
+      flex-direction: row-reverse;
+    }
+
+    .sidebar-section-header-wrapper {
+      flex-direction: row-reverse;
     }
   }
 }

@@ -8,6 +8,18 @@ export default class CommunityCategoryService extends Service {
   @service discovery;
   @service currentUser;
 
+  get communityCategory() {
+    return Category.findById(this.communityCategoryId);
+  }
+
+  get communitySubcategories() {
+    return (
+      Category.list()?.filter(
+        (category) => category.parent_category_id === this.communityCategoryId
+      ) ?? []
+    );
+  }
+
   get communityCategoryId() {
     return (
       this.#fromDashboardRoute() ??

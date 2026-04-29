@@ -79,6 +79,28 @@ RSpec.describe "Community Sidebar" do
 
         expect_sidebar_restricted
       end
+
+      it "shows forum subcategories when expanding the forum section" do
+        sub_category = Fabricate(:category, parent_category_id: category.id, name: "Book Club")
+
+        visit "/c/#{category.id}"
+
+        expect(page).to have_css("[data-section-name='forum']")
+
+        expect(page).not_to have_link("Book Club", href: sub_category.url)
+
+        find("[data-section-name='forum'] .sidebar-section-header").click
+
+        expect(page).to have_link("Book Club", href: sub_category.url)
+      end
+
+      it "navigates to the community category from the forum section action" do
+        visit "/zlb-community/c/#{category.id}/dashboard"
+
+        find("[data-section-name='forum'] .sidebar-section-header-button").click
+
+        expect(page).to have_current_path(category.url)
+      end
     end
 
     context "for a staff user" do
