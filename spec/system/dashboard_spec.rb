@@ -21,13 +21,21 @@ RSpec.describe "Community Dashboard" do
     end
   end
 
-  shared_examples "renders the dashboard on root" do
+  shared_examples "redirects to community dashboard" do
     it "renders the dashboard on root" do
       visit "/"
       expect(page).to have_css("h1", text: "drums-lover-group")
       expect(page).to have_current_path("/zlb-community/c/#{category.id}/dashboard")
 
       expect_sidebar_restricted
+    end
+
+    it "links to the dashboard from logo" do
+      visit "/zlb-community/c/#{category.id}/dashboard"
+
+      expect(page).to have_css(
+        ".home-logo-wrapper-outlet a[href='/zlb-community/c/#{category.id}/dashboard'] #site-logo",
+      )
     end
   end
 
@@ -86,6 +94,12 @@ RSpec.describe "Community Dashboard" do
       expect(page).to have_css(".discourse-root")
       expect(page).not_to have_current_path("/zlb-community/c/#{category.id}/dashboard")
     end
+
+    it "links to discourse root from logo" do
+      visit "/"
+
+      expect(page).to have_css(".home-logo-wrapper-outlet a[href='/'] #site-logo")
+    end
   end
 
   shared_examples "does not render the community dashboard" do
@@ -123,7 +137,7 @@ RSpec.describe "Community Dashboard" do
       end
 
       include_examples "renders the community dashboard"
-      include_examples "renders the dashboard on root"
+      include_examples "redirects to community dashboard"
       include_examples "sets the dashboard category as the search context"
 
       context "for a non community category" do
