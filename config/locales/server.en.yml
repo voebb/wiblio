@@ -3,4 +3,4 @@ en:
     errors:
       models:
         category:
-          community_group_id_taken: "ZLB Community: Community group has already been taken."
+          community_group_id_taken: "The community group %{group_name} has already been assigned to the category %{category_name}. A group can only be assigned to one community at a time."

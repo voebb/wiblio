@@ -88,9 +88,10 @@ describe "Manage categories" do
         expect(category.community_group).to eq(marx_group)
       end
 
-      it "does not allow to set the same group on multiple cateogries" do
+      it "does not allow to set the same group on multiple categories" do
         Fabricate(
           :category,
+          name: "Other Category",
           custom_fields: {
             ZlbCommunity::COMMUNITY_GROUP_ID => knitters_group.id,
           },
@@ -107,7 +108,9 @@ describe "Manage categories" do
         community_group_chooser.select_row_by_name(knitters_group.name)
         category_page.save_settings
 
-        expect(page).to have_content("Community group has already been taken")
+        expect(page).to have_content(
+          "The community group Tennis-Knitters has already been assigned to the category Other Category. A group can only be assigned to one community at a time.",
+        )
         expect(Category.find_by(name: "Knitters Category Copy")).to be(nil)
       end
     end
@@ -195,6 +198,7 @@ describe "Manage categories" do
       it "does not allow to set the same group on multiple cateogries" do
         Fabricate(
           :category,
+          name: "Other Category",
           custom_fields: {
             ZlbCommunity::COMMUNITY_GROUP_ID => knitters_group.id,
           },
@@ -213,7 +217,9 @@ describe "Manage categories" do
         end
         category_page.save_settings
 
-        expect(page).to have_content("Community group has already been taken")
+        expect(page).to have_content(
+          "The community group Tennis-Knitters has already been assigned to the category Other Category. A group can only be assigned to one community at a time.",
+        )
         expect(Category.find_by(name: "Knitters Category Copy")).to be(nil)
       end
     end

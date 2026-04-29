@@ -31,28 +31,37 @@ RSpec.describe Category do
 
   describe "validations" do
     fab!(:user)
-    let(:group_id) { 123 }
-    let(:category) do
-      Fabricate(:category, custom_fields: { ZlbCommunity::COMMUNITY_GROUP_ID => group_id })
+    fab!(:group) { Fabricate(:group, full_name: "Drum Lovers Group") }
+
+    fab!(:category) do
+      Fabricate(
+        :category,
+        name: "Drums",
+        custom_fields: {
+          ZlbCommunity::COMMUNITY_GROUP_ID => group.id,
+        },
+      )
     end
 
     before { category }
 
     it "validates the uniqueness of the group ID across all categories" do
-      expect(category.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID]).to eq(group_id)
+      expect(category.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID]).to eq(group.id)
 
       duplicate =
         Fabricate.build(
           :category,
           user:,
           custom_fields: {
-            ZlbCommunity::COMMUNITY_GROUP_ID => group_id,
+            ZlbCommunity::COMMUNITY_GROUP_ID => group.id,
           },
         )
+
       expect(duplicate.valid?).to eq(false)
       expect(duplicate.errors.full_messages).to include(
-        "ZLB Community: Community group has already been taken.",
+        "The community group Drum Lovers Group has already been assigned to the category Drums. A group can only be assigned to one community at a time.",
       )
+
       other_community_category =
         Fabricate.build(
           :category,

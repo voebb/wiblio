@@ -18,13 +18,26 @@ module ::ZlbCommunity
         group_id = custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID]
         return unless group_id
 
-        is_duplicate =
+        existing_community_group =
           CategoryCustomField
             .where(name: ZlbCommunity::COMMUNITY_GROUP_ID, value: group_id.to_s)
             .where.not(category_id: id)
-            .exists?
+            .first
 
-        errors.add(:base, :community_group_id_taken) if is_duplicate
+        return unless existing_community_group
+
+        existing_category = Category.find_by(id: existing_community_group.category_id)
+        group_name = Group.find_by(id: group_id)&.name_full_preferred || group_id
+        category_name = existing_category&.name || existing_community_group.category_id
+
+        errors.add(
+          :base,
+          I18n.t(
+            "activerecord.errors.models.category.community_group_id_taken",
+            group_name:,
+            category_name:,
+          ),
+        )
       end
     end
   end
