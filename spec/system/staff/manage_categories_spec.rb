@@ -15,10 +15,12 @@ describe "Manage categories" do
       category_page.visit_new_category
 
       form.field("name").fill_in("Some Category")
+
       category_page.toggle_advanced_settings
       find(".edit-category-settings a").click
 
       expect(page).not_to have_content("ZLB Community")
+      form.field("slug").fill_in("some-category") # bug in Discourse main
 
       category_page.save_settings
 
@@ -50,6 +52,7 @@ describe "Manage categories" do
 
         expect(page).to have_content("ZLB Community")
         community_group_chooser.select_row_by_name(knitters_group.name)
+        form.field("slug").fill_in("knit-category") # bug in Discourse main
         category_page.save_settings
 
         expect(page).to have_current_path("/c/knit-category/edit/general")
@@ -106,6 +109,7 @@ describe "Manage categories" do
 
         expect(page).to have_content("ZLB Community")
         community_group_chooser.select_row_by_name(knitters_group.name)
+        form.field("slug").fill_in("knitters-category-copy") # bug in Discourse main
         category_page.save_settings
 
         expect(page).to have_content(
