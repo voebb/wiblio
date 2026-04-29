@@ -5,17 +5,13 @@ import { i18n } from "discourse-i18n";
 
 export default class EventCard extends Component {
   get startsAt() {
-    return new Date(this.args.event.starts_at).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    return moment(this.args.event.starts_at).format("LLL");
   }
 
   get endsAt() {
-    return new Date(this.args.event.ends_at).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
+    const start = moment(this.args.event.starts_at);
+    const end = moment(this.args.event.ends_at);
+    return end.isSame(start, "date") ? end.format("LT") : end.format("LLL");
   }
 
   <template>
@@ -26,7 +22,7 @@ export default class EventCard extends Component {
           {{icon "clock"}}
           <span class="sr-only">{{i18n "zlb_community.event_card.time"}}</span>
         </dt>
-        <dd>
+        <dd class="qa-event-card-datetime">
           <time datetime={{@event.starts_at}}>{{this.startsAt}}</time>
           –
           <time datetime={{@event.ends_at}}>{{this.endsAt}}</time>
