@@ -3,6 +3,7 @@
 describe "Manage categories" do
   fab!(:admin)
   let(:category_page) { PageObjects::Pages::Category.new }
+  let(:group_page) { PageObjects::Pages::Group.new }
 
   before { sign_in(admin) }
 
@@ -116,6 +117,32 @@ describe "Manage categories" do
           "The community group Tennis-Knitters has already been assigned to the category Other Category. A group can only be assigned to one community at a time.",
         )
         expect(Category.find_by(name: "Knitters Category Copy")).to be(nil)
+      end
+
+      it "allow to set another community group after the group was deleted" do
+        category =
+          Fabricate(
+            :category,
+            community_group: knitters_group,
+            custom_fields: {
+              ZlbCommunity::COMMUNITY_GROUP_ID => knitters_group.id,
+            },
+          )
+
+        group_page.visit(knitters_group)
+        group_page.delete_group
+
+        category_page.visit_settings(category)
+
+        expect(page).to have_content("ZLB Community")
+        community_group_chooser.select_row_by_name(marx_group.name)
+        category_page.save_settings
+
+        category.reload
+        expect(category.custom_fields).to eq(
+          { "zlb_community_community_group_id" => marx_group.id },
+        )
+        expect(category.community_group).to eq(marx_group)
       end
     end
   end

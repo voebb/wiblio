@@ -2,7 +2,7 @@
 
 module ::ZlbCommunity
   class SyncCommunityGroup
-    def self.call(category)
+    def self.on_category_changed(category)
       group_id = category.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID]
 
       if group_id.present?
@@ -11,6 +11,10 @@ module ::ZlbCommunity
       else
         CategoryCommunityGroup.where(category: category).destroy_all
       end
+    end
+
+    def self.on_group_deleted(group)
+      CategoryCustomField.where(name: ZlbCommunity::COMMUNITY_GROUP_ID, value: group.id).destroy_all
     end
   end
 end

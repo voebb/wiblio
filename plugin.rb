@@ -37,9 +37,15 @@ after_initialize do
     UserOption.prepend(ZlbCommunity::UserOptionExtension)
   end
 
-  on(:category_created) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }
+  on(:category_created) do |category|
+    ZlbCommunity::SyncCommunityGroup.on_category_changed(category)
+  end
 
-  on(:category_updated) { |category| ZlbCommunity::SyncCommunityGroup.call(category) }
+  on(:category_updated) do |category|
+    ZlbCommunity::SyncCommunityGroup.on_category_changed(category)
+  end
+
+  on(:group_destroyed) { |group| ZlbCommunity::SyncCommunityGroup.on_group_deleted(group) }
 
   add_to_serializer(:current_user, :default_community_category_id) do
     object.default_community_category&.id
