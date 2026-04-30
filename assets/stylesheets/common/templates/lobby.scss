@@ -1,0 +1,33 @@
+.zlb-community-lobby {
+  .d-header {
+    display: none;
+  }
+
+  #main-outlet {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: 0;
+  }
+}
+
+.zlb-community-lobby__header {
+  flex-shrink: 0;
+}
+
+.zlb-community-lobby__chat {
+  flex: 1;
+  min-height: 0;
+
+  .c-navbar-container {
+    display: none;
+  }
+
+  // Override the chat plugin's own height calculation so the channel fills
+  // the remaining space provided by the flex parent instead
+  .c-routes,
+  .full-page-chat,
+  .chat-channel {
+    height: 100%;
+  }
+}

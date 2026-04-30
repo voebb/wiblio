@@ -10,4 +10,8 @@ export default function () {
   this.route("zlbCommunityCalendar", {
     path: "/zlb-community/c/:category_id/calendar",
   });
+
+  this.route("zlbCommunityLobby", {
+    path: "/zlb-community/c/:category_id/event/:event_id/lobby",
+  });
 }

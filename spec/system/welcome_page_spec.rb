@@ -45,17 +45,19 @@ RSpec.describe "Community Welcome Page" do
   end
 
   context "when there is an upcoming event with a chat channel" do
-    fab!(:chat_channel)
+    let(:lobby) { PageObjects::Pages::ZlbCommunityLobby.new }
+    let(:chat_channel) { Fabricate(:chat_channel, chatable: category) }
+    let(:post) { Fabricate(:post, topic: Fabricate(:topic, category:)) }
+    let(:event) { Fabricate(:event, post:, chat_channel_id: chat_channel.id) }
 
     before do
-      post = Fabricate(:post, topic: Fabricate(:topic, category:))
-      event = Fabricate(:event, post:, chat_channel:)
+      SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:everyone].to_s
       Fabricate(:event_date, event:, starts_at: 30.minutes.from_now, ends_at: 2.hours.from_now)
 
       sign_in(user)
     end
 
-    it "shows a link to the event chat channel" do
+    it "shows a link to the event lobby chat" do
       visit "/zlb-community/c/#{category.id}/welcome"
       expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
       expect(page).to have_link(
@@ -66,9 +68,32 @@ RSpec.describe "Community Welcome Page" do
       within(".qa-welcome-events") do
         expect(page).to have_link(
           "Go to Lobby",
-          href: "/chat/c/#{chat_channel.slug}/#{chat_channel.id}",
+          href: "/zlb-community/c/#{category.id}/event/#{event.id}/lobby",
         )
       end
+    end
+
+    it "allows to join the lobby chat and move on to the event topic" do
+      visit "/zlb-community/c/#{category.id}/welcome"
+      find(".qa-go-to-lobby").click
+
+      expect(lobby).to have_join_overlay
+      expect(lobby).to have_join_title(I18n.t("js.zlb_community.chat.join.title"))
+
+      lobby.enter
+
+      expect(lobby).to have_no_join_overlay
+      expect(lobby).to have_chat_composer
+      expect(lobby).to have_leave_button
+
+      lobby.click_leave_button
+
+      expect(lobby).to have_leave_modal
+
+      lobby.confirm_leave
+
+      expect(page).to have_css("h1", text: post.topic.title)
+      expect(page).to have_current_path("/t/#{post.topic.slug}/#{post.topic.id}")
     end
   end
 

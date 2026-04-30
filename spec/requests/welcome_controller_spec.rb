@@ -180,4 +180,116 @@ RSpec.describe ZlbCommunity::WelcomeController do
       end
     end
   end
+
+  describe "GET /zlb-community/c/:category_id/event/:event_id/lobby.json" do
+    fab!(:user)
+    fab!(:chat_channel)
+    fab!(:topic) { Fabricate(:topic, category:) }
+    fab!(:post) { Fabricate(:post, topic:) }
+    let!(:event) { Fabricate(:event, post:, chat_channel_id: chat_channel.id) }
+
+    it "returns 403 for non signed-in user" do
+      get "/zlb-community/c/#{category.id}/event/#{event.id}/lobby.json"
+      expect(response.status).to eq(403)
+    end
+
+    context "when signed in as a non community member" do
+      before { sign_in(user) }
+
+      it "returns 403 for user not in community group" do
+        get "/zlb-community/c/#{category.id}/event/#{event.id}/lobby.json"
+        expect(response.status).to eq(403)
+      end
+    end
+
+    context "when signed in as a community member" do
+      before do
+        sign_in(user)
+        group.add(user)
+      end
+
+      it "returns 404 when event does not exist" do
+        get "/zlb-community/c/#{category.id}/event/999999/lobby.json"
+        expect(response.status).to eq(404)
+      end
+
+      it "returns 200 and chat data for community member" do
+        get "/zlb-community/c/#{category.id}/event/#{event.id}/lobby.json"
+
+        expect(response.status).to eq(200)
+
+        body = response.parsed_body
+
+        expect(body["community"]).to eq(
+          { "category_id" => category.id, "name" => "drums-lover-group" },
+        )
+        expect(body["topic"]).to include(
+          { "id" => event.post.topic.id, "slug" => event.post.topic.slug },
+        )
+        expect(body["channel"]).to be_present
+        expect(body["channel"]["id"]).to eq(chat_channel.id)
+      end
+
+      context "when the event is in a subcategory" do
+        fab!(:subcategory) { Fabricate(:category, parent_category: category) }
+        fab!(:sub_topic) { Fabricate(:topic, category: subcategory) }
+        fab!(:sub_post) { Fabricate(:post, topic: sub_topic) }
+        let!(:event) { Fabricate(:event, post: sub_post, chat_channel_id: chat_channel.id) }
+
+        it "returns 200 when event is in a subcategory" do
+          get "/zlb-community/c/#{category.id}/event/#{event.id}/lobby.json"
+          expect(response.status).to eq(200)
+        end
+      end
+
+      context "when the event does not have a chat" do
+        let!(:event) { Fabricate(:event, post:) }
+
+        it "returns 404" do
+          get "/zlb-community/c/#{category.id}/event/#{event.id}/lobby.json"
+          expect(response.status).to eq(404)
+        end
+      end
+
+      context "when the event belongs to a different category" do
+        let!(:event) { Fabricate(:event, chat_channel_id: chat_channel.id) }
+
+        it "returns 404" do
+          get "/zlb-community/c/#{category.id}/event/#{event.id}/lobby.json"
+          expect(response.status).to eq(404)
+        end
+      end
+    end
+  end
+
+  describe "GET /c/:category_id/event/:event_id/lobby.html" do
+    fab!(:user)
+    fab!(:chat_channel)
+    fab!(:topic) { Fabricate(:topic, category:) }
+    fab!(:post) { Fabricate(:post, topic:) }
+    let!(:event) { Fabricate(:event, post:, chat_channel_id: chat_channel.id) }
+
+    before do
+      group.add(user)
+      sign_in(user)
+    end
+
+    it "stores preloaded chat data" do
+      get "/zlb-community/c/#{category.id}/event/#{event.id}/lobby.html"
+
+      expect(response.status).to eq(200)
+
+      expect(response.body).to have_tag("div#data-preloaded") do |element|
+        json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
+        chat_store = JSON.parse(json["zlb-community-lobby"])
+
+        expect(chat_store["community"]).to eq(
+          { "category_id" => category.id, "name" => "drums-lover-group" },
+        )
+
+        expect(chat_store["channel"]).to be_present
+        expect(chat_store["channel"]["id"]).to eq(chat_channel.id)
+      end
+    end
+  end
 end

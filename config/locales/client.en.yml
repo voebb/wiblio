@@ -39,6 +39,18 @@ en:
         platform_news: Platform News
         support: Support
         feedback: Feedback
+      chat:
+        back_to_event: "Back to the event"
+        leave:
+          title: "Leave lobby"
+          body: "Do you really want to leave the lobby chat?"
+          cancel: "Cancel"
+          confirm: "To community"
+        join:
+          title: "Welcome to the lobby!"
+          description: "You are entering the event chat. The moderation will let you know when things get started!"
+          message: "In the meantime, you can (if not already done) <strong>customize your profile</strong> so that other community members can recognize you."
+          enter: "Enter"
     styleguide:
       sections:
         zlb_community_category_icon:

@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 RSpec.describe ZlbCommunity::EventSerializer do
-  fab!(:topic)
+  fab!(:category)
+  fab!(:topic) { Fabricate(:topic, category:) }
   fab!(:post) { Fabricate(:post, topic:) }
   let(:scope) { Guardian.new }
 
@@ -14,7 +15,7 @@ RSpec.describe ZlbCommunity::EventSerializer do
   it "includes the event name and chat channel URL" do
     event = Fabricate(:event, post:, name: "Test event")
     json = described_class.new(event, scope:, root: false).as_json
-    expect(json).to include(name: event.name, chat_channel_url: nil)
+    expect(json).to include(name: event.name, lobby_url: nil)
   end
 
   it "falls back to the topic title when the event has no name" do
@@ -29,7 +30,7 @@ RSpec.describe ZlbCommunity::EventSerializer do
     it "returns the chat channel url" do
       event = Fabricate(:event, post:, chat_channel:)
       json = described_class.new(event, scope:, root: false).as_json
-      expect(json[:chat_channel_url]).to eq(chat_channel.relative_url)
+      expect(json[:lobby_url]).to eq("/zlb-community/c/#{category.id}/event/#{event.id}/lobby")
     end
   end
 end

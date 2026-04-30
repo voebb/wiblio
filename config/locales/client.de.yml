@@ -40,3 +40,15 @@ de:
         platform_news: Plattform-News
         support: Support
         feedback: Feedback
+      chat:
+        back_to_event: "Zurück zum Event"
+        leave:
+          title: "Lobby verlassen"
+          body: "Möchtest du wirklich den Lobby-Chat verlassen?"
+          cancel: "Abbrechen"
+          confirm: "Zur Community"
+        join:
+          title: "Willkommen in der Lobby!"
+          description: "Du betrittst den Chat zur Veranstaltung. Die Moderation gibt Bescheid, sobald es weiter geht!"
+          message: "In der Zwischenzeit kannst du (falls nicht bereits erledig) dein <strong>Profil personalisieren</strong> damit die anderen Community-Mitglieder dich erkennen."
+          enter: "Eintreten"

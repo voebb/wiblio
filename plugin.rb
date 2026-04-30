@@ -20,7 +20,6 @@ end
 
 require_relative "lib/zlb_community/engine"
 register_asset "stylesheets/user_home.scss"
-
 register_asset "stylesheets/community-sidebar.scss"
 
 after_initialize do

@@ -28,12 +28,12 @@ export default class EventCard extends Component {
           <time datetime={{@event.ends_at}}>{{this.endsAt}}</time>
         </dd>
       </dl>
-      {{#if @event.chat_channel_url}}
+      {{#if @event.lobby_url}}
         <DButton
-          @href={{@event.chat_channel_url}}
+          @href={{@event.lobby_url}}
           @icon="comment"
           @label="zlb_community.welcome.join_lobby"
-          class="btn-primary zlb-community-card__button"
+          class="btn-primary zlb-community-card__button qa-go-to-lobby"
         />
       {{/if}}
     </article>
