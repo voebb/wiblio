@@ -9,12 +9,14 @@
 @use "atoms/category-button";
 @use "atoms/category-icon";
 @use "atoms/icon-info";
+@use "atoms/highlighted-title";
 @use "atoms/user-pill";
 
 // Molecules
 @use "molecules/card";
 @use "molecules/expander";
 @use "molecules/header";
+@use "molecules/lobby-header";
 @use "molecules/user-pill-list";
 
 // Organisms

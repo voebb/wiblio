@@ -2,4 +2,5 @@
   display: flex;
   gap: var(--zlb-user-pill-list-gap, var(--space-4));
   justify-content: center;
+  flex-wrap: wrap;
 }

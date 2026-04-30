@@ -1,0 +1,36 @@
+.zlb-community-lobby-header {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  text-align: center;
+  overflow-wrap: anywhere;
+  padding-inline: var(--zlb-lobby-header-padding-inline, var(--space-2));
+  padding-block-start: var(--zlb-lobby-header-padding-block, var(--space-4));
+}
+
+.zlb-community-lobby-header__title {
+  font-size: var(
+    --zlb-lobby-header-title-font-size,
+    min(max(4rem, 10vw), 6rem)
+  );
+  text-transform: var(--zlb-lobby-header-text-transform, uppercase);
+  color: var(--zlb-lobby-header-color, var(--tertiary));
+  margin-block-end: calc(
+    -1 *
+      var(
+        --zlb-lobby-header-title-overlap,
+        calc(min(max(4rem, 10vw), 6rem) / 3.75)
+      )
+  );
+  line-height: 1;
+}
+
+.zlb-community-lobby-header__subtitle {
+  margin-block-end: var(--zlb-lobby-header-padding-block, var(--space-4));
+}
+
+.zlb-community-lobby-header__button {
+  position: absolute;
+  top: var(--zlb-lobby-header-padding-block, var(--space-4));
+  right: var(--zlb-lobby-header-padding-inline, var(--space-2));
+}

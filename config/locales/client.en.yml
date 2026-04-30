@@ -28,6 +28,8 @@ en:
       expander:
         expand: "Expand"
         collapse: "Collapse"
+      lobby_header:
+        title: "Lobby"
       lobby_user_list:
         label: "Online users"
         online: "online"
@@ -77,9 +79,11 @@ en:
           title: "[ZLB Community] Category Expander"
         zlb_community_header:
           title: "[ZLB Community] Header"
+        zlb_community_lobby_header:
+          title: "[ZLB Community] Lobby Header"
+        zlb_community_lobby_user_list:
+          title: "[ZLB Community] Lobby User List"
         zlb_community_user_pill:
           title: "[ZLB Community] User Pill"
         zlb_community_user_pill_list:
           title: "[ZLB Community] User Pill List"
-        zlb_community_lobby_user_list:
-          title: "[ZLB Community] Lobby User List"

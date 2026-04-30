@@ -11,7 +11,7 @@ const LobbyUserList = <template>
         }}</span>
     </:title>
     <:extra>
-      <Badge><:content>{{@users.length}}</:content></Badge>
+      <Badge><:content>{{if @users @users.length 0}}</:content></Badge>
       {{i18n "zlb_community.lobby_user_list.online"}}
     </:extra>
     <:content>
