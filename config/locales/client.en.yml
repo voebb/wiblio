@@ -28,6 +28,9 @@ en:
       expander:
         expand: "Expand"
         collapse: "Collapse"
+      lobby_user_list:
+        label: "Online users"
+        online: "online"
       sidebar:
         dashboard: "Dashboard/Home"
         calendar: "Calendar"
@@ -53,6 +56,8 @@ en:
           enter: "Enter"
     styleguide:
       sections:
+        zlb_community_badge:
+          title: "[ZLB Community] Badge"
         zlb_community_category_icon:
           title: "[ZLB Community] Category Icon"
         zlb_community_dashboard_pinned_topic:
@@ -67,3 +72,9 @@ en:
           title: "[ZLB Community] Expander"
         zlb_community_header:
           title: "[ZLB Community] Header"
+        zlb_community_user_pill:
+          title: "[ZLB Community] User Pill"
+        zlb_community_user_pill_list:
+          title: "[ZLB Community] User Pill List"
+        zlb_community_lobby_user_list:
+          title: "[ZLB Community] Lobby User List"

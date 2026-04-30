@@ -29,6 +29,9 @@ de:
       expander:
         expand: "Ausklappen"
         collapse: "Einklappen"
+      lobby_user_list:
+        label: "Nutzer*innen online"
+        online: "online"
       sidebar:
         dashboard: "Dashboard/Home"
         calendar: "Kalender"

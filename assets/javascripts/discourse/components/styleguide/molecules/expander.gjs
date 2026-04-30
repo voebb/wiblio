@@ -4,12 +4,15 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import withEventValue from "discourse/helpers/with-event-value";
 import { optionalRequire } from "discourse/lib/utilities";
+import { eq } from "discourse/truth-helpers";
 import Expander from "../../expander";
 
 export default class StyleguidExpander extends Component {
   @tracked title = "Categories";
   @tracked content = "Arbitrary content here";
   @tracked open = true;
+  @tracked userList = "false";
+  @tracked extra = "";
 
   toggleOpen = () => {
     this.open = !this.open;
@@ -49,8 +52,10 @@ export default class StyleguidExpander extends Component {
     return `
 import Expander from "discourse/plugins/zlb-community/discourse/components/expander";
 
-<Expander @title="${this.title}" @open="${this.open}">
-  Some content
+<Expander @open="${this.open}" @userList="${this.userList === "true"}">
+  <:title>${this.title}</:title>
+  <:extra>${this.extra}</:extra>
+  <:content>Some content</:content>
 </Expander>
 `;
   }
@@ -60,10 +65,10 @@ import Expander from "discourse/plugins/zlb-community/discourse/components/expan
     {{#if this.styleGuideExample}}
       <this.styleGuideExample @title="<Expander>" @code={{this.code}}>
         <this.styleGuideComponent>
-          <Expander @title={{this.title}} open={{this.open}}>
-            <:content>
-              {{this.content}}
-            </:content>
+          <Expander open={{this.open}} @userList={{eq this.userList "true"}}>
+            <:title>{{this.title}}</:title>
+            <:extra>{{this.extra}}</:extra>
+            <:content>{{this.content}}</:content>
           </Expander>
         </this.styleGuideComponent>
 
@@ -82,8 +87,27 @@ import Expander from "discourse/plugins/zlb-community/discourse/components/expan
               {{on "input" (withEventValue (fn (mut this.content)))}}
             />
           </this.row>
+          <this.row @name="@extra">
+            <input
+              type="text"
+              value={{this.extra}}
+              {{on "input" (withEventValue (fn (mut this.extra)))}}
+            />
+          </this.row>
           <this.row @name="@open">
             <this.toggle @enabled={{this.open}} @action={{this.toggleOpen}} />
+          </this.row>
+          <this.row @name="@userList">
+            <select {{on "input" (withEventValue (fn (mut this.userList)))}}>
+              <option
+                value="false"
+                selected={{eq this.userList "false"}}
+              >false</option>
+              <option
+                value="true"
+                selected={{eq this.userList "true"}}
+              >true</option>
+            </select>
           </this.row>
         </this.controls>
       </this.styleGuideExample>

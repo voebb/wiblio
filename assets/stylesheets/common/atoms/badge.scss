@@ -1,0 +1,13 @@
+.zlb-community-badge {
+  box-sizing: border-box;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--zlb-badge-padding, var(--space-2));
+  min-inline-size: var(--zlb-badge-size, 2rem);
+  min-block-size: var(--zlb-badge-size, 2rem);
+  border-radius: 999rem;
+  background-color: var(--zlb-badge-background-color, var(--tertiary));
+  font-size: var(--zlb-badge-font-size, var(--font-down-2-rem));
+}

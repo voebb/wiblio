@@ -1,16 +1,25 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
+import badge from "../components/styleguide/atoms/badge";
 import categoryButton from "../components/styleguide/atoms/category-button";
 import categoryIcon from "../components/styleguide/atoms/category-icon";
+import userPill from "../components/styleguide/atoms/user-pill";
 import card from "../components/styleguide/molecules/card";
 import dashboardPinnedTopic from "../components/styleguide/molecules/dashboard-pinned-topic";
 import eventCard from "../components/styleguide/molecules/event-card";
 import expander from "../components/styleguide/molecules/expander";
 import header from "../components/styleguide/molecules/header";
+import userPillList from "../components/styleguide/molecules/user-pill-list";
+import lobbyUserList from "../components/styleguide/organisms/lobby-user-list";
 
 export default {
   name: "zlb-community-styleguide",
   initialize() {
     withPluginApi((api) => {
+      api.addStyleguideSection?.({
+        component: badge,
+        id: "zlb-community-badge",
+        category: "atoms",
+      });
       api.addStyleguideSection?.({
         component: categoryButton,
         id: "zlb-community-category-button",
@@ -19,6 +28,11 @@ export default {
       api.addStyleguideSection?.({
         component: categoryIcon,
         id: "zlb-community-category-icon",
+        category: "atoms",
+      });
+      api.addStyleguideSection?.({
+        component: userPill,
+        id: "zlb-community-user-pill",
         category: "atoms",
       });
       api.addStyleguideSection?.({
@@ -50,6 +64,16 @@ export default {
         component: header,
         id: "zlb-community-header",
         category: "molecules",
+      });
+      api.addStyleguideSection?.({
+        component: userPillList,
+        id: "zlb-community-user-pill-list",
+        category: "molecules",
+      });
+      api.addStyleguideSection?.({
+        component: lobbyUserList,
+        id: "zlb-community-lobby-user-list",
+        category: "organisms",
       });
     });
   },

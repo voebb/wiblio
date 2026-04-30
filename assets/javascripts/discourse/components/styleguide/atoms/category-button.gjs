@@ -62,7 +62,6 @@ import CategoryButton from "discourse/plugins/zlb-community/discourse/components
         <this.controls>
           <this.row @name="@category.style_type">
             <select
-              value={{this.category.emoji}}
               {{on
                 "input"
                 (withEventValue (fn (mut this.category.style_type)))

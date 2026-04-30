@@ -1,0 +1,50 @@
+.zlb-community-user-pill {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-inline: var(--space-1) var(--space-4);
+  padding-block: var(--space-1);
+  max-width: 100%;
+  text-decoration: none;
+  color: var(--zlb-user-pill-color, inherit);
+  background-color: var(--zlb-user-pill-background-color, var(--primary-low));
+  border: 2px solid var(--zlb-user-pill-border-color, var(--tertiary));
+
+  &,
+  .avatar {
+    border-radius: var(--zlb-user-pill-border-radius, 9999rem);
+    overflow: hidden;
+  }
+
+  .avatar {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--zlb-user-pill-hover-color, var(--tertiary));
+    background-color: var(
+      --zlb-user-pill-hover-background-color,
+      var(--tertiary-low-or-tertiary-high)
+    );
+  }
+}
+
+.zlb-community-user-pill__details {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.zlb-community-user-pill__username,
+.zlb-community-user-pill__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zlb-community-user-pill__username {
+  font-weight: bold;
+  font-size: var(--font-down-1);
+}
