@@ -5,6 +5,7 @@
   padding: var(--zlb-expander-padding, var(--space-4));
   border: 1px solid var(--zlb-expander-border-color, var(--primary));
   border-radius: var(--d-border-radius);
+  box-sizing: border-box;
 
   &[open] {
     gap: var(--zlb-expander-gap, var(--space-2));

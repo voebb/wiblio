@@ -39,7 +39,7 @@ const EventList = <template>
 export default <template>
   {{hideApplicationSidebar}}
   {{hideApplicationHeaderButtons "search" "menu"}}
-  <section class="container invites-show stack">
+  <section class="container invites-show zlb-community-stack">
     <Header
       @title={{i18n "zlb_community.welcome.title"}}
       @subtitle={{i18n

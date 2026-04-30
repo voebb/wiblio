@@ -1,0 +1,81 @@
+# frozen_string_literal: true
+
+RSpec.describe "Category Page" do
+  fab!(:group)
+  fab!(:user)
+  fab!(:category) do
+    Fabricate(:category, custom_fields: { zlb_community_community_group_id: group.id })
+  end
+  let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
+
+  before { community }
+
+  context "with zlb_community plugin enabled" do
+    before do
+      enable_current_plugin
+      sign_in(user)
+    end
+
+    context "with subcategories" do
+      fab!(:subcategory1) do
+        Fabricate(:category, name: "Subcategory 1", parent_category_id: category.id)
+      end
+      fab!(:subcategory2) do
+        Fabricate(:category, name: "Subcategory 2", parent_category_id: category.id)
+      end
+
+      it "renders the category expander" do
+        visit "/c/#{category.id}"
+        expect(page).to have_css(".zlb-community-category-header")
+        find(".zlb-community-expander__summary").click
+        expect(page).to have_css(".zlb-community-expander__content")
+        expect(page).to have_css(
+          "#zlb-category-button-name-#{subcategory1.id}",
+          text: "Subcategory 1",
+        )
+        expect(page).to have_css(
+          "#zlb-category-button-name-#{subcategory2.id}",
+          text: "Subcategory 2",
+        )
+
+        find(".zlb-community-category-button", text: "Subcategory 1").click
+        expect(page).to have_current_path(
+          "/c/#{category.slug}/#{subcategory1.slug}/#{subcategory1.id}",
+        )
+
+        expect(page).to have_css(".zlb-community-category-header")
+        expect(page).to have_css(".zlb-community-expander__content")
+        expect(page).to have_css(
+          "#zlb-category-button-name-#{subcategory1.id}",
+          text: "Subcategory 1",
+        )
+        expect(page).to have_css(
+          "#zlb-category-button-name-#{subcategory2.id}",
+          text: "Subcategory 2",
+        )
+
+        find(".zlb-community-category-button", text: "Subcategory 2").click
+        expect(page).to have_current_path(
+          "/c/#{category.slug}/#{subcategory2.slug}/#{subcategory2.id}",
+        )
+      end
+    end
+
+    context "with no subcategories" do
+      it "does not render the category expander" do
+        visit "/c/#{category.id}"
+        expect(page).to have_css(".zlb-community-category-header")
+        expect(page).to have_no_css(".zlb-community-expander")
+      end
+    end
+  end
+
+  context "with zlb_community plugin disabled" do
+    before { sign_in(user) }
+
+    it "does not render the category header" do
+      visit "/c/#{category.id}"
+      expect(page).to have_no_css(".zlb-community-category-header")
+    end
+  end
+end

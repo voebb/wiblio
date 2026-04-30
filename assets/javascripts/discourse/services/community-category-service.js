@@ -54,7 +54,7 @@ export default class CommunityCategoryService extends Service {
       return null;
     }
 
-    return this.#communityCategoryIdForCategory(category);
+    return this.communityCategoryIdForCategory(category);
   }
 
   #fromGroupRoute() {
@@ -73,14 +73,14 @@ export default class CommunityCategoryService extends Service {
     const topic = this.router.currentRoute?.parent?.attributes;
     const category = topic?.category;
 
-    return category ? this.#communityCategoryIdForCategory(category) : null;
+    return category ? this.communityCategoryIdForCategory(category) : null;
   }
 
   #fromUser() {
     return this.currentUser?.default_community_category_id;
   }
 
-  #communityCategoryIdForCategory(category) {
+  communityCategoryIdForCategory(category) {
     if (category.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
       return category.id;
     }

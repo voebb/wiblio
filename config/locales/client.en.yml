@@ -54,6 +54,9 @@ en:
           description: "You are entering the event chat. The moderation will let you know when things get started!"
           message: "In the meantime, you can (if not already done) <strong>customize your profile</strong> so that other community members can recognize you."
           enter: "Enter"
+      category:
+        community_categories:
+          title: "Categories"
     styleguide:
       sections:
         zlb_community_badge:
@@ -70,6 +73,8 @@ en:
           title: "[ZLB Community] Event Card"
         zlb_community_expander:
           title: "[ZLB Community] Expander"
+        zlb_community_category_expander:
+          title: "[ZLB Community] Category Expander"
         zlb_community_header:
           title: "[ZLB Community] Header"
         zlb_community_user_pill:

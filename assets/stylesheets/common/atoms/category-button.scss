@@ -13,9 +13,8 @@
   gap: var(--zlb-card-gap);
   position: relative;
   flex-shrink: 0;
-  width: max-content;
-  min-width: 0;
-  max-width: 100%;
+  box-sizing: border-box;
+  width: 100%;
   height: min-content;
   min-height: 0;
   margin: 0;

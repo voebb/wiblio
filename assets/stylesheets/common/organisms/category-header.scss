@@ -1,0 +1,7 @@
+.zlb-community-category-header {
+  padding-bottom: var(--zlb-category-header-padding-bottom, var(--space-6));
+}
+
+.zlb-community-category-header ~ .category-heading {
+  display: none;
+}
