@@ -11,11 +11,16 @@ export default class StyleguidExpander extends Component {
   @tracked title = "Categories";
   @tracked content = "Arbitrary content here";
   @tracked open = true;
+  @tracked hideTitle = false;
   @tracked userList = "false";
   @tracked extra = "";
 
   toggleOpen = () => {
     this.open = !this.open;
+  };
+
+  toggleHideTitle = () => {
+    this.hideTitle = !this.hideTitle;
   };
 
   get styleGuideExample() {
@@ -52,8 +57,7 @@ export default class StyleguidExpander extends Component {
     return `
 import Expander from "discourse/plugins/zlb-community/discourse/components/expander";
 
-<Expander @open="${this.open}" @userList="${this.userList === "true"}">
-  <:title>${this.title}</:title>
+<Expander @title="${this.title}" @open="${this.open}" @hideTitle="${this.hideTitle}" @userList="${this.userList === "true"}">
   <:extra>${this.extra}</:extra>
   <:content>Some content</:content>
 </Expander>
@@ -65,8 +69,12 @@ import Expander from "discourse/plugins/zlb-community/discourse/components/expan
     {{#if this.styleGuideExample}}
       <this.styleGuideExample @title="<Expander>" @code={{this.code}}>
         <this.styleGuideComponent>
-          <Expander open={{this.open}} @userList={{eq this.userList "true"}}>
-            <:title>{{this.title}}</:title>
+          <Expander
+            @title={{this.title}}
+            open={{this.open}}
+            @hideTitle={{this.hideTitle}}
+            @userList={{eq this.userList "true"}}
+          >
             <:extra>{{this.extra}}</:extra>
             <:content>{{this.content}}</:content>
           </Expander>
@@ -78,6 +86,12 @@ import Expander from "discourse/plugins/zlb-community/discourse/components/expan
               type="text"
               value={{this.title}}
               {{on "input" (withEventValue (fn (mut this.title)))}}
+            />
+          </this.row>
+          <this.row @name="@hideTitle">
+            <this.toggle
+              @enabled={{this.hideTitle}}
+              @action={{this.toggleHideTitle}}
             />
           </this.row>
           <this.row @name="@content">
