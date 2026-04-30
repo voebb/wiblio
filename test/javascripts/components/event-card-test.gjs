@@ -54,10 +54,10 @@ module("ZLB Community | Component | event-card", function (hooks) {
       );
   });
 
-  test("when the event has a chat channel url", async function (assert) {
+  test("when the event has a lobby chat url", async function (assert) {
     const event = {
       name: "My Event",
-      chat_channel_url: "https://zlb-community.com/chat/join",
+      lobby_url: "https://zlb-community.com/lobby",
     };
     await render(<template><EventCard @event={{event}} /></template>);
 
