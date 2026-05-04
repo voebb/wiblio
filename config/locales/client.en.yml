@@ -60,12 +60,16 @@ en:
       category:
         community_categories:
           title: "Categories"
+      header:
+        group_description_fallback: "(Edit the description of the group to insert a tagline here)"
     styleguide:
       sections:
         zlb_community_badge:
           title: "[ZLB Community] Badge"
         zlb_community_category_icon:
           title: "[ZLB Community] Category Icon"
+        zlb_community_dashboard_header:
+          title: "[ZLB Community] Dashboard Header"
         zlb_community_dashboard_pinned_topic:
           title: "[ZLB Community] Dashboard Pinned Topic"
         zlb_community_card:

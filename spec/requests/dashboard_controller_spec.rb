@@ -54,6 +54,30 @@ RSpec.describe ZlbCommunity::DashboardController do
           expect(response.parsed_body["community"]["name"]).to eq("Drum Lovers Group")
         end
       end
+
+      context "when the group has a bio" do
+        fab!(:group) do
+          Fabricate(
+            :group,
+            name: "something_else",
+            full_name: "Drum Lovers Group",
+            bio_raw: "Welcome to the **drum** community :drum:",
+          )
+        end
+
+        it "returns the bio excerpt as the community description" do
+          group.add(user)
+          sign_in(user)
+
+          get "/zlb-community/c/#{category.id}/dashboard.json"
+
+          expect(response.status).to eq(200)
+          expect(response.parsed_body["community"]["description"]).to include(
+            "Welcome to the drum community",
+          )
+          expect(response.parsed_body["community"]["description"]).to include('class="emoji"')
+        end
+      end
     end
 
     context "with an admin user" do

@@ -4,6 +4,7 @@ import categoryButton from "../components/styleguide/atoms/category-button";
 import categoryIcon from "../components/styleguide/atoms/category-icon";
 import userPill from "../components/styleguide/atoms/user-pill";
 import card from "../components/styleguide/molecules/card";
+import dashboardHeader from "../components/styleguide/molecules/dashboard-header";
 import dashboardPinnedTopic from "../components/styleguide/molecules/dashboard-pinned-topic";
 import eventCard from "../components/styleguide/molecules/event-card";
 import expander from "../components/styleguide/molecules/expander";
@@ -50,6 +51,11 @@ export default {
       api.addStyleguideSection?.({
         component: eventCard,
         id: "zlb-community-event-card",
+        category: "molecules",
+      });
+      api.addStyleguideSection?.({
+        component: dashboardHeader,
+        id: "zlb-community-dashboard-header",
         category: "molecules",
       });
       api.addStyleguideSection?.({

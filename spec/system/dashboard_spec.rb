@@ -1,7 +1,14 @@
 # frozen_string_literal: true
 
 RSpec.describe "Community Dashboard" do
-  fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
+  fab!(:group) do
+    Fabricate(
+      :group,
+      name: "drums-lover-group",
+      full_name: nil,
+      bio_raw: "Welcome to the **drum** community :drum:",
+    )
+  end
   fab!(:user)
   fab!(:category, :category_with_definition)
   let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
@@ -46,7 +53,8 @@ RSpec.describe "Community Dashboard" do
       SiteSetting.zlb_community_feedback_url = "/feedback"
 
       visit "/zlb-community/c/#{category.id}/dashboard"
-      expect(page).to have_css("h1", text: "drums-lover-group")
+      expect(page).to have_css(".qa-header-title", text: "drums-lover-group")
+      expect(page).to have_css(".qa-header-subtitle", text: "Welcome to the drum community")
 
       expect(page).to have_css(".qa-dashboard-pinned-topic")
       expect(page).to have_css(".qa-dashboard-pinned-topic .topic-list-item", count: 1)

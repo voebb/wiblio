@@ -2,7 +2,29 @@
 
 .zlb-community-header {
   box-sizing: border-box;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  position: relative;
+  isolation: isolate;
+}
+
+.zlb-community-header__background-image {
+  background: var(
+    --zlb-header-background-image-gradient,
+    linear-gradient(135deg, var(--tertiary-200), var(--primary-low))
+  );
+  inset: 0;
+  overflow: hidden;
+  position: absolute;
+  z-index: -1;
+}
+
+.zlb-community-header__background-image img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  position: absolute;
+  width: 100%;
 }
 
 .zlb-community-header__title {

@@ -44,7 +44,18 @@ module ::ZlbCommunity
       {
         community: {
           name: @group.name_full_preferred,
+          description:
+            PrettyText.excerpt(
+              @group.bio_cooked,
+              200,
+              strip_links: true,
+              strip_images: true,
+              keep_emoji_images: true,
+              text_entities: true,
+            ),
           category_id: @category.id,
+          background_image_url: @category.uploaded_background&.url,
+          background_image_dark_url: @category.uploaded_background_dark&.url,
         },
         pinned_topic_list: serialize_pinned_topic_list(),
       }

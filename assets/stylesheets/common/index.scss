@@ -1,5 +1,6 @@
 // Base
 @use "base/grid";
+@use "base/body";
 @use "base/normalize";
 @use "base/rich-text";
 @use "base/stack";
@@ -14,6 +15,7 @@
 
 // Molecules
 @use "molecules/card";
+@use "molecules/dashboard-header";
 @use "molecules/expander";
 @use "molecules/header";
 @use "molecules/lobby-header";
