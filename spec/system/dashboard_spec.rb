@@ -56,6 +56,7 @@ RSpec.describe "Community Dashboard" do
       )
       expect(page).not_to have_css(".qa-dashboard-pinned-topic .category")
 
+      expect(page).not_to have_link("Review")
       expect_sidebar_restricted
       within("[data-section-name='general-nav']") do |general_nav|
         expect(general_nav).to have_link("Platform News", href: "/platform")
@@ -139,6 +140,52 @@ RSpec.describe "Community Dashboard" do
       include_examples "renders the community dashboard"
       include_examples "redirects to community dashboard"
       include_examples "sets the dashboard category as the search context"
+
+      context "when the user is a category moderator" do
+        fab!(:moderation_group, :group)
+        fab!(:category_moderation_group) do
+          Fabricate(:category_moderation_group, category:, group: moderation_group)
+        end
+
+        it "does not show the review nav item" do
+          moderation_group.add(user)
+
+          visit "/zlb-community/c/#{category.id}/dashboard"
+          expect(page).not_to have_link("Review")
+        end
+
+        context "when the site enables category moderation" do
+          before { SiteSetting.enable_category_group_moderation = true }
+
+          it "does not show the review nav item" do
+            moderation_group.add(user)
+
+            visit "/zlb-community/c/#{category.id}/dashboard"
+            expect(page).not_to have_link("Review")
+          end
+
+          context "when there is something to review" do
+            fab!(:reviewable_flagged_post) { Fabricate(:reviewable_flagged_post, category:) }
+
+            it "allows user to navigate to the review" do
+              moderation_group.add(user)
+
+              visit "/zlb-community/c/#{category.id}/dashboard"
+              within "[data-section-name='community-nav']" do |nav|
+                expect(nav).to have_link("Review", href: "/review?category_id=#{category.id}")
+              end
+
+              click_on "Review"
+              expect(page).to have_text("Post flagged as")
+
+              # Review nav item is still visible
+              within "[data-section-name='community-nav']" do |nav|
+                expect(nav).to have_link("Review", href: "/review?category_id=#{category.id}")
+              end
+            end
+          end
+        end
+      end
 
       context "for a non community category" do
         let(:community) { nil }

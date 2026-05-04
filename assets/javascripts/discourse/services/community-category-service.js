@@ -24,6 +24,7 @@ export default class CommunityCategoryService extends Service {
     return (
       this.#fromDashboardRoute() ??
       this.#fromCalendarRoute() ??
+      this.#fromReviewRoute() ??
       this.#fromCategoryRoute() ??
       this.#fromGroupRoute() ??
       this.#fromTopicRoute() ??
@@ -74,6 +75,17 @@ export default class CommunityCategoryService extends Service {
     const category = topic?.category;
 
     return category ? this.communityCategoryIdForCategory(category) : null;
+  }
+
+  #fromReviewRoute() {
+    if (!this.router.currentRouteName?.startsWith("review.")) {
+      return null;
+    }
+    const categoryId = parseInt(
+      this.router.currentRoute?.queryParams?.category_id,
+      10
+    );
+    return !isNaN(categoryId) ? categoryId : null;
   }
 
   #fromUser() {

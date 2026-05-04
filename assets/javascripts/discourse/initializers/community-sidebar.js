@@ -13,6 +13,16 @@ export default {
       "service:community-category-service"
     );
     const interfaceColor = container.lookup("service:interface-color");
+    const enableReview = (settings, user, categoryId) => {
+      // Note that `can_review` returns FALSE when there is nothing to
+      // review (= the `Reviewable` table is empty). See `can_see_review_queue?`.
+      return (
+        settings.enable_category_group_moderation &&
+        user &&
+        user.can_review &&
+        user.category_moderation_category_ids.includes(categoryId)
+      );
+    };
 
     withPluginApi((api) => {
       // Adds a css class that conditionally shows/hides the sidebar elements
@@ -58,6 +68,17 @@ export default {
             prefixValue = "calendar-days";
           };
 
+          const CommunityReviewLink = class extends CommunityLink {
+            name = "group-moderator-review";
+            title = i18n("zlb_community.sidebar.review");
+            text = i18n("zlb_community.sidebar.review");
+            prefixValue = "flag";
+
+            get href() {
+              return `/review?category_id=${communityCategoryService.communityCategoryId}`;
+            }
+          };
+
           return class extends BaseCustomSidebarSection {
             name = "community-nav";
             hideSectionHeader = true;
@@ -68,6 +89,16 @@ export default {
 
             get links() {
               const links = [new CommunityDashboardLink()];
+              const currentUser = api.getCurrentUser();
+              if (
+                enableReview(
+                  siteSettings,
+                  currentUser,
+                  communityCategoryService.communityCategoryId
+                )
+              ) {
+                links.push(new CommunityReviewLink());
+              }
               if (siteSettings.discourse_post_event_enabled) {
                 links.push(new CommunityCalendarLink());
               }
