@@ -37,7 +37,7 @@ export default class CommunityCategoryService extends Service {
       return null;
     }
     const categoryId =
-      this.router.currentRoute?.attributes?.community?.category_id;
+      this.router.currentRoute?.attributes?.community?.category.id;
     return categoryId ?? null;
   }
 

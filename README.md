@@ -35,6 +35,11 @@ From the root of the `discourse` repo, run:
 - `bin/lint plugins/zlb-community` for linting
 - `bin/lint --fix plugins/zlb-community` for formatting
 
+### Styleguide
+
+Enable the plugin in Discourse's admin UI: "Styleguide enabled".
+Then the styleguide is available at http://localhost:4200/styleguide for admin users.
+
 ## Deployment
 
 The plugin is installed in ZLB's `dev` environment https://dev.wiblio.org/.

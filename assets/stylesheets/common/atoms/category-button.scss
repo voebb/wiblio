@@ -30,6 +30,8 @@
   overflow-wrap: anywhere;
   touch-action: manipulation;
 
+  --zlb-card-background-color: var(--primary-low);
+
   &,
   &:visited {
     border-color: var(--zlb-card-border-color);

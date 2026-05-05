@@ -36,7 +36,7 @@ export default class DashboardUpcomingEvents extends Component {
       this.isLoading = false;
       return;
     }
-    const communityCategoryId = this.args.model?.community?.category_id;
+    const communityCategoryId = this.args.model?.community?.category.id;
     if (!communityCategoryId) {
       this.isLoading = false;
       return;

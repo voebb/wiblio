@@ -25,11 +25,11 @@ export default class ZlbCommunityDashboardRoute extends DiscourseRoute {
   setupController(controller, model) {
     super.setupController(...arguments);
 
-    if (model.community?.category_id) {
+    if (model.community?.category.id) {
       this.search.searchContext = {
         type: "category",
-        id: model.community.category_id,
-        category: Category.findById(model.community.category_id),
+        id: model.community.category.id,
+        category: Category.findById(model.community.category.id),
       };
     } else {
       this.search.searchContext = null;

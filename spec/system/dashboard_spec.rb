@@ -10,8 +10,36 @@ RSpec.describe "Community Dashboard" do
     )
   end
   fab!(:user)
-  fab!(:category, :category_with_definition)
+  let(:category) { Fabricate(:category_with_definition, slug: "parent-slug") }
   let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
+  let(:subcategories) do
+    [
+      Fabricate(
+        :category,
+        parent_category: category,
+        name: "Snares",
+        slug: "snares",
+        style_type: "icon",
+        icon: "far-circle",
+      ),
+      Fabricate(
+        :category,
+        parent_category: category,
+        name: "Sticks",
+        slug: "sticks",
+        style_type: "emoji",
+        emoji: "coconut",
+      ),
+      Fabricate(
+        :category,
+        parent_category: category,
+        name: "Kicks",
+        style_type: "square",
+        slug: "kicks",
+      ),
+      Fabricate(:category, parent_category: Fabricate(:category), name: "Flutes"),
+    ]
+  end
 
   def expect_sidebar_restricted
     expect(page).to have_css("[data-section-name='community-nav']")
@@ -53,9 +81,23 @@ RSpec.describe "Community Dashboard" do
       SiteSetting.zlb_community_feedback_url = "/feedback"
 
       visit "/zlb-community/c/#{category.id}/dashboard"
+      # Header
       expect(page).to have_css(".qa-header-title", text: "drums-lover-group")
       expect(page).to have_css(".qa-header-subtitle", text: "Welcome to the drum community")
 
+      # Forum
+      within(".qa-dashboard-forum") do |forum|
+        expect(page).to have_text("Forum")
+        expect(page).to have_text(
+          "Mutual exchange and support. Here we collect topics that are currently on our minds, as well as requests of all kinds.",
+        )
+        expect(page).to have_link("Snares", href: "/c/parent-slug/snares/#{subcategories[0].id}")
+        expect(page).to have_link("Sticks", href: "/c/parent-slug/sticks/#{subcategories[1].id}")
+        expect(page).to have_link("Kicks", href: "/c/parent-slug/kicks/#{subcategories[2].id}")
+        expect(page).not_to have_text("Flutes")
+      end
+
+      # Pinned topic
       expect(page).to have_css(".qa-dashboard-pinned-topic")
       expect(page).to have_css(".qa-dashboard-pinned-topic .topic-list-item", count: 1)
       expect(page).to have_css(".qa-dashboard-pinned-topic .main-link", text: category.topic.title)
@@ -63,8 +105,11 @@ RSpec.describe "Community Dashboard" do
         ".qa-dashboard-pinned-topic .posters [data-user-card='#{category.topic.user.username}']",
       )
       expect(page).not_to have_css(".qa-dashboard-pinned-topic .category")
+
+      # Events
       expect(page).to have_no_css(".zlb-community-upcoming-events", text: "Events")
 
+      # Nav
       expect(page).not_to have_link("Review")
 
       expect_sidebar_restricted
@@ -136,7 +181,10 @@ RSpec.describe "Community Dashboard" do
     end
   end
 
-  before { community }
+  before do
+    community
+    subcategories
+  end
 
   context "with zlb_community plugin enabled" do
     before { enable_current_plugin }
@@ -153,9 +201,11 @@ RSpec.describe "Community Dashboard" do
 
       context "when the user is a category moderator" do
         fab!(:moderation_group, :group)
-        fab!(:category_moderation_group) do
+        let(:category_moderation_group) do
           Fabricate(:category_moderation_group, category:, group: moderation_group)
         end
+
+        before { category_moderation_group }
 
         it "does not show the review nav item" do
           moderation_group.add(user)
@@ -175,8 +225,9 @@ RSpec.describe "Community Dashboard" do
           end
 
           context "when there is something to review" do
-            fab!(:reviewable_flagged_post) { Fabricate(:reviewable_flagged_post, category:) }
+            let(:reviewable_flagged_post) { Fabricate(:reviewable_flagged_post, category:) }
 
+            before { reviewable_flagged_post }
             it "allows user to navigate to the review" do
               moderation_group.add(user)
 

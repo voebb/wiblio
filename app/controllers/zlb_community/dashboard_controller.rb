@@ -40,6 +40,11 @@ module ::ZlbCommunity
       serialize_data(@pinned_topic_list, TopicListSerializer, root: "topic_list")
     end
 
+    def serialize_subcategories
+      subcategories = Category.where(parent_category: @category).order(post_count: :desc).limit(6)
+      serialize_data(subcategories, CategorySerializer)
+    end
+
     def index_data
       {
         community: {
@@ -53,10 +58,14 @@ module ::ZlbCommunity
               keep_emoji_images: true,
               text_entities: true,
             ),
-          category_id: @category.id,
+          category: {
+            id: @category.id,
+            slug: @category.slug,
+          },
           background_image_url: @category.uploaded_background&.url,
           background_image_dark_url: @category.uploaded_background_dark&.url,
         },
+        subcategories: serialize_subcategories(),
         pinned_topic_list: serialize_pinned_topic_list(),
       }
     end

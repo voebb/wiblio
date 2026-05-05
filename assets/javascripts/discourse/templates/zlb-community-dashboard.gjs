@@ -1,9 +1,13 @@
+import DashboardForum from "../components/dashboard-forum";
 import DashboardHeader from "../components/dashboard-header";
 import DashboardPinnedTopic from "../components/dashboard-pinned-topic";
 import DashboardUpcomingEvents from "../components/dashboard-upcoming-events";
 
 export default <template>
-  <DashboardHeader @model={{@controller.model}} />
-  <DashboardPinnedTopic @model={{@controller.model}} />
-  <DashboardUpcomingEvents @model={{@controller.model}} />
+  <div class="zlb-community-stack">
+    <DashboardHeader @model={{@controller.model}} />
+    <DashboardPinnedTopic @model={{@controller.model}} />
+    <DashboardUpcomingEvents @model={{@controller.model}} />
+    <DashboardForum @model={{@controller.model}} />
+  </div>
 </template>

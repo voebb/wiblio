@@ -68,3 +68,6 @@ de:
         upcoming_events:
           title: "Veranstaltungen"
           no_events: "Aktuell stehen keine Veranstaltungen an. Hast du eine Idee für euer nächstes Treffen? Schreib deinen Vorschlag ins Forum!"
+        forum:
+          title: "Forum"
+          subtitle: "Gegenseitiger Austausch, Support. Hier sammeln wir Themen, die uns aktuell beschäftigen, sowie Anfragen aller Art."

@@ -67,12 +67,17 @@ en:
         upcoming_events:
           title: "Events"
           no_events: "At the moment there are no upcoming events planned. Do you have an idea for an event? Suggest it in the forum!"
+        forum:
+          title: "Forum"
+          subtitle: "Mutual exchange and support. Here we collect topics that are currently on our minds, as well as requests of all kinds."
     styleguide:
       sections:
         zlb_community_badge:
           title: "[ZLB Community] Badge"
         zlb_community_category_icon:
           title: "[ZLB Community] Category Icon"
+        zlb_community_dashboard_forum:
+          title: "[ZLB Community] Dashboard Forum"
         zlb_community_dashboard_header:
           title: "[ZLB Community] Dashboard Header"
         zlb_community_dashboard_pinned_topic:

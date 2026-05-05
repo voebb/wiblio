@@ -30,7 +30,9 @@ RSpec.describe ZlbCommunity::DashboardController do
 
         get "/zlb-community/c/#{category.id}/dashboard.json"
         expect(response.status).to eq(200)
-        expect(response.parsed_body["community"]["category_id"]).to eq(category.id)
+        expect(response.parsed_body["community"]["category"]).to eq(
+          { "id" => category.id, "slug" => category.slug },
+        )
         expect(response.parsed_body["community"]["name"]).to eq("drums-lover-group")
 
         topic = response.parsed_body["pinned_topic_list"]["topic_list"]["topics"].first
@@ -126,7 +128,9 @@ RSpec.describe ZlbCommunity::DashboardController do
 
           get "/zlb-community/c/#{category.id}/dashboard.json"
           expect(response.status).to eq(200)
-          expect(response.parsed_body["community"]["category_id"]).to eq(category.id)
+          expect(response.parsed_body["community"]["category"]).to eq(
+            { "id" => category.id, "slug" => category.slug },
+          )
         end
       end
 
@@ -160,7 +164,9 @@ RSpec.describe ZlbCommunity::DashboardController do
       expect(response.body).to have_tag("div#data-preloaded") do |element|
         json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
         dashboard_store = JSON.parse(json["zlb-community-dashboard"])
-        expect(dashboard_store["community"]["category_id"]).to eq(category.id)
+        expect(dashboard_store["community"]["category"]).to eq(
+          { "id" => category.id, "slug" => category.slug },
+        )
         expect(dashboard_store["community"]["name"]).to eq("drums-lover-group")
 
         expect(dashboard_store["pinned_topic_list"]["users"]).to all(
@@ -179,7 +185,9 @@ RSpec.describe ZlbCommunity::DashboardController do
         expect(response.body).to have_tag("div#data-preloaded") do |element|
           json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
           dashboard_store = JSON.parse(json["zlb-community-dashboard"])
-          expect(dashboard_store["community"]["category_id"]).to eq(category.id)
+          expect(dashboard_store["community"]["category"]).to eq(
+            { "id" => category.id, "slug" => category.slug },
+          )
           expect(dashboard_store["community"]["name"]).to eq("Drum Lovers Group")
         end
       end

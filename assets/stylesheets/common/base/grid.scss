@@ -10,7 +10,8 @@
   gap: var(--zlb-community-grid-gap);
 }
 
-.zlb-community-grid--category-expander {
+.zlb-community-grid--category-expander,
+.zlb-community-grid--forum {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
   @include viewport.from(lg) {

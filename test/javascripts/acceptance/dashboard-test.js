@@ -14,7 +14,10 @@ acceptance("ZLB Community | Dashboard", function (needs) {
   needs.pretender((server, helper) => {
     server.get("/zlb-community/c/7/dashboard.json", () => {
       return helper.response({
-        community: { name: "Test Community", category_id: 7 },
+        community: {
+          name: "Test Community",
+          category: { id: 7, slug: "test-community" },
+        },
         pinned_topic_list: {
           topic_list: {
             topics: [
@@ -41,7 +44,10 @@ acceptance("ZLB Community | Dashboard", function (needs) {
 
     server.get("/zlb-community/c/8/dashboard.json", () => {
       return helper.response({
-        community: { name: "Second Community", category_id: 8 },
+        community: {
+          name: "Second Community",
+          category: { id: 8, slug: "second-community" },
+        },
       });
     });
 
