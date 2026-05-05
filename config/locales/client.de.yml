@@ -61,6 +61,7 @@ de:
       category:
         community_categories:
           title: "Kategorien"
+        title: "Forum"
       header:
         group_description_fallback: "(Bearbeite die Gruppenbeschreibung, um hier eine Tagline einzusetzen)"
       dashboard:

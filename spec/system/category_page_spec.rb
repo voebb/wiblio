@@ -27,6 +27,7 @@ RSpec.describe "Category Page" do
       it "renders the category expander" do
         visit "/c/#{category.id}"
         expect(page).to have_css(".zlb-community-category-header")
+        expect(page).to have_css(".qa-header-title", text: "Forum")
         find(".zlb-community-expander__summary").click
         expect(page).to have_css(".zlb-community-expander__content")
         expect(page).to have_css(
@@ -38,12 +39,16 @@ RSpec.describe "Category Page" do
           text: "Subcategory 2",
         )
 
+        expect(page).to have_no_css(".category-breadcrumb__category-selector")
+        expect(page).to have_css(".category-breadcrumb__subcategory-selector")
+
         find(".zlb-community-category-button", text: "Subcategory 1").click
         expect(page).to have_current_path(
           "/c/#{category.slug}/#{subcategory1.slug}/#{subcategory1.id}",
         )
 
         expect(page).to have_css(".zlb-community-category-header")
+        expect(page).to have_css(".qa-header-title", text: "Subcategory 1")
         expect(page).to have_css(".zlb-community-expander__content")
         expect(page).to have_css(
           "#zlb-category-button-name-#{subcategory1.id}",
@@ -53,6 +58,9 @@ RSpec.describe "Category Page" do
           "#zlb-category-button-name-#{subcategory2.id}",
           text: "Subcategory 2",
         )
+
+        expect(page).to have_no_css(".category-breadcrumb__category-selector")
+        expect(page).to have_css(".category-breadcrumb__subcategory-selector")
 
         find(".zlb-community-category-button", text: "Subcategory 2").click
         expect(page).to have_current_path(
@@ -68,6 +76,16 @@ RSpec.describe "Category Page" do
         expect(page).to have_no_css(".zlb-community-expander")
       end
     end
+
+    context "when visiting a non community category" do
+      fab!(:other_category) { Fabricate(:category, name: "Other Category") }
+
+      it "does not render the category header" do
+        visit "/c/#{other_category.id}"
+        expect(page).to have_no_css(".zlb-community-category-header")
+        expect(page).to have_css(".category-breadcrumb__category-selector")
+      end
+    end
   end
 
   context "with zlb_community plugin disabled" do
@@ -76,6 +94,11 @@ RSpec.describe "Category Page" do
     it "does not render the category header" do
       visit "/c/#{category.id}"
       expect(page).to have_no_css(".zlb-community-category-header")
+    end
+
+    it "does not hide the category breadcrumb" do
+      visit "/c/#{category.id}"
+      expect(page).to have_css(".category-breadcrumb__category-selector")
     end
   end
 end

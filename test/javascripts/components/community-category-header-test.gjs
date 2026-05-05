@@ -25,10 +25,10 @@ module(
         </template>
       );
 
-      assert.dom(".zlb-community-category-button").doesNotExist();
+      assert.dom(".zlb-community-category-header").doesNotExist();
     });
 
-    test("renders subcategory buttons when category is a community category", async function (assert) {
+    test("renders subcategory buttons and forum title when category is a community category", async function (assert) {
       const site = getOwner(this).lookup("service:site");
 
       const subcategories = [
@@ -73,9 +73,10 @@ module(
       assert
         .dom(".zlb-community-category-button:nth-child(2)")
         .hasText(/Announcements/);
+      assert.dom(".qa-header-title").hasText(/Forum/);
     });
 
-    test("renders subcategory buttons when category is a subcategory of a community category", async function (assert) {
+    test("renders subcategory buttons and subcategory title when category is a subcategory of a community category", async function (assert) {
       const site = getOwner(this).lookup("service:site");
 
       const parentCategory = {
@@ -121,9 +122,10 @@ module(
       assert
         .dom(".zlb-community-category-button:nth-child(2)")
         .hasText(/Discussions/);
+      assert.dom(".qa-header-title").hasText(/Discussions/);
     });
 
-    test("renders nothing when category has no subcategories", async function (assert) {
+    test("renders only the title when category has no subcategories", async function (assert) {
       const category = {
         id: 555,
         name: "My Community",
@@ -139,7 +141,9 @@ module(
         </template>
       );
 
+      assert.dom(".zlb-community-category-header").exists();
       assert.dom(".zlb-community-category-button").doesNotExist();
+      assert.dom(".qa-header-title").hasText(/Forum/);
     });
 
     test("renders nothing when zlb_community_enabled is false", async function (assert) {

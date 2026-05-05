@@ -4,11 +4,16 @@ import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
 import withEventValue from "discourse/helpers/with-event-value";
 import { optionalRequire } from "discourse/lib/utilities";
+import CategoryIcon from "../../category-icon";
 import Header from "../../header";
 
 export default class StyleguideHeader extends Component {
   @tracked title = "You are in!";
   @tracked subtitle = "Your community: KitKat Group";
+  CATEGORY = {
+    style_type: "emoji",
+    emoji: "wave",
+  };
 
   get styleGuideExample() {
     return optionalRequire(
@@ -42,8 +47,21 @@ import Header from "discourse/plugins/zlb-community/discourse/components/header"
 `;
   }
 
+  get codeWithTitleBlock() {
+    return `
+import Header from "discourse/plugins/zlb-community/discourse/components/header";
+
+<Header>
+  <:title>
+    <CategoryIcon @category={{this.CATEGORY}} /> {{this.title}}
+  </:title>
+</Header>
+`;
+  }
+
   <template>
     {{! template-lint-disable no-potential-path-strings}}
+
     {{#if this.styleGuideExample}}
       <this.styleGuideExample @title="<Header>" @code={{this.code}}>
         <this.styleGuideComponent>
@@ -66,6 +84,20 @@ import Header from "discourse/plugins/zlb-community/discourse/components/header"
             />
           </this.row>
         </this.controls>
+      </this.styleGuideExample>
+
+      <this.styleGuideExample
+        @title="<Header> with title block"
+        @code={{this.codeWithTitleBlock}}
+      >
+        <this.styleGuideComponent>
+          <Header>
+            <:title>
+              <CategoryIcon @category={{this.CATEGORY}} />
+              {{this.title}}
+            </:title>
+          </Header>
+        </this.styleGuideComponent>
       </this.styleGuideExample>
     {{/if}}
   </template>

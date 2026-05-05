@@ -60,6 +60,7 @@ en:
       category:
         community_categories:
           title: "Categories"
+        title: "Forum"
       header:
         group_description_fallback: "(Edit the description of the group to insert a tagline here)"
       dashboard:

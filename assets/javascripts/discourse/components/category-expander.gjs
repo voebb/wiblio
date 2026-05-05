@@ -3,7 +3,7 @@ import CategoryButton from "./category-button";
 import Expander from "./expander";
 
 const CategoryExpander = <template>
-  {{#if @subcategories}}
+  {{#if @subcategories.length}}
     <Expander
       @title={{i18n "zlb_community.category.community_categories.title"}}
     >
