@@ -62,6 +62,10 @@ en:
           title: "Categories"
       header:
         group_description_fallback: "(Edit the description of the group to insert a tagline here)"
+      dashboard:
+        upcoming_events:
+          title: "Events"
+          no_events: "At the moment there are no upcoming events planned. Do you have an idea for an event? Suggest it in the forum!"
     styleguide:
       sections:
         zlb_community_badge:
@@ -92,3 +96,7 @@ en:
           title: "[ZLB Community] User Pill"
         zlb_community_user_pill_list:
           title: "[ZLB Community] User Pill List"
+        zlb_community_lobby_user_list:
+          title: "[ZLB Community] Lobby User List"
+        zlb_community_dashboard_upcoming_events:
+          title: "[ZLB Community] Dashboard Upcoming Events"

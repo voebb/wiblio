@@ -63,8 +63,10 @@ RSpec.describe "Community Dashboard" do
         ".qa-dashboard-pinned-topic .posters [data-user-card='#{category.topic.user.username}']",
       )
       expect(page).not_to have_css(".qa-dashboard-pinned-topic .category")
+      expect(page).to have_no_css(".zlb-community-upcoming-events", text: "Events")
 
       expect(page).not_to have_link("Review")
+
       expect_sidebar_restricted
       within("[data-section-name='general-nav']") do |general_nav|
         expect(general_nav).to have_link("Platform News", href: "/platform")
@@ -220,6 +222,68 @@ RSpec.describe "Community Dashboard" do
       before { sign_in(user) }
 
       include_examples "does not render the community dashboard"
+    end
+
+    context "when discourse post event is enabled" do
+      before do
+        SiteSetting.discourse_post_event_enabled = true
+        SiteSetting.calendar_enabled = true
+        group.add(user)
+        sign_in(user)
+      end
+
+      it "renders the upcoming events card" do
+        visit "/zlb-community/c/#{category.id}/dashboard"
+        expect(page).to have_css(".zlb-community-upcoming-events", text: "Events")
+        expect(page).to have_css(".zlb-community-upcoming-events[data-loaded='true']")
+        expect(page).to have_css(
+          ".zlb-community-no-upcoming-events",
+          text: "At the moment there are no upcoming events planned.",
+        )
+      end
+
+      context "when there are upcoming events" do
+        def create_event(category, title, starts_at: 1.day.from_now, event_name: nil)
+          topic = Fabricate(:topic, user:, category:, title:)
+          post = Fabricate(:post, user:, topic:)
+          event = Fabricate(:event, post:, original_starts_at: starts_at, name: event_name)
+          topic.id
+        end
+
+        it "renders the upcoming events card" do
+          book_discussion_topic_id = create_event(category, "Book Discussion for newcomers")
+          subcategory = Fabricate(:category, parent_category: category)
+          create_event(
+            subcategory,
+            "Movie Night: Tausendschönchen",
+            starts_at: 2.days.from_now,
+            event_name: "Let's watch Tausendschönchen",
+          )
+          other_category = Fabricate(:category)
+          create_event(other_category, "Game Night: Mensch ärgere Dich nicht")
+
+          visit "/zlb-community/c/#{category.id}/dashboard"
+          expect(page).to have_css(".zlb-community-upcoming-events", text: "Events")
+          expect(page).to have_css(".zlb-community-upcoming-events[data-loaded='true']")
+          expect(page).to have_css(".zlb-community-upcoming-events-list li", count: 2)
+          expect(page).to have_css(
+            ".zlb-community-upcoming-events-list li a",
+            text: "Book Discussion for newcomers",
+          )
+          expect(page).to have_css(
+            ".zlb-community-upcoming-events-list li a",
+            text: "Let's watch Tausendschönchen",
+          )
+          expect(page).to have_no_css(
+            ".zlb-community-upcoming-events-list li a",
+            text: "Game Night: Mensch ärgere Dich nicht",
+          )
+          click_link "Book Discussion for newcomers"
+          expect(page).to have_current_path(
+            "/t/book-discussion-for-newcomers/#{book_discussion_topic_id}",
+          )
+        end
+      end
     end
   end
 

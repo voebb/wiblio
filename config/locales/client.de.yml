@@ -63,3 +63,7 @@ de:
           title: "Kategorien"
       header:
         group_description_fallback: "(Bearbeite die Gruppenbeschreibung, um hier eine Tagline einzusetzen)"
+      dashboard:
+        upcoming_events:
+          title: "Veranstaltungen"
+          no_events: "Aktuell stehen keine Veranstaltungen an. Hast du eine Idee für euer nächstes Treffen? Schreib deinen Vorschlag ins Forum!"

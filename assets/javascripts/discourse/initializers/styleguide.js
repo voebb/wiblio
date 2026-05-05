@@ -6,6 +6,7 @@ import userPill from "../components/styleguide/atoms/user-pill";
 import card from "../components/styleguide/molecules/card";
 import dashboardHeader from "../components/styleguide/molecules/dashboard-header";
 import dashboardPinnedTopic from "../components/styleguide/molecules/dashboard-pinned-topic";
+import dashboardUpcomingEvents from "../components/styleguide/molecules/dashboard-upcoming-events";
 import eventCard from "../components/styleguide/molecules/event-card";
 import expander from "../components/styleguide/molecules/expander";
 import header from "../components/styleguide/molecules/header";
@@ -76,6 +77,11 @@ export default {
       api.addStyleguideSection?.({
         component: lobbyHeader,
         id: "zlb-community-lobby-header",
+        category: "molecules",
+      });
+      api.addStyleguideSection?.({
+        component: dashboardUpcomingEvents,
+        id: "zlb-community-dashboard-upcoming-events",
         category: "molecules",
       });
       api.addStyleguideSection?.({
