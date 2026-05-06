@@ -79,6 +79,19 @@ export default {
             }
           };
 
+          const CommunityMembersLink = class extends CommunityLink {
+            name = "community-members";
+            title = i18n("zlb_community.sidebar.members");
+            text = i18n("zlb_community.sidebar.members");
+            prefixValue = "user-group";
+
+            get href() {
+              const category = communityCategoryService.communityCategory;
+              const groupName = category?.community_group?.name;
+              return groupName && `/g/${groupName}`;
+            }
+          };
+
           return class extends BaseCustomSidebarSection {
             name = "community-nav";
             hideSectionHeader = true;
@@ -88,7 +101,10 @@ export default {
             }
 
             get links() {
-              const links = [new CommunityDashboardLink()];
+              const links = [
+                new CommunityDashboardLink(),
+                new CommunityMembersLink(),
+              ];
               const currentUser = api.getCurrentUser();
               if (
                 enableReview(

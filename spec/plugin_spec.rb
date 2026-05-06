@@ -45,4 +45,22 @@ describe ZlbCommunity do
       end
     end
   end
+
+  describe "basic category serializer extension #community_group" do
+    fab!(:category)
+    fab!(:group)
+    let(:serializer) { BasicCategorySerializer.new(category) }
+
+    it "returns nil if the category doesn't have a community_group" do
+      expect(serializer.community_group).to be_nil
+    end
+
+    context "when the community group exists" do
+      before { ::ZlbCommunity::CategoryCommunityGroup.create(category:, group:) }
+
+      it "serializes the group id and name" do
+        expect(serializer.community_group).to eq(id: group.id, name: group.name)
+      end
+    end
+  end
 end

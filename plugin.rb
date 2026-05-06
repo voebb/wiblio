@@ -21,6 +21,7 @@ end
 require_relative "lib/zlb_community/engine"
 register_asset "stylesheets/user_home.scss"
 register_asset "stylesheets/community-sidebar.scss"
+register_asset "stylesheets/members.scss"
 
 after_initialize do
   # Code which should run after Rails has finished booting
@@ -56,5 +57,11 @@ after_initialize do
   add_to_serializer(:current_user, :email_confirmed) { object.email_confirmed? }
   add_to_serializer(:group_show, :community_category_id) do
     object.category_community_group&.category_id
+  end
+  add_to_serializer(:basic_category, :community_group) do
+    group = object.community_group
+    return nil unless group
+
+    { id: group.id, name: group.name }
   end
 end

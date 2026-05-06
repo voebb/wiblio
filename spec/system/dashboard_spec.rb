@@ -11,7 +11,6 @@ RSpec.describe "Community Dashboard" do
   end
   fab!(:user)
   let(:category) { Fabricate(:category_with_definition, slug: "parent-slug") }
-  let(:community) { ZlbCommunity::CategoryCommunityGroup.create!(category: category, group: group) }
   let(:subcategories) do
     [
       Fabricate(
@@ -39,6 +38,11 @@ RSpec.describe "Community Dashboard" do
       ),
       Fabricate(:category, parent_category: Fabricate(:category), name: "Flutes"),
     ]
+  end
+  let(:community) do
+    ZlbCommunity::CategoryCommunityGroup.create!(category:, group:)
+    category.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID] = group.id
+    category.save
   end
 
   def expect_sidebar_restricted
@@ -111,6 +115,7 @@ RSpec.describe "Community Dashboard" do
 
       # Nav
       expect(page).not_to have_link("Review")
+      expect(page).to have_link("Members", href: "/g/drums-lover-group")
 
       expect_sidebar_restricted
       within("[data-section-name='general-nav']") do |general_nav|
