@@ -3,61 +3,62 @@ import { tracked } from "@glimmer/tracking";
 import { on } from "@ember/modifier";
 import withEventValue from "discourse/helpers/with-event-value";
 import { optionalRequire } from "discourse/lib/utilities";
+import Topic from "discourse/models/topic";
 import DashboardPinnedTopic from "../../dashboard-pinned-topic.gjs";
 
 export default class StyleguideDashboardPinnedTopic extends Component {
   @tracked title = "About Test Community";
   @tracked posts_count = 42;
-  @tracked topicVersion = 1;
 
   updateTitle = (value) => {
     this.title = value;
-    this.topicVersion++;
   };
 
   updatePostsCount = (value) => {
     this.posts_count = Number(value) || 0;
-    this.topicVersion++;
   };
 
   get model() {
     return {
-      pinned_topic_list: {
-        topic_list: {
-          topics: [
+      pinnedTopics: [
+        Topic.create({
+          bumped_at: "2024-01-01T00:00:00.000Z",
+          category_id: 1,
+          created_at: "2024-01-01T00:00:00.000Z",
+          fancy_title: this.title,
+          id: 101,
+          last_poster_username: "second_tester",
+          pinned: true,
+          posters: [
             {
-              id: this.topicVersion,
-              title: this.title,
-              fancy_title: this.title,
-              slug: "about-test-community",
-              reply_count: Math.max(this.posts_count - 1, 0),
-              like_count: 7,
-              posts_count: this.posts_count,
-              views: 128,
-              bumped_at: "2024-01-01T00:00:00.000Z",
-              created_at: "2024-01-01T00:00:00.000Z",
-              posters: [{ user_id: 1, extras: "latest" }, { user_id: 2 }],
+              user: {
+                id: 1,
+                username: "tester",
+                name: "First Tester",
+                path: "/u/tester",
+                avatar_template:
+                  "/letter_avatar_proxy/v4/letter/s/4b8a08/{size}.png",
+              },
+              extras: "latest",
+              extraClasses: "latest",
+            },
+            {
+              user: {
+                id: 2,
+                username: "second_tester",
+                name: "Second Tester",
+                path: "/u/second_tester",
+                avatar_template:
+                  "/letter_avatar_proxy/v4/letter/l/e0ac20/{size}.png",
+              },
             },
           ],
-        },
-        users: [
-          {
-            id: 1,
-            username: "tester",
-            name: "First Tester",
-            avatar_template:
-              "/letter_avatar_proxy/v4/letter/s/4b8a08/{size}.png",
-          },
-          {
-            id: 2,
-            username: "second_tester",
-            name: "Second Tester",
-            avatar_template:
-              "/letter_avatar_proxy/v4/letter/l/e0ac20/{size}.png",
-          },
-        ],
-        primary_groups: [],
-      },
+          posts_count: this.posts_count,
+          slug: "about-test-community",
+          title: this.title,
+          views: 128,
+        }),
+      ],
     };
   }
 

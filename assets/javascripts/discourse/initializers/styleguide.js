@@ -14,6 +14,7 @@ import header from "../components/styleguide/molecules/header";
 import lobbyHeader from "../components/styleguide/molecules/lobby-header";
 import userPillList from "../components/styleguide/molecules/user-pill-list";
 import categoryExpander from "../components/styleguide/organisms/category-expander";
+import dashboardTopicList from "../components/styleguide/organisms/dashboard-topic-list";
 import lobbyUserList from "../components/styleguide/organisms/lobby-user-list";
 
 export default {
@@ -98,6 +99,11 @@ export default {
       api.addStyleguideSection?.({
         component: lobbyUserList,
         id: "zlb-community-lobby-user-list",
+        category: "organisms",
+      });
+      api.addStyleguideSection?.({
+        component: dashboardTopicList,
+        id: "zlb-community-dashboard-topic-list",
         category: "organisms",
       });
       api.addStyleguideSection?.({

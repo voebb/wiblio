@@ -71,6 +71,13 @@ en:
         forum:
           title: "Forum"
           subtitle: "Mutual exchange and support. Here we collect topics that are currently on our minds, as well as requests of all kinds."
+        topic_list:
+          filters:
+            latest: "Latest"
+            hot: "Hot"
+          empty_heading: "No topics yet"
+          empty: "No topics have been created in this community yet."
+          create_topic: "Add a new topic"
     styleguide:
       sections:
         zlb_community_badge:
@@ -81,6 +88,8 @@ en:
           title: "[ZLB Community] Dashboard Forum"
         zlb_community_dashboard_header:
           title: "[ZLB Community] Dashboard Header"
+        zlb_community_dashboard_topic_list:
+          title: "[ZLB Community] Dashboard Topic List"
         zlb_community_dashboard_pinned_topic:
           title: "[ZLB Community] Dashboard Pinned Topic"
         zlb_community_card:

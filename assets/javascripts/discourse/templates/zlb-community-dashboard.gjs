@@ -1,6 +1,7 @@
 import DashboardForum from "../components/dashboard-forum";
 import DashboardHeader from "../components/dashboard-header";
 import DashboardPinnedTopic from "../components/dashboard-pinned-topic";
+import DashboardTopicList from "../components/dashboard-topic-list";
 import DashboardUpcomingEvents from "../components/dashboard-upcoming-events";
 
 export default <template>
@@ -9,5 +10,6 @@ export default <template>
     <DashboardPinnedTopic @model={{@controller.model}} />
     <DashboardUpcomingEvents @model={{@controller.model}} />
     <DashboardForum @model={{@controller.model}} />
+    <DashboardTopicList @model={{@controller.model}} />
   </div>
 </template>

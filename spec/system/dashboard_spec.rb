@@ -10,7 +10,7 @@ RSpec.describe "Community Dashboard" do
     )
   end
   fab!(:user)
-  let(:category) { Fabricate(:category_with_definition, slug: "parent-slug") }
+  fab!(:category) { Fabricate(:category_with_definition, slug: "parent-slug") }
   let(:subcategories) do
     [
       Fabricate(
@@ -43,6 +43,10 @@ RSpec.describe "Community Dashboard" do
     ZlbCommunity::CategoryCommunityGroup.create!(category:, group:)
     category.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID] = group.id
     category.save
+  end
+
+  fab!(:topic) do
+    Fabricate(:topic, category: category, title: "This topic shows up in the topic list")
   end
 
   def expect_sidebar_restricted
@@ -113,6 +117,21 @@ RSpec.describe "Community Dashboard" do
 
       # Events
       expect(page).to have_no_css(".zlb-community-upcoming-events", text: "Events")
+
+      # Topic list
+      expect(page).to have_css(".qa-dashboard-topic-list-filter-latest", text: "Latest")
+      expect(page).to have_css(".qa-dashboard-topic-list-filter-hot", text: "Hot")
+      expect(page).to have_css(".qa-dashboard-topic-list .topic-list-item")
+      expect(page).to have_css(
+        ".qa-dashboard-topic-list .main-link",
+        text: "This topic shows up in the topic list",
+      )
+
+      # pinned category topic does not show up in topic list
+      expect(page).not_to have_css(
+        ".qa-dashboard-topic-list .main-link",
+        text: category.topic.title,
+      )
 
       # Nav
       expect(page).not_to have_link("Review")
@@ -254,6 +273,71 @@ RSpec.describe "Community Dashboard" do
         end
       end
 
+      context "when the community category has no topics yet" do
+        fab!(:category) { Fabricate(:category, name: "Empty Community") }
+        let(:composer) { PageObjects::Components::Composer.new }
+
+        it "renders an empty topic list with a button to create a topic" do
+          visit "/zlb-community/c/#{category.id}/dashboard"
+
+          expect(page).to have_css(".qa-dashboard-topic-list-filter-latest", text: "Latest")
+          expect(page).to have_css(".qa-dashboard-topic-list-filter-hot", text: "Hot")
+          expect(page).to have_css(".qa-dashboard-topic-list-empty-heading", text: "No topics yet")
+          expect(page).to have_css(
+            ".qa-dashboard-topic-list-empty-text",
+            text: "No topics have been created in this community yet.",
+          )
+          expect(page).to have_css(".qa-dashboard-topic-list-create-topic", text: "Add a new topic")
+        end
+
+        it "opens the topic composer when the create topic button is clicked" do
+          visit "/zlb-community/c/#{category.id}/dashboard"
+
+          find(".qa-dashboard-topic-list-create-topic").click
+
+          expect(composer).to be_opened
+          expect(composer.category_chooser).to have_selected_name(category.name)
+        end
+      end
+
+      context "when the topic list is rendered" do
+        fab!(:hot_topic) do
+          Fabricate(
+            :topic,
+            category: category,
+            title: "A hot topic, the first in the hot topic list",
+            bumped_at: 1.day.ago,
+            created_at: 2.days.ago,
+          )
+        end
+        fab!(:hot_topic_score) { TopicHotScore.create!(topic: hot_topic, score: 10.0) }
+
+        it "switches between latest and hot topics when the filter buttons are clicked" do
+          hot_topic_score
+
+          visit "/zlb-community/c/#{category.id}/dashboard"
+
+          expect(page).to have_css(
+            ".qa-dashboard-topic-list .topic-list-item:first-child .main-link",
+            text: "This topic shows up in the topic list",
+          )
+
+          find(".qa-dashboard-topic-list-filter-hot").click
+
+          expect(page).to have_css(
+            ".qa-dashboard-topic-list .topic-list-item:first-child .main-link",
+            text: "A hot topic, the first in the hot topic list",
+          )
+
+          find(".qa-dashboard-topic-list-filter-latest").click
+
+          expect(page).to have_css(
+            ".qa-dashboard-topic-list .topic-list-item:first-child .main-link",
+            text: "This topic shows up in the topic list",
+          )
+        end
+      end
+
       context "for a non community category" do
         let(:community) { nil }
 
@@ -335,7 +419,11 @@ RSpec.describe "Community Dashboard" do
             ".zlb-community-upcoming-events-list li a",
             text: "Game Night: Mensch ärgere Dich nicht",
           )
-          click_link "Book Discussion for newcomers"
+
+          within(".zlb-community-upcoming-events-list") do
+            click_link "Book Discussion for newcomers", exact: true
+          end
+
           expect(page).to have_current_path(
             "/t/book-discussion-for-newcomers/#{book_discussion_topic_id}",
           )

@@ -72,3 +72,10 @@ de:
         forum:
           title: "Forum"
           subtitle: "Gegenseitiger Austausch, Support. Hier sammeln wir Themen, die uns aktuell beschäftigen, sowie Anfragen aller Art."
+        topic_list:
+          filters:
+            latest: "Neueste"
+            hot: "Heiß diskutiert"
+          empty_heading: "Noch keine Beiträge"
+          empty: "Aller Anfang ist schwer, aber es liegt in deiner Hand :)"
+          create_topic: "Neuer Beitrag"

@@ -12,6 +12,25 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     ],
   });
   needs.pretender((server, helper) => {
+    const emptyTopicListResponse = {
+      users: [],
+      primary_groups: [],
+      topic_list: { topics: [] },
+    };
+
+    server.get(`/c/test-community/7/l/latest.json`, () => {
+      return helper.response(emptyTopicListResponse);
+    });
+    server.get(`/c/test-community/7/l/hot.json`, () => {
+      return helper.response(emptyTopicListResponse);
+    });
+    server.get(`/c/second-community/8/l/latest.json`, () => {
+      return helper.response(emptyTopicListResponse);
+    });
+    server.get(`/c/second-community/8/l/hot.json`, () => {
+      return helper.response(emptyTopicListResponse);
+    });
+
     server.get("/zlb-community/c/7/dashboard.json", () => {
       return helper.response({
         community: {
