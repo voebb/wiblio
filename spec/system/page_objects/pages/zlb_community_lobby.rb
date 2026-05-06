@@ -25,8 +25,16 @@ module PageObjects
         self
       end
 
+      def has_no_chat_composer?
+        page.has_no_css?(".chat-composer__input-container")
+      end
+
       def has_chat_composer?
         page.has_css?(".chat-composer__input-container")
+      end
+
+      def has_participant_badge?
+        page.has_css?(".zlb-community-badge")
       end
 
       def has_leave_button?

@@ -18,6 +18,7 @@ export default class ZlbCommunityLobby extends Component {
     {{hideApplicationFooter}}
     <LobbyHeader
       @title={{@model.community.name}}
+      @channel={{@model.channel}}
       @topic={{@model.topic}}
       class="zlb-community-lobby__header"
     />
