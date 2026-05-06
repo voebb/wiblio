@@ -5,22 +5,24 @@ const Header = <template>
         {{yield to="backgroundImage"}}
       </div>
     {{/if}}
-    <h1 class="zlb-community-header__title qa-header-title">
-      <span class="zlb-highlighted-title">
-        {{#if (has-block "title")}}
-          {{yield to="title"}}
-        {{else}}
-          {{@title}}
-        {{/if}}
-      </span>
-    </h1>
-    {{#if @subtitle}}
-      <p class="zlb-community-header__subtitle qa-header-subtitle">
-        <span class="zlb-highlighted-title">
-          {{@subtitle}}
+    <div class="zlb-community-header__titles">
+      <h1 class="zlb-community-header__title qa-header-title">
+        <span class="zlb-community-highlighted-title">
+          {{#if (has-block "title")}}
+            {{yield to="title"}}
+          {{else}}
+            {{@title}}
+          {{/if}}
         </span>
-      </p>
-    {{/if}}
+      </h1>
+      {{#if @subtitle}}
+        <p class="zlb-community-header__subtitle qa-header-subtitle">
+          <span class="zlb-community-highlighted-title">
+            {{@subtitle}}
+          </span>
+        </p>
+      {{/if}}
+    </div>
   </header>
 </template>;
 

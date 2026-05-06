@@ -107,7 +107,7 @@ export default class LobbyHeader extends Component {
       </h1>
       {{#if @title}}
         <h2
-          class="zlb-highlighted-title zlb-community-lobby-header__subtitle qa-lobby-header-subtitle"
+          class="zlb-community-highlighted-title zlb-community-lobby-header__subtitle qa-lobby-header-subtitle"
         >{{@title}}</h2>
       {{/if}}
       <DButton

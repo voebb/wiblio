@@ -29,7 +29,7 @@ class DashboardHeader extends Component {
 
   <template>
     <Header
-      class="zlb-community-dashboard-header"
+      class="zlb-community-header--dashboard"
       @title={{this.title}}
       @subtitle={{this.subtitle}}
     >
