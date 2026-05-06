@@ -73,6 +73,21 @@ RSpec.describe "Community Welcome Page" do
       end
     end
 
+    it "closes the chat drawer when navigating to the lobby" do
+      SiteSetting.chat_enabled = true
+      chat_page = PageObjects::Pages::Chat.new
+
+      visit "/zlb-community/c/#{category.id}/welcome"
+      chat_page.prefers_drawer
+      chat_page.open_from_header
+      expect(page).to have_css("body.chat-drawer-active")
+
+      find(".qa-go-to-lobby").click
+      expect(lobby).to have_join_overlay
+
+      expect(page).to have_no_css("body.chat-drawer-active")
+    end
+
     it "allows to join the lobby chat and move on to the event topic" do
       visit "/zlb-community/c/#{category.id}/welcome"
       find(".qa-go-to-lobby").click

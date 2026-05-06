@@ -5,6 +5,11 @@ import DiscourseRoute from "discourse/routes/discourse";
 
 export default class ZlbCommunityLobbyRoute extends DiscourseRoute {
   @service chatChannelsManager;
+  @service appEvents;
+
+  activate() {
+    this.appEvents.trigger("chat:toggle-close");
+  }
 
   async model({ category_id, event_id }) {
     const preloaded = PreloadStore.get("zlb-community-lobby");
