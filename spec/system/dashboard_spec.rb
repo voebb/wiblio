@@ -63,7 +63,7 @@ RSpec.describe "Community Dashboard" do
   shared_examples "redirects to community dashboard" do
     it "renders the dashboard on root" do
       visit "/"
-      expect(page).to have_css("h1", text: "drums-lover-group")
+      expect(page).to have_css("h1", text: "DRUMS-LOVER-GROUP")
       expect(page).to have_current_path("/zlb-community/c/#{category.id}/dashboard")
 
       expect_sidebar_restricted
@@ -85,9 +85,10 @@ RSpec.describe "Community Dashboard" do
       SiteSetting.zlb_community_feedback_url = "/feedback"
 
       visit "/zlb-community/c/#{category.id}/dashboard"
+
       # Header
-      expect(page).to have_css(".qa-header-title", text: "drums-lover-group")
-      expect(page).to have_css(".qa-header-subtitle", text: "Welcome to the drum community")
+      expect(page).to have_css(".qa-header-title", text: "DRUMS-LOVER-GROUP")
+      expect(page).to have_css(".qa-header-subtitle", text: "WELCOME TO THE DRUM COMMUNITY")
 
       # Forum
       within(".qa-dashboard-forum") do |forum|
@@ -141,7 +142,7 @@ RSpec.describe "Community Dashboard" do
 
       it "uses the full name as community name" do
         visit "/zlb-community/c/#{category.id}/dashboard"
-        expect(page).to have_css("h1", text: "Drum Lovers Group")
+        expect(page).to have_css("h1", text: "DRUM LOVERS GROUP")
 
         expect_sidebar_restricted
       end

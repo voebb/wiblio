@@ -6,15 +6,19 @@ const Header = <template>
       </div>
     {{/if}}
     <h1 class="zlb-community-header__title qa-header-title">
-      {{#if (has-block "title")}}
-        {{yield to="title"}}
-      {{else}}
-        {{@title}}
-      {{/if}}
+      <span class="zlb-highlighted-title">
+        {{#if (has-block "title")}}
+          {{yield to="title"}}
+        {{else}}
+          {{@title}}
+        {{/if}}
+      </span>
     </h1>
     {{#if @subtitle}}
       <p class="zlb-community-header__subtitle qa-header-subtitle">
-        {{@subtitle}}
+        <span class="zlb-highlighted-title">
+          {{@subtitle}}
+        </span>
       </p>
     {{/if}}
   </header>

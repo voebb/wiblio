@@ -39,7 +39,7 @@ RSpec.describe "Invite redemption" do
       invite_form.check_age_confirmation
       invite_form.click_create_account
 
-      expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
+      expect(page).to have_css("h1", text: "YOU ARE IN!")
       expect(page).to have_current_path("/zlb-community/c/#{category.id}/welcome")
     end
   end
@@ -54,7 +54,7 @@ RSpec.describe "Invite redemption" do
       invite_form.open(invite.invite_key)
       page.click_on("Accept Invitation")
 
-      expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
+      expect(page).to have_css("h1", text: "YOU ARE IN!")
       expect(page).to have_current_path("/zlb-community/c/#{category.id}/welcome")
     end
   end
@@ -70,7 +70,7 @@ RSpec.describe "Invite redemption" do
       invite_form.open(invite.invite_key)
       page.click_on("Accept Invitation")
 
-      expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
+      expect(page).to have_css("h1", text: "YOU ARE IN!")
       expect(page).to have_current_path("/zlb-community/c/#{category.id}/welcome")
     end
   end

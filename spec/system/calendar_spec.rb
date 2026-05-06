@@ -9,7 +9,7 @@ RSpec.describe "Community Calendar" do
   shared_examples "renders the community calendar" do
     it "renders the calendar" do
       visit "/zlb-community/c/#{category.id}/calendar"
-      expect(page).to have_css("h1", text: "Calendar")
+      expect(page).to have_css("h1", text: "CALENDAR")
       expect(page).to have_css(".fc")
 
       expect(page).to have_css("[data-list-item-name='community-calendar']", text: "Calendar")

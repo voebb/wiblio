@@ -16,8 +16,8 @@ RSpec.describe "Community Welcome Page" do
   it "shows welcome messages and a link to the community dashboard" do
     sign_in(user)
     visit "/zlb-community/c/#{category.id}/welcome"
-    expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
-    expect(page).to have_css(".qa-header-subtitle", text: "Your community: drums-lover-group")
+    expect(page).to have_css("h1", text: "YOU ARE IN!")
+    expect(page).to have_css(".qa-header-subtitle", text: "YOUR COMMUNITY: DRUMS-LOVER-GROUP")
     expect(page).to have_content("We sent you an email to verify your email address")
     expect(page).to have_link("Go to Community", href: "/zlb-community/c/#{category.id}/dashboard")
     expect(page).to have_no_css(".qa-welcome-events")
@@ -27,8 +27,8 @@ RSpec.describe "Community Welcome Page" do
     user.activate
     sign_in(user)
     visit "/zlb-community/c/#{category.id}/welcome"
-    expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
-    expect(page).to have_css(".qa-header-subtitle", text: "Your community: drums-lover-group")
+    expect(page).to have_css("h1", text: "YOU ARE IN!")
+    expect(page).to have_css(".qa-header-subtitle", text: "YOUR COMMUNITY: DRUMS-LOVER-GROUP")
     expect(page).to have_no_content("We sent you an email to verify your email address")
     expect(page).to have_link("Go to Community", href: "/zlb-community/c/#{category.id}/dashboard")
     expect(page).to have_no_css(".qa-welcome-events")
@@ -40,7 +40,7 @@ RSpec.describe "Community Welcome Page" do
     it "uses the full name as community name" do
       sign_in(user)
       visit "/zlb-community/c/#{category.id}/welcome"
-      expect(page).to have_css(".qa-header-subtitle", text: "Your community: Drum Lovers Group")
+      expect(page).to have_css(".qa-header-subtitle", text: "YOUR COMMUNITY: DRUM LOVERS GROUP")
     end
   end
 
@@ -59,7 +59,7 @@ RSpec.describe "Community Welcome Page" do
 
     it "shows a link to the event lobby chat" do
       visit "/zlb-community/c/#{category.id}/welcome"
-      expect(page).to have_css("h1", text: I18n.t("js.zlb_community.welcome.title"))
+      expect(page).to have_css("h1", text: "YOU ARE IN!")
       expect(page).to have_link(
         "Go to Community",
         href: "/zlb-community/c/#{category.id}/dashboard",

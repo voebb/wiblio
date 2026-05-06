@@ -27,7 +27,7 @@ RSpec.describe "Category Page" do
       it "renders the category expander" do
         visit "/c/#{category.id}"
         expect(page).to have_css(".zlb-community-category-header")
-        expect(page).to have_css(".qa-header-title", text: "Forum")
+        expect(page).to have_css(".qa-header-title", text: "FORUM")
         find(".zlb-community-expander__summary").click
         expect(page).to have_css(".zlb-community-expander__content")
         expect(page).to have_css(
@@ -48,7 +48,7 @@ RSpec.describe "Category Page" do
         )
 
         expect(page).to have_css(".zlb-community-category-header")
-        expect(page).to have_css(".qa-header-title", text: "Subcategory 1")
+        expect(page).to have_css(".qa-header-title", text: "SUBCATEGORY 1")
         expect(page).to have_css(".zlb-community-expander__content")
         expect(page).to have_css(
           "#zlb-category-button-name-#{subcategory1.id}",
