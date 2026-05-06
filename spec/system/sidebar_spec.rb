@@ -101,6 +101,13 @@ RSpec.describe "Community Sidebar" do
 
         expect(page).to have_current_path(category.url)
       end
+
+      it "orders the sidebar sections" do
+        visit "/zlb-community/c/#{category.id}/dashboard"
+        expect(all(".sidebar-section").map { |l| l["data-section-name"] }).to eq(
+          %w[community-nav forum general-nav],
+        )
+      end
     end
 
     context "for a staff user" do

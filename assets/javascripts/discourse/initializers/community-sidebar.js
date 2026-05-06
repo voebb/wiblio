@@ -126,6 +126,68 @@ export default {
 
       api.addSidebarSection(
         (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
+          const CommunitySubcategoryLink = class extends BaseCustomSidebarSectionLink {
+            route = "discovery.category";
+
+            constructor(subcategory) {
+              super(...arguments);
+              this.subcategory = subcategory;
+            }
+
+            get model() {
+              return `${Category.slugFor(this.subcategory)}/${this.subcategory.id}`;
+            }
+
+            get name() {
+              return `community-subcategory-${this.subcategory.id}`;
+            }
+
+            get title() {
+              return this.subcategory.descriptionText;
+            }
+
+            get text() {
+              return this.subcategory.displayName;
+            }
+          };
+
+          return class extends BaseCustomSidebarSection {
+            name = "forum";
+            text = i18n("zlb_community.sidebar.forum");
+
+            displaySection = true;
+
+            collapsedByDefault = true;
+
+            actionsIcon = "far-note-sticky";
+
+            get actions() {
+              const category = communityCategoryService.communityCategory;
+
+              if (!category) {
+                return [];
+              }
+
+              return [
+                {
+                  id: "community-category",
+                  title: i18n("zlb_community.sidebar.community_category"),
+                  action: () => DiscourseURL.routeTo(category.path),
+                },
+              ];
+            }
+
+            get links() {
+              return communityCategoryService.communitySubcategories.map(
+                (subcategory) => new CommunitySubcategoryLink(subcategory)
+              );
+            }
+          };
+        }
+      );
+
+      api.addSidebarSection(
+        (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
           const PlatformNewsLink = class extends BaseCustomSidebarSectionLink {
             name = "platform-news-path";
             href = siteSettings.zlb_community_platform_news_url;
@@ -200,68 +262,6 @@ export default {
                   ? [new FeedbackLink()]
                   : []),
               ];
-            }
-          };
-        }
-      );
-
-      api.addSidebarSection(
-        (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
-          const CommunitySubcategoryLink = class extends BaseCustomSidebarSectionLink {
-            route = "discovery.category";
-
-            constructor(subcategory) {
-              super(...arguments);
-              this.subcategory = subcategory;
-            }
-
-            get model() {
-              return `${Category.slugFor(this.subcategory)}/${this.subcategory.id}`;
-            }
-
-            get name() {
-              return `community-subcategory-${this.subcategory.id}`;
-            }
-
-            get title() {
-              return this.subcategory.descriptionText;
-            }
-
-            get text() {
-              return this.subcategory.displayName;
-            }
-          };
-
-          return class extends BaseCustomSidebarSection {
-            name = "forum";
-            text = i18n("zlb_community.sidebar.forum");
-
-            displaySection = true;
-
-            collapsedByDefault = true;
-
-            actionsIcon = "far-note-sticky";
-
-            get actions() {
-              const category = communityCategoryService.communityCategory;
-
-              if (!category) {
-                return [];
-              }
-
-              return [
-                {
-                  id: "community-category",
-                  title: i18n("zlb_community.sidebar.community_category"),
-                  action: () => DiscourseURL.routeTo(category.path),
-                },
-              ];
-            }
-
-            get links() {
-              return communityCategoryService.communitySubcategories.map(
-                (subcategory) => new CommunitySubcategoryLink(subcategory)
-              );
             }
           };
         }
