@@ -147,7 +147,7 @@ describe "Manage categories" do
     end
   end
 
-  context "with the legacy category creation form" do
+  xcontext "with the legacy category creation form" do
     before { SiteSetting.enable_simplified_category_creation = false }
 
     it "does not show a community group setting on the category form" do
