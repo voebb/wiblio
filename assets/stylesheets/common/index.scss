@@ -25,6 +25,11 @@
 
 // Organisms
 @use "organisms/category-header";
+@use "organisms/community-sidebar";
 
 // Templates
 @use "templates/lobby";
+
+// Overrides
+@use "overrides/members";
+@use "overrides/user-home";
