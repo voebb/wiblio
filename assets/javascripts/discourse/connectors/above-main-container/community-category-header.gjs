@@ -6,15 +6,28 @@ import CategoryIcon from "../../components/category-icon";
 import Header from "../../components/header";
 
 export default class CommunityCategoryHeader extends Component {
-  static shouldRender(args, context) {
-    return context.siteSettings.zlb_community_enabled;
+  static shouldRender(args, context, owner) {
+    if (!context.siteSettings.zlb_community_enabled) {
+      return false;
+    }
+
+    const routeName = owner.lookup("service:router").currentRouteName;
+    return (
+      routeName.startsWith("discovery.") &&
+      routeName.toLowerCase().includes("category")
+    );
   }
 
   @service communityCategoryService;
   @service site;
+  @service router;
+
+  get category() {
+    return this.router.currentRoute?.attributes?.category;
+  }
 
   get communityCategoryId() {
-    const category = this.args.outletArgs?.category;
+    const category = this.category;
     if (!category) {
       return null;
     }
@@ -33,7 +46,7 @@ export default class CommunityCategoryHeader extends Component {
   }
 
   get isParentCommunityCategory() {
-    const category = this.args.outletArgs?.category;
+    const category = this.category;
     const communityCategoryId = this.communityCategoryId;
     return communityCategoryId === category.id;
   }
@@ -46,8 +59,8 @@ export default class CommunityCategoryHeader extends Component {
             {{#if this.isParentCommunityCategory}}
               {{i18n "zlb_community.category.title"}}
             {{else}}
-              <CategoryIcon @category={{@outletArgs.category}} />
-              {{@outletArgs.category.name}}
+              <CategoryIcon @category={{this.category}} />
+              {{this.category.name}}
             {{/if}}
           </:title>
         </Header>
