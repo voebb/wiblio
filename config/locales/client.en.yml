@@ -78,6 +78,7 @@ en:
           empty_heading: "No topics yet"
           empty: "No topics have been created in this community yet."
           create_topic: "Add a new topic"
+          forum_link: "Go to Forum"
     styleguide:
       sections:
         zlb_community_badge:

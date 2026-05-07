@@ -1,9 +1,12 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { action } from "@ember/object";
+import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
 import DButton from "discourse/components/d-button";
 import TopicList from "discourse/components/topic-list/list";
+import icon from "discourse/helpers/d-icon";
+import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
 
 export const DASHBOARD_TOPIC_LIST_CONTEXT =
@@ -11,6 +14,7 @@ export const DASHBOARD_TOPIC_LIST_CONTEXT =
 
 class DashboardTopicList extends Component {
   @service composer;
+  @service currentUser;
 
   @tracked selectedFilter = "latest";
 
@@ -34,6 +38,26 @@ class DashboardTopicList extends Component {
 
   get hasTopics() {
     return (this.topics?.length ?? 0) > 0;
+  }
+
+  get category() {
+    return this.args.model.category;
+  }
+
+  get categoryRouteModel() {
+    return `${Category.slugFor(this.category)}/${this.category.id}`;
+  }
+
+  get showTopicActions() {
+    return (this.category?.topic_count ?? 0) > 0;
+  }
+
+  get canCreateTopic() {
+    if (this.args.canCreateTopicOverride !== undefined) {
+      return this.args.canCreateTopicOverride;
+    }
+
+    return this.currentUser?.can_create_topic && this.category?.canCreateTopic;
   }
 
   @action
@@ -92,7 +116,21 @@ class DashboardTopicList extends Component {
           >
             {{i18n "zlb_community.dashboard.topic_list.empty"}}
           </p>
+        </div>
+      {{/if}}
+      <div class="zlb-community-dashboard-topic-list__actions">
+        {{#if this.hasTopics}}
+          <LinkTo
+            @route="discovery.category"
+            @model={{this.categoryRouteModel}}
+            class="btn qa-dashboard-topic-list-forum-link"
+          >
+            {{icon "arrow-right"}}
+            {{i18n "zlb_community.dashboard.topic_list.forum_link"}}
+          </LinkTo>
+        {{/if}}
 
+        {{#if this.canCreateTopic}}
           <DButton
             @icon="plus"
             @action={{this.createTopic}}
@@ -101,8 +139,8 @@ class DashboardTopicList extends Component {
             }}
             class="qa-dashboard-topic-list-create-topic"
           />
-        </div>
-      {{/if}}
+        {{/if}}
+      </div>
     </section>
   </template>
 }

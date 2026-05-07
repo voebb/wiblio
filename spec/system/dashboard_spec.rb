@@ -9,7 +9,7 @@ RSpec.describe "Community Dashboard" do
       bio_raw: "Welcome to the **drum** community :drum:",
     )
   end
-  fab!(:user)
+  fab!(:user, :active_user)
   fab!(:category) { Fabricate(:category_with_definition, slug: "parent-slug") }
   let(:subcategories) do
     [
@@ -126,6 +126,9 @@ RSpec.describe "Community Dashboard" do
         ".qa-dashboard-topic-list .main-link",
         text: "This topic shows up in the topic list",
       )
+
+      expect(page).to have_link("Forum", href: category.url)
+      expect(page).to have_css(".qa-dashboard-topic-list-create-topic", text: "Add a new topic")
 
       # pinned category topic does not show up in topic list
       expect(page).not_to have_css(
@@ -288,6 +291,8 @@ RSpec.describe "Community Dashboard" do
             text: "No topics have been created in this community yet.",
           )
           expect(page).to have_css(".qa-dashboard-topic-list-create-topic", text: "Add a new topic")
+
+          expect(page).to have_no_link("Forum")
         end
 
         it "opens the topic composer when the create topic button is clicked" do
@@ -335,6 +340,19 @@ RSpec.describe "Community Dashboard" do
             ".qa-dashboard-topic-list .topic-list-item:first-child .main-link",
             text: "This topic shows up in the topic list",
           )
+        end
+      end
+
+      context "when the user has no rights to create topics" do
+        fab!(:user)
+
+        it "does not show the create topic button" do
+          visit "/zlb-community/c/#{category.id}/dashboard"
+
+          expect(page).to have_link("Forum", href: category.url)
+          expect(page).to have_css(".qa-dashboard-topic-list .topic-list-item")
+
+          expect(page).to have_no_css(".qa-dashboard-topic-list-create-topic")
         end
       end
 

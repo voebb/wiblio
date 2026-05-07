@@ -7,6 +7,9 @@ export default class StyleguideDashboardTopicList extends Component {
     return {
       category: {
         id: 7,
+        canCreateTopic: true,
+        topic_count: this.args.dummy.topics.slice(0, 3).length,
+        url: "/c/styleguide-dashboard-topic-list/7",
       },
       latestTopicList: {
         topics: this.args.dummy.topics.slice(0, 3),
@@ -21,6 +24,9 @@ export default class StyleguideDashboardTopicList extends Component {
     return {
       category: {
         id: 7,
+        canCreateTopic: true,
+        topic_count: 0,
+        url: "/c/styleguide-dashboard-topic-list/7",
       },
       latestTopicList: {
         topics: [],
@@ -47,7 +53,7 @@ export default class StyleguideDashboardTopicList extends Component {
     return `
 import DashboardTopicList from "discourse/plugins/zlb-community/discourse/components/dashboard-topic-list";
 
-<DashboardTopicList @model={{this.model}} />
+<DashboardTopicList @model={{this.model}} @canCreateTopicOverride={{true}} />
 `;
   }
 
@@ -55,7 +61,7 @@ import DashboardTopicList from "discourse/plugins/zlb-community/discourse/compon
     return `
 import DashboardTopicList from "discourse/plugins/zlb-community/discourse/components/dashboard-topic-list";
 
-<DashboardTopicList @model={{this.emptyModel}} />
+<DashboardTopicList @model={{this.emptyModel}} @canCreateTopicOverride={{true}} />
 `;
   }
 
@@ -64,7 +70,10 @@ import DashboardTopicList from "discourse/plugins/zlb-community/discourse/compon
     {{#if this.styleGuideExample}}
       <this.styleGuideExample @title="<DashboardTopicList>" @code={{this.code}}>
         <this.styleGuideComponent>
-          <DashboardTopicList @model={{this.model}} />
+          <DashboardTopicList
+            @model={{this.model}}
+            @canCreateTopicOverride={{true}}
+          />
         </this.styleGuideComponent>
       </this.styleGuideExample>
 
@@ -73,7 +82,10 @@ import DashboardTopicList from "discourse/plugins/zlb-community/discourse/compon
         @code={{this.emptyCode}}
       >
         <this.styleGuideComponent>
-          <DashboardTopicList @model={{this.emptyModel}} />
+          <DashboardTopicList
+            @model={{this.emptyModel}}
+            @canCreateTopicOverride={{true}}
+          />
         </this.styleGuideComponent>
       </this.styleGuideExample>
     {{/if}}
