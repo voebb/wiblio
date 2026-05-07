@@ -117,3 +117,5 @@ en:
           title: "[ZLB Community] Lobby User List"
         zlb_community_dashboard_upcoming_events:
           title: "[ZLB Community] Dashboard Upcoming Events"
+        zlb_community_dashboard_grid:
+          title: "[ZLB Community] Dashboard Grid"
