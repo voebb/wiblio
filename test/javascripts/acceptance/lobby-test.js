@@ -1,5 +1,5 @@
 import Service from "@ember/service";
-import { visit } from "@ember/test-helpers";
+import { settled, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import presencePretender, {
   clearState,
@@ -95,6 +95,36 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
     assert.dom(".zlb-community-user-pill__username").exists({ count: 1 });
     assert.dom(".zlb-community-user-pill-list").doesNotIncludeText("alice");
     assert.dom(".zlb-community-user-pill-list").includesText("bob");
+  });
+
+  test("refreshes the participant list when a profile is updated", async function (assert) {
+    let memberData = [{ user: ALICE }];
+
+    class DynamicChatApi extends Service {
+      listChannelMemberships() {
+        return { load: async () => {}, items: memberData };
+      }
+    }
+
+    this.owner.register(
+      "service:chat-channels-manager",
+      StubChatChannelsManager
+    );
+    this.owner.register("service:chat-api", DynamicChatApi);
+
+    await joinChannel("/chat/online", ALICE);
+
+    await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
+
+    assert.dom(".zlb-community-user-pill-list").doesNotIncludeText("Alice");
+
+    memberData = [{ user: { ...ALICE, name: "Alice" } }];
+    this.owner
+      .lookup("service:app-events")
+      .trigger("zlb-community:profile-updated");
+    await settled();
+
+    assert.dom(".zlb-community-user-pill-list").includesText("Alice");
   });
 
   test("badge does not count online users who are not channel members", async function (assert) {

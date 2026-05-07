@@ -29,6 +29,12 @@ de:
       expander:
         expand: "Ausklappen"
         collapse: "Einklappen"
+      user_profile:
+        title: "Weitere Profilangaben"
+        name_label: "Vor- und Nachname"
+        avatar_label: "Profilbild"
+        description: "Deine Community freut sich, wenn sie dich wiedererkennt!"
+        save: "Speichern"
       lobby_header:
         title: "Lobby"
       lobby_user_list:

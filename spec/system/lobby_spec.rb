@@ -2,7 +2,7 @@
 
 RSpec.describe "Community Lobby" do
   fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
-  fab!(:user)
+  fab!(:user) { Fabricate(:user, username: "jennifer", name: "jen", refresh_auto_groups: true) }
   fab!(:category)
   fab!(:chat_channel) { Fabricate(:chat_channel, chatable: category) }
   fab!(:post_1) { Fabricate(:post, topic: Fabricate(:topic, category: category)) }
@@ -17,6 +17,49 @@ RSpec.describe "Community Lobby" do
     Fabricate(:event_date, event: event, starts_at: 30.minutes.from_now, ends_at: 2.hours.from_now)
     group.add(user)
     sign_in(user)
+  end
+
+  it "allows the user to update name and avatar" do
+    lobby.visit(category.id, event.id)
+    expect(lobby).to have_current_user_pill_name("jennifer - jen")
+
+    lobby.click_current_user_pill
+    expect(lobby).to have_user_profile_modal
+
+    lobby.fill_in_display_name("Jenny from the Block")
+
+    file_path = File.absolute_path(file_from_fixtures("logo.jpg"))
+    lobby.upload_avatar(file_path)
+    expect(lobby).to have_uploaded_avatar_preview
+    lobby.save_profile
+
+    expect(lobby).to have_no_user_profile_modal
+    expect(lobby).to have_current_user_pill_name("jennifer - Jenny from the Block")
+
+    expect(user.reload.name).to eq("Jenny from the Block")
+    expect(user.reload.uploaded_avatar_id).to be_present
+    expect(user.reload.uploaded_avatar.original_filename).to match(/logo.jpg/)
+  end
+
+  it "discards profile updates when the the form is not submitted" do
+    lobby.visit(category.id, event.id)
+    expect(lobby).to have_current_user_pill_name("jennifer - jen")
+
+    lobby.click_current_user_pill
+    expect(lobby).to have_user_profile_modal
+
+    lobby.fill_in_display_name("Jenny from the Block")
+
+    file_path = File.absolute_path(file_from_fixtures("logo.jpg"))
+    lobby.upload_avatar(file_path)
+    expect(lobby).to have_uploaded_avatar_preview
+    lobby.cancel_profile
+
+    expect(lobby).to have_no_user_profile_modal
+    expect(lobby).to have_current_user_pill_name("jennifer - jen")
+
+    expect(user.reload.name).to eq("jen")
+    expect(user.reload.uploaded_avatar_id).to be_blank
   end
 
   it "shows the join overlay for a user who has not joined the channel yet" do

@@ -57,6 +57,62 @@ module PageObjects
         find(".qa-leave-lobby-confirm").click
         self
       end
+
+      def has_current_user_pill?
+        page.has_css?(".qa-current-user-pill")
+      end
+
+      def has_current_user_pill_name?(name)
+        expect(page).to have_css(".qa-current-user-pill", text: name)
+      end
+
+      def click_current_user_pill
+        find(".qa-current-user-pill").click
+        self
+      end
+
+      def has_user_profile_modal?
+        page.has_css?(
+          ".zlb-community-user-profile-modal .d-modal__title-text",
+          text: I18n.t("js.zlb_community.user_profile.title"),
+        )
+      end
+
+      def has_no_user_profile_modal?
+        page.has_no_css?(".zlb-community-user-profile-modal")
+      end
+
+      def fill_in_display_name(name)
+        find(".zlb-community-user-profile-modal input[name='name']").fill_in(with: name)
+        self
+      end
+
+      def upload_avatar(file_path)
+        attach_file("custom-profile-upload", file_path, make_visible: true)
+        self
+      end
+
+      def has_uploaded_avatar_preview?
+        page.has_css?(
+          ".zlb-community-user-profile-modal .zlb-community-user-pill img[src*='uploads']",
+        )
+      end
+
+      def has_no_uploaded_avatar_preview?
+        page.has_no_css?(
+          ".zlb-community-user-profile-modal .zlb-community-user-pill img[src*='uploads']",
+        )
+      end
+
+      def save_profile
+        find(".zlb-community-user-profile-modal .qa-save-profile").click
+        self
+      end
+
+      def cancel_profile
+        find(".zlb-community-user-profile-modal .qa-cancel-profile").click
+        self
+      end
     end
   end
 end

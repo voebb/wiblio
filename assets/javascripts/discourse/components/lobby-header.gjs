@@ -1,5 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { concat } from "@ember/helper";
 import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
@@ -8,12 +9,15 @@ import { service } from "@ember/service";
 import DButton from "discourse/components/d-button";
 import { i18n } from "discourse-i18n";
 import LobbyUserList from "./lobby-user-list";
-import LeaveLobby from "./modal/leave-lobby";
+import LeaveLobbyModal from "./modal/leave-lobby-modal";
+import UserProfileModal from "./modal/user-profile-modal";
 
 export default class LobbyHeader extends Component {
   @service modal;
   @service chatApi;
+  @service currentUser;
   @service presence;
+  @service appEvents;
 
   @tracked members = [];
   @tracked onlineUsers = [];
@@ -24,6 +28,24 @@ export default class LobbyHeader extends Component {
   };
 
   #presenceChannel = null;
+
+  constructor(owner, args) {
+    super(owner, args);
+    this.appEvents.on(
+      "zlb-community:profile-updated",
+      this,
+      this.refreshMembers
+    );
+  }
+
+  willDestroy() {
+    super.willDestroy(...arguments);
+    this.appEvents.off(
+      "zlb-community:profile-updated",
+      this,
+      this.refreshMembers
+    );
+  }
 
   get membershipFollowing() {
     return this.args.channel?.currentUserMembership?.following;
@@ -87,7 +109,12 @@ export default class LobbyHeader extends Component {
 
   @action
   leaveLobby() {
-    this.modal.show(LeaveLobby, { model: { topic: this.args.topic } });
+    this.modal.show(LeaveLobbyModal, { model: { topic: this.args.topic } });
+  }
+
+  @action
+  openUserProfileModal() {
+    this.modal.show(UserProfileModal);
   }
 
   <template>
@@ -115,6 +142,16 @@ export default class LobbyHeader extends Component {
         @icon="ellipsis-vertical"
         @translatedAriaLabel="Exit lobby"
         class="btn-icon no-text qa-lobby-back-to-event zlb-community-lobby-header__button"
+      />
+      <DButton
+        @icon="pen"
+        @action={{this.openUserProfileModal}}
+        @translatedLabel={{concat
+          this.currentUser.username
+          " - "
+          this.currentUser.name
+        }}
+        class="btn-default zlb-community-lobby-header__user-pill qa-current-user-pill"
       />
       <LobbyUserList @users={{this.onlineMembers}} />
     </header>

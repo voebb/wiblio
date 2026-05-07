@@ -28,6 +28,12 @@ en:
       expander:
         expand: "Expand"
         collapse: "Collapse"
+      user_profile:
+        title: "Additional profile information"
+        name_label: "First and last name"
+        avatar_label: "Profile picture"
+        description: "Your community is looking forward to meeting you!"
+        save: "Save"
       lobby_header:
         title: "Lobby"
       lobby_user_list:
@@ -119,3 +125,5 @@ en:
           title: "[ZLB Community] Dashboard Upcoming Events"
         zlb_community_dashboard_grid:
           title: "[ZLB Community] Dashboard Grid"
+        zlb_community_user_profile_modal:
+          title: "[ZLB Community] User Profile Modal"

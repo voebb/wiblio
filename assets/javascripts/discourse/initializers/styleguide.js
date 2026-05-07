@@ -17,6 +17,7 @@ import categoryExpander from "../components/styleguide/organisms/category-expand
 import dashboardGrid from "../components/styleguide/organisms/dashboard-grid";
 import dashboardTopicList from "../components/styleguide/organisms/dashboard-topic-list";
 import lobbyUserList from "../components/styleguide/organisms/lobby-user-list";
+import userProfileModal from "../components/styleguide/organisms/user-profile-modal";
 
 export default {
   name: "zlb-community-styleguide",
@@ -115,6 +116,11 @@ export default {
       api.addStyleguideSection?.({
         component: dashboardGrid,
         id: "zlb-community-dashboard-grid",
+        category: "organisms",
+      });
+      api.addStyleguideSection?.({
+        component: userProfileModal,
+        id: "zlb-community-user-profile-modal",
         category: "organisms",
       });
     });
