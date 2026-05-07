@@ -21,7 +21,8 @@ RSpec.describe "Community Lobby" do
 
   it "allows the user to update name and avatar" do
     lobby.visit(category.id, event.id)
-    expect(lobby).to have_current_user_pill_name("jennifer - jen")
+    expect(lobby).to have_current_user_pill_username("jennifer")
+    expect(lobby).to have_current_user_pill_name("jen")
 
     lobby.click_current_user_pill
     expect(lobby).to have_user_profile_modal
@@ -34,7 +35,8 @@ RSpec.describe "Community Lobby" do
     lobby.save_profile
 
     expect(lobby).to have_no_user_profile_modal
-    expect(lobby).to have_current_user_pill_name("jennifer - Jenny from the Block")
+    expect(lobby).to have_current_user_pill_username("jennifer")
+    expect(lobby).to have_current_user_pill_name("Jenny from the Block")
 
     expect(user.reload.name).to eq("Jenny from the Block")
     expect(user.reload.uploaded_avatar_id).to be_present
@@ -43,7 +45,8 @@ RSpec.describe "Community Lobby" do
 
   it "discards profile updates when the the form is not submitted" do
     lobby.visit(category.id, event.id)
-    expect(lobby).to have_current_user_pill_name("jennifer - jen")
+    expect(lobby).to have_current_user_pill_username("jennifer")
+    expect(lobby).to have_current_user_pill_name("jen")
 
     lobby.click_current_user_pill
     expect(lobby).to have_user_profile_modal
@@ -56,7 +59,8 @@ RSpec.describe "Community Lobby" do
     lobby.cancel_profile
 
     expect(lobby).to have_no_user_profile_modal
-    expect(lobby).to have_current_user_pill_name("jennifer - jen")
+    expect(lobby).to have_current_user_pill_username("jennifer")
+    expect(lobby).to have_current_user_pill_name("jen")
 
     expect(user.reload.name).to eq("jen")
     expect(user.reload.uploaded_avatar_id).to be_blank

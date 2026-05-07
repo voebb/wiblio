@@ -2,6 +2,7 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { fn } from "@ember/helper";
 import { on } from "@ember/modifier";
+import { action } from "@ember/object";
 import withEventValue from "discourse/helpers/with-event-value";
 import { optionalRequire } from "discourse/lib/utilities";
 import UserPill from "../../user-pill";
@@ -14,6 +15,9 @@ export default class StyleguideUserPill extends Component {
     title: "Community Leader",
     avatar_template: "/letter_avatar_proxy/v4/letter/j/67b0d6/small.png",
   };
+
+  @action
+  noop() {}
 
   get styleGuideExample() {
     return optionalRequire(
@@ -44,6 +48,7 @@ export default class StyleguideUserPill extends Component {
 import UserPill from "discourse/plugins/zlb-community/discourse/components/user-pill";
 
 <UserPill @user="${this.user}" />
+<UserPill @user="${this.user}" @action={{noop()}} />
 `;
   }
 
@@ -51,8 +56,11 @@ import UserPill from "discourse/plugins/zlb-community/discourse/components/user-
     {{! template-lint-disable no-potential-path-strings}}
     {{#if this.styleGuideExample}}
       <this.styleGuideExample @title="<UserPill>" @code={{this.code}}>
-        <this.styleGuideComponent>
-          <UserPill @user={{this.user}} @size={{this.size}} />
+        <this.styleGuideComponent @tag="as user link">
+          <UserPill @user={{this.user}} />
+        </this.styleGuideComponent>
+        <this.styleGuideComponent @tag="as button">
+          <UserPill @user={{this.user}} @action={{this.noop}} />
         </this.styleGuideComponent>
 
         <this.controls>

@@ -64,7 +64,9 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
     await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
 
     assert.dom(".zlb-community-badge").hasText("0");
-    assert.dom(".zlb-community-user-pill").doesNotExist();
+    assert
+      .dom(".zlb-community-user-pill-list .zlb-community-user-pill")
+      .doesNotExist();
   });
 
   test("badge updates when members join or leave", async function (assert) {
@@ -79,20 +81,26 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
     await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
 
     assert.dom(".zlb-community-badge").hasText("1");
-    assert.dom(".zlb-community-user-pill__username").exists({ count: 1 });
+    assert
+      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .exists({ count: 1 });
     assert.dom(".zlb-community-user-pill-list").includesText("alice");
 
     await joinChannel("/chat/online", BOB);
 
     assert.dom(".zlb-community-badge").hasText("2");
-    assert.dom(".zlb-community-user-pill__username").exists({ count: 2 });
+    assert
+      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .exists({ count: 2 });
     assert.dom(".zlb-community-user-pill-list").includesText("alice");
     assert.dom(".zlb-community-user-pill-list").includesText("bob");
 
     await leaveChannel("/chat/online", ALICE);
 
     assert.dom(".zlb-community-badge").hasText("1");
-    assert.dom(".zlb-community-user-pill__username").exists({ count: 1 });
+    assert
+      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .exists({ count: 1 });
     assert.dom(".zlb-community-user-pill-list").doesNotIncludeText("alice");
     assert.dom(".zlb-community-user-pill-list").includesText("bob");
   });
@@ -140,7 +148,11 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
     await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
 
     assert.dom(".zlb-community-badge").hasText("1");
-    assert.dom(".zlb-community-user-pill").exists({ count: 1 });
-    assert.dom(".zlb-community-user-pill__username").hasText("alice");
+    assert
+      .dom(".zlb-community-user-pill-list .zlb-community-user-pill")
+      .exists({ count: 1 });
+    assert
+      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .hasText("alice");
   });
 });

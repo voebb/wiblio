@@ -1,6 +1,5 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { concat } from "@ember/helper";
 import { action } from "@ember/object";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
@@ -11,6 +10,7 @@ import { i18n } from "discourse-i18n";
 import LobbyUserList from "./lobby-user-list";
 import LeaveLobbyModal from "./modal/leave-lobby-modal";
 import UserProfileModal from "./modal/user-profile-modal";
+import UserPill from "./user-pill";
 
 export default class LobbyHeader extends Component {
   @service modal;
@@ -143,16 +143,14 @@ export default class LobbyHeader extends Component {
         @translatedAriaLabel="Exit lobby"
         class="btn-icon no-text qa-lobby-back-to-event zlb-community-lobby-header__button"
       />
-      <DButton
-        @icon="pen"
-        @action={{this.openUserProfileModal}}
-        @translatedLabel={{concat
-          this.currentUser.username
-          " - "
-          this.currentUser.name
-        }}
-        class="btn-default zlb-community-lobby-header__user-pill qa-current-user-pill"
-      />
+      <div
+        class="zlb-community-lobby-header__profile-button qa-current-user-pill"
+      >
+        <UserPill
+          @action={{this.openUserProfileModal}}
+          @user={{this.currentUser}}
+        />
+      </div>
       <LobbyUserList @users={{this.onlineMembers}} />
     </header>
   </template>

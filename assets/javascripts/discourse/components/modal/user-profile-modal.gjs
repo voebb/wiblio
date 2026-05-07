@@ -97,6 +97,7 @@ export default class UserProfileModal extends Component {
   <template>
     <DModal
       @closeModal={{@closeModal}}
+      @dismissable={{false}}
       @title={{i18n "zlb_community.user_profile.title"}}
       @bodyClass="zlb-community-stack"
       @inline={{@inline}}

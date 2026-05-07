@@ -29,6 +29,11 @@
       var(--tertiary-low-or-tertiary-high)
     );
   }
+
+  &.btn:hover,
+  &.btn:focus-visible {
+    border: 2px solid var(--zlb-user-pill-border-color, var(--tertiary));
+  }
 }
 
 .zlb-community-user-pill__details {

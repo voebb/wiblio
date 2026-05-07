@@ -63,7 +63,14 @@ module PageObjects
       end
 
       def has_current_user_pill_name?(name)
-        expect(page).to have_css(".qa-current-user-pill", text: name)
+        expect(page).to have_css(".qa-current-user-pill .zlb-community-user-pill__name", text: name)
+      end
+
+      def has_current_user_pill_username?(name)
+        expect(page).to have_css(
+          ".qa-current-user-pill .zlb-community-user-pill__username",
+          text: name,
+        )
       end
 
       def click_current_user_pill
