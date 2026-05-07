@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
 import moment from "moment";
 import { optionalRequire } from "discourse/lib/utilities";
-import DashboardUpcomingEvents from "../../dashboard-upcoming-events.gjs";
+import DashboardUpcomingEvents from "../../dashboard-upcoming-events";
 
 export default class StyleguideDashboardUpcomingEvents extends Component {
   get model() {

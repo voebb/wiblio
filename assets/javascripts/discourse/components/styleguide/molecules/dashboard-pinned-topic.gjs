@@ -4,7 +4,7 @@ import { on } from "@ember/modifier";
 import withEventValue from "discourse/helpers/with-event-value";
 import { optionalRequire } from "discourse/lib/utilities";
 import Topic from "discourse/models/topic";
-import DashboardPinnedTopic from "../../dashboard-pinned-topic.gjs";
+import DashboardPinnedTopic from "../../dashboard-pinned-topic";
 
 export default class StyleguideDashboardPinnedTopic extends Component {
   @tracked title = "About Test Community";
