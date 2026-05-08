@@ -49,6 +49,8 @@ de:
         members: "Mitglieder"
       calendar:
         title: "Kalender"
+      members:
+        title: "Mitglieder"
       general_nav:
         platform_news: Plattform-News
         support: Support

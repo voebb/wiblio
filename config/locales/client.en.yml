@@ -48,6 +48,8 @@ en:
         members: "Members"
       calendar:
         title: "Calendar"
+      members:
+        title: "Members"
       general_nav:
         platform_news: Platform News
         support: Support

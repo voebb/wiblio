@@ -81,14 +81,18 @@ export default {
 
           const CommunityMembersLink = class extends CommunityLink {
             name = "community-members";
+            route = "group.index";
             title = i18n("zlb_community.sidebar.members");
             text = i18n("zlb_community.sidebar.members");
             prefixValue = "user-group";
 
-            get href() {
+            get model() {
               const category = communityCategoryService.communityCategory;
-              const groupName = category?.community_group?.name;
-              return groupName && `/g/${groupName}`;
+              return category?.community_group?.name;
+            }
+
+            get currentWhen() {
+              return "group";
             }
           };
 

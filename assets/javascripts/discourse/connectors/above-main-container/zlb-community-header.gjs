@@ -15,6 +15,10 @@ const HEADER_ROUTES = {
     title: () => i18n("zlb_community.calendar.title"),
     subtitle: null,
   },
+  "group.index": {
+    title: () => i18n("zlb_community.members.title"),
+    subtitle: null,
+  },
 };
 
 export default class HeaderOutlet extends Component {

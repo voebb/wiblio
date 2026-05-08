@@ -26,6 +26,9 @@ RSpec.describe "Community Members" do
     visit "/zlb-community/c/#{category.id}/dashboard"
     click_on "Members"
 
+    # shows header
+    expect(page).to have_css(".qa-header-title", text: "MEMBERS")
+
     # Shows the group details
     page.find(".group-details-container") do |container|
       expect(page).to have_text("drum-lovers-group")
