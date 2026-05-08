@@ -11,6 +11,7 @@
 enabled_site_setting :zlb_community_enabled
 
 register_asset "stylesheets/common/index.scss"
+register_service_worker "push-notification-setup.js"
 register_svg_icon "far-note-sticky"
 
 module ::ZlbCommunity
