@@ -6,7 +6,6 @@ import hideApplicationHeaderButtons from "discourse/helpers/hide-application-hea
 import hideApplicationSidebar from "discourse/helpers/hide-application-sidebar";
 import { i18n } from "discourse-i18n";
 import EventCard from "../components/event-card";
-import Header from "../components/header";
 
 class Messages extends Component {
   @service currentUser;
@@ -40,13 +39,6 @@ export default <template>
   {{hideApplicationSidebar}}
   {{hideApplicationHeaderButtons "search" "menu"}}
   <section class="container invites-show zlb-community-stack">
-    <Header
-      @title={{i18n "zlb_community.welcome.title"}}
-      @subtitle={{i18n
-        "zlb_community.welcome.community_name"
-        name=@model.community.name
-      }}
-    />
     <Messages />
     <EventList @events={{@model.events}} />
     <LinkTo
