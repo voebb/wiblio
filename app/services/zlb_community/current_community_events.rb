@@ -7,7 +7,7 @@ module ZlbCommunity
     end
 
     def call
-      DiscoursePostEvent::Event.where(id: event_ids).includes(:chat_channel)
+      DiscoursePostEvent::Event.where(id: event_ids).includes(:chat_channel, post: :topic)
     end
 
     private_class_method :new

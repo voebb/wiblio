@@ -29,6 +29,10 @@ export default class LobbyHeader extends Component {
 
   #presenceChannel = null;
 
+  get #componentDestroyed() {
+    return this.isDestroying || this.isDestroyed;
+  }
+
   constructor(owner, args) {
     super(owner, args);
     this.appEvents.on(
@@ -81,6 +85,9 @@ export default class LobbyHeader extends Component {
 
     this.#presenceChannel.enter();
     await Promise.all([this.#presenceChannel.subscribe(), memberships.load()]);
+    if (this.#componentDestroyed) {
+      return;
+    }
 
     this.#presenceChannel.on("change", this.onPresenceChange);
     this.onlineUsers = [...(this.#presenceChannel.get("users") ?? [])];
@@ -97,6 +104,10 @@ export default class LobbyHeader extends Component {
       this.args.channel.id
     );
     await memberships.load();
+    if (this.#componentDestroyed) {
+      return;
+    }
+
     this.members = memberships.items;
   }
 
