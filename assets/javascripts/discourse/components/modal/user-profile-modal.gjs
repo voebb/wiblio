@@ -107,10 +107,12 @@ export default class UserProfileModal extends Component {
         <div class="rich-text">
           <p>{{i18n "zlb_community.user_profile.description"}}</p>
         </div>
-        <UserPill
-          @user={{this.previewUser}}
-          class="zlb-community-modal__user-pill"
-        />
+        <div>
+          <UserPill
+            @user={{this.previewUser}}
+            class="zlb-community-modal__user-pill"
+          />
+        </div>
         <Form
           @data={{this.data}}
           @onSubmit={{this.save}}
