@@ -45,6 +45,7 @@ export default class DashboardUpcomingEvents extends Component {
     this.events = await this.discoursePostEventService.fetchEvents({
       category_id: communityCategoryId,
       include_subcategories: true,
+      include_ongoing: true,
       after: moment().startOf("day").toISOString(),
       limit: "4",
       order: "asc",

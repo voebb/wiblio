@@ -402,15 +402,34 @@ RSpec.describe "Community Dashboard" do
       end
 
       context "when there are upcoming events" do
-        def create_event(category, title, starts_at: 1.day.from_now, event_name: nil)
+        def create_event(
+          category,
+          title,
+          starts_at: 1.day.from_now,
+          ends_at: 2.days.from_now,
+          event_name: nil
+        )
           topic = Fabricate(:topic, user:, category:, title:)
           post = Fabricate(:post, user:, topic:)
-          event = Fabricate(:event, post:, original_starts_at: starts_at, name: event_name)
+          event =
+            Fabricate(
+              :event,
+              post:,
+              original_starts_at: starts_at,
+              original_ends_at: ends_at,
+              name: event_name,
+            )
           topic.id
         end
 
         it "renders the upcoming events card" do
-          book_discussion_topic_id = create_event(category, "Book Discussion for newcomers")
+          book_discussion_topic_id =
+            create_event(
+              category,
+              "Book Discussion for newcomers",
+              starts_at: 1.hour.ago,
+              ends_at: 1.hour.from_now,
+            )
           subcategory = Fabricate(:category, parent_category: category)
           create_event(
             subcategory,
@@ -425,14 +444,17 @@ RSpec.describe "Community Dashboard" do
           expect(page).to have_css(".zlb-community-upcoming-events", text: "Events")
           expect(page).to have_css(".zlb-community-upcoming-events[data-loaded='true']")
           expect(page).to have_css(".zlb-community-upcoming-events-list li", count: 2)
+          # ongoing event
           expect(page).to have_css(
             ".zlb-community-upcoming-events-list li a",
             text: "Book Discussion for newcomers",
           )
+          # upcoming event
           expect(page).to have_css(
             ".zlb-community-upcoming-events-list li a",
             text: "Let's watch Tausendschönchen",
           )
+          # non community event
           expect(page).to have_no_css(
             ".zlb-community-upcoming-events-list li a",
             text: "Game Night: Mensch ärgere Dich nicht",
