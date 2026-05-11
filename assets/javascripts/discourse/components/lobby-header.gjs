@@ -10,7 +10,6 @@ import { i18n } from "discourse-i18n";
 import LobbyUserList from "./lobby-user-list";
 import LeaveLobbyModal from "./modal/leave-lobby-modal";
 import UserProfileModal from "./modal/user-profile-modal";
-import UserPill from "./user-pill";
 
 export default class LobbyHeader extends Component {
   @service modal;
@@ -108,7 +107,12 @@ export default class LobbyHeader extends Component {
       return;
     }
 
-    this.members = memberships.items;
+    // We want the current user first
+    const sortedMemberships = [
+      ...memberships.items.filter((m) => m.user.id === this.currentUser.id),
+      ...memberships.items.filter((m) => m.user.id !== this.currentUser.id),
+    ];
+    this.members = sortedMemberships;
   }
 
   @action
@@ -154,15 +158,11 @@ export default class LobbyHeader extends Component {
         @translatedAriaLabel="Exit lobby"
         class="btn-icon btn-transparent no-text btn-large qa-lobby-back-to-event zlb-community-lobby-header__button"
       />
-      <div
-        class="zlb-community-lobby-header__profile-button qa-current-user-pill"
-      >
-        <UserPill
-          @action={{this.openUserProfileModal}}
-          @user={{this.currentUser}}
-        />
-      </div>
-      <LobbyUserList @users={{this.onlineMembers}} />
+      <LobbyUserList
+        @users={{this.onlineMembers}}
+        @user={{this.currentUser}}
+        @action={{this.openUserProfileModal}}
+      />
     </header>
   </template>
 }

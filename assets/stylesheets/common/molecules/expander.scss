@@ -72,4 +72,17 @@
   .zlb-community-expander__content {
     grid-row: 1 / 2;
   }
+
+  .zlb-community-expander__state--expanded {
+    .zlb-community-lobby-user-list__profile-button {
+      display: none;
+    }
+  }
+}
+
+.zlb-community-lobby-header {
+  .zlb-community-expander__state--collapsed {
+    justify-content: space-between;
+    width: 100%;
+  }
 }
