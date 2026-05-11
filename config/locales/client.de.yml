@@ -21,8 +21,7 @@ de:
         community_name: "Deine Community: %{name}"
         message: "Nicht nur als Teil deiner Community, sondern auch als Pionier von wiblio. Schön, dass du hier bist <3"
         email_message: "Wir haben dir eine Email geschickt, um deine Email-Adresse zu verifizieren. Du musst das allerdings nicht jetzt tun — deine Community wartet auf dich!"
-        events_prompt: "Es findet gerade ein Event statt, möchtest du beitreten?"
-        community_link: "Zur Community"
+        community_link: "Zur Community (Lobby überspringen)"
         join_lobby: "Zur Lobby"
       event_card:
         time: "Zeitraum"

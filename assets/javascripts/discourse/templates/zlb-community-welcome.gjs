@@ -22,9 +22,6 @@ class Messages extends Component {
 
 const EventList = <template>
   {{#if @events.length}}
-    <p class="alert alert-info">
-      {{i18n "zlb_community.welcome.events_prompt"}}
-    </p>
     <ul role="list" class="qa-welcome-events">
       {{#each @events as |event|}}
         <li>

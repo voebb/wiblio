@@ -61,7 +61,7 @@ RSpec.describe "Community Welcome Page" do
       visit "/zlb-community/c/#{category.id}/welcome"
       expect(page).to have_css("h1", text: "YOU ARE IN!")
       expect(page).to have_link(
-        "Go to Community",
+        "Go to Community (skip lobby)",
         href: "/zlb-community/c/#{category.id}/dashboard",
       )
       expect(page).to have_css(".qa-welcome-events")
