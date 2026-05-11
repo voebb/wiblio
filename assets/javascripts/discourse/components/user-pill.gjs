@@ -15,6 +15,7 @@ export default class UserPill extends Component {
       @user={{@user}}
       @action={{@action}}
       class="zlb-community-user-pill"
+      ...attributes
     >
       {{avatar @user imageSize="medium" hideTitle=true}}
       <div class="zlb-community-user-pill__details">

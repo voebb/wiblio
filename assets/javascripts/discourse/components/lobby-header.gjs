@@ -29,10 +29,6 @@ export default class LobbyHeader extends Component {
 
   #presenceChannel = null;
 
-  get #componentDestroyed() {
-    return this.isDestroying || this.isDestroyed;
-  }
-
   constructor(owner, args) {
     super(owner, args);
     this.appEvents.on(
@@ -49,6 +45,10 @@ export default class LobbyHeader extends Component {
       this,
       this.refreshMembers
     );
+  }
+
+  get #componentDestroyed() {
+    return this.isDestroying || this.isDestroyed;
   }
 
   get membershipFollowing() {

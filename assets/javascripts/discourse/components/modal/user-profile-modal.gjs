@@ -107,11 +107,15 @@ export default class UserProfileModal extends Component {
         <div class="rich-text">
           <p>{{i18n "zlb_community.user_profile.description"}}</p>
         </div>
-        <UserPill @user={{this.previewUser}} />
+        <UserPill
+          @user={{this.previewUser}}
+          class="zlb-community-modal__user-pill"
+        />
         <Form
           @data={{this.data}}
           @onSubmit={{this.save}}
           @onRegisterApi={{this.registerApi}}
+          class="zlb-community-modal__form"
           as |form|
         >
           <form.Field
@@ -137,14 +141,14 @@ export default class UserProfileModal extends Component {
       </:body>
       <:footer>
         <DButton
-          @action={{this.submit}}
-          @label="zlb_community.user_profile.save"
-          class="btn-primary qa-save-profile"
-        />
-        <DButton
           @action={{@closeModal}}
           @label="cancel"
           class="btn-flat qa-cancel-profile"
+        />
+        <DButton
+          @action={{this.submit}}
+          @label="zlb_community.user_profile.save"
+          class="btn-primary qa-save-profile"
         />
       </:footer>
     </DModal>
