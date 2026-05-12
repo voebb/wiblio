@@ -269,7 +269,10 @@ RSpec.describe "Community Dashboard" do
 
               # Review nav item is still visible
               within "[data-section-name='community-nav']" do |nav|
-                expect(nav).to have_link("Review", href: "/review?category_id=#{category.id}")
+                expect(nav).to have_link(
+                  "Review",
+                  href: "/review?category_id=#{category.id}&sort_order=score",
+                )
               end
             end
           end

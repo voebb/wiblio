@@ -73,9 +73,17 @@ export default {
             title = i18n("zlb_community.sidebar.review");
             text = i18n("zlb_community.sidebar.review");
             prefixValue = "flag";
+            route = "review.index";
+            models = [];
 
-            get href() {
-              return `/review?category_id=${communityCategoryService.communityCategoryId}`;
+            get query() {
+              return {
+                category_id: communityCategoryService.communityCategoryId,
+              };
+            }
+
+            get currentWhen() {
+              return "review";
             }
           };
 
