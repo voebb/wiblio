@@ -22,14 +22,19 @@ export default {
               const communityCategoryService = container.lookup(
                 "service:community-category-service"
               );
-
-              if (
+              const categoryId =
                 this.category &&
                 communityCategoryService.communityCategoryIdForCategory(
                   this.category
-                )
-              ) {
-                return result.filter((breadcrumb) => breadcrumb.isSubcategory);
+                );
+
+              if (categoryId) {
+                const categoryBreadcrumb = result.filter(
+                  (breadcrumb) =>
+                    breadcrumb.isSubcategory &&
+                    breadcrumb.parentCategory.id === categoryId
+                );
+                return categoryBreadcrumb;
               }
 
               return result;

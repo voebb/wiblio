@@ -39,9 +39,15 @@ RSpec.describe "Category Page" do
           text: "Subcategory 2",
         )
 
+        # Subcategory navigation selector
         expect(page).to have_no_css(".category-breadcrumb__category-selector")
         expect(page).to have_css(".category-breadcrumb__subcategory-selector")
+        find(".category-breadcrumb__subcategory-selector").click
+        expect(all(".category-row.select-kit-row").map { |r| r.text }).to eq(
+          ["no subcategories", "Subcategory 1", "Subcategory 2"],
+        )
 
+        # Change subcategory
         find(".zlb-community-category-button", text: "Subcategory 1").click
         expect(page).to have_current_path(
           "/c/#{category.slug}/#{subcategory1.slug}/#{subcategory1.id}",
@@ -67,13 +73,37 @@ RSpec.describe "Category Page" do
           "/c/#{category.slug}/#{subcategory2.slug}/#{subcategory2.id}",
         )
       end
+
+      context "with 3 levels of category nesting" do
+        fab!(:district_category) { Fabricate(:category, name: "Neukölln") }
+
+        before do
+          SiteSetting.max_category_nesting = 3
+          category.parent_category_id = district_category.id
+          category.save!
+        end
+
+        it "renders the subcategories in the category selector" do
+          visit "/c/#{category.id}"
+
+          # Subcategory navigation selector
+          expect(page).to have_no_css(".category-breadcrumb__category-selector")
+          expect(page).to have_css(".category-breadcrumb__subcategory-selector")
+          find(".category-breadcrumb__subcategory-selector").click
+          expect(all(".category-row.select-kit-row").map { |r| r.text }).to eq(
+            ["no subcategories", "Subcategory 1", "Subcategory 2"],
+          )
+        end
+      end
     end
 
     context "with no subcategories" do
-      it "does not render the category expander" do
+      it "does not render the category expander or selector" do
         visit "/c/#{category.id}"
         expect(page).to have_css(".zlb-community-category-header")
         expect(page).to have_no_css(".zlb-community-expander")
+        expect(page).to have_no_css(".category-breadcrumb__category-selector")
+        expect(page).to have_no_css(".category-breadcrumb__subcategory-selector")
       end
     end
 
