@@ -63,8 +63,7 @@ de:
           confirm: "Zur Community"
         join:
           title: "Willkommen in der Lobby!"
-          description: "Du betrittst den Chat zur Veranstaltung. Die Moderation gibt Bescheid, sobald es weiter geht!"
-          message: "In der Zwischenzeit kannst du (falls nicht bereits erledig) dein <strong>Profil personalisieren</strong> damit die anderen Community-Mitglieder dich erkennen."
+          description: "Gleich geht es weiter. Du kannst dich im Chat mit anderen Teilnehmer:innen unterhalten oder Dein Profil personalisieren."
           enter: "Eintreten"
       category:
         community_categories:

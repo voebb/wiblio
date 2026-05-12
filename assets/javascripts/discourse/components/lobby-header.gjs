@@ -150,9 +150,9 @@ export default class LobbyHeader extends Component {
       {{/if}}
       <DButton
         @action={{this.leaveLobby}}
-        @icon="ellipsis-vertical"
+        @icon="door-open"
         @translatedAriaLabel="Exit lobby"
-        class="btn-icon no-text qa-lobby-back-to-event zlb-community-lobby-header__button"
+        class="btn-icon btn-transparent no-text btn-large qa-lobby-back-to-event zlb-community-lobby-header__button"
       />
       <div
         class="zlb-community-lobby-header__profile-button qa-current-user-pill"

@@ -62,8 +62,7 @@ en:
           confirm: "To community"
         join:
           title: "Welcome to the lobby!"
-          description: "You are entering the event chat. The moderation will let you know when things get started!"
-          message: "In the meantime, you can (if not already done) <strong>customize your profile</strong> so that other community members can recognize you."
+          description: "We'll continue shortly. You can chat with other participants or personalise your profile."
           enter: "Enter"
       category:
         community_categories:

@@ -1,5 +1,4 @@
 import Component from "@glimmer/component";
-import { trustHTML } from "@ember/template";
 import DButton from "discourse/components/d-button";
 import { i18n } from "discourse-i18n";
 
@@ -17,9 +16,6 @@ export default class ZlbCommunityLobbyJoin extends Component {
       </h2>
       <p>
         {{i18n "zlb_community.chat.join.description"}}
-      </p>
-      <p>
-        {{trustHTML (i18n "zlb_community.chat.join.message")}}
       </p>
       <DButton
         @icon="arrow-right"
