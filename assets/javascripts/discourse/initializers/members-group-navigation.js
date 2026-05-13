@@ -28,6 +28,7 @@ export default {
         const currentUser = api.getCurrentUser();
 
         if (
+          !currentUser ||
           currentUser.moderator ||
           currentUser.admin ||
           groupOwner(currentUser, route)
