@@ -13,7 +13,7 @@ RSpec.describe "Inviting into a community" do
     invite_form.open(invite.invite_key)
 
     expect(page).to have_content(
-      "Welcome to wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
+      "Welcome to Wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
     )
   end
 
@@ -24,7 +24,7 @@ RSpec.describe "Inviting into a community" do
       invite_form.open(invite.invite_key)
 
       expect(page).not_to have_content(
-        "Welcome to wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
+        "Welcome to Wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
       )
     end
   end
@@ -41,7 +41,7 @@ RSpec.describe "Inviting into a community" do
     it "adds the welcome text and the community name" do
       invite_form.open(invite.invite_key)
       expect(page).to have_content(
-        "Welcome to wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
+        "Welcome to Wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
       )
 
       expect(page).to have_content("Your Community: drums-lover-group")
@@ -67,7 +67,7 @@ RSpec.describe "Inviting into a community" do
     it "only adds the welcome text" do
       invite_form.open(invite.invite_key)
       expect(page).to have_content(
-        "Welcome to wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
+        "Welcome to Wiblio. Your platform for exchange and collaboration – provided by your public libraries of Berlin",
       )
 
       expect(page).not_to have_content("Your Community: #{category.name}")

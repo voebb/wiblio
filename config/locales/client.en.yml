@@ -9,7 +9,7 @@ en:
       invite:
         your_community: Your Community
         welcome_invite_markdown: |
-          Welcome to **wiblio**. Your platform for exchange and collaboration – *provided by your public libraries of Berlin*.
+          Welcome to **Wiblio**. Your platform for exchange and collaboration – *provided by your public libraries of Berlin*.
       age_confirmation:
         label: "I confirm that I am at least 18 years old."
       category_setting:
@@ -18,7 +18,7 @@ en:
       welcome:
         title: "You are in!"
         community_name: "Your community: %{name}"
-        message: "Not only as part of your community but also as a pioneer of wiblio. Glad you're here <3"
+        message: "Not only as part of your community but also as a pioneer of Wiblio. Glad you're here <3"
         email_message: "We sent you an email to verify your email address. You don't have to do that right now — your community is waiting for you!"
         community_link: "Go to Community"
         join_lobby: "Go to Lobby"
