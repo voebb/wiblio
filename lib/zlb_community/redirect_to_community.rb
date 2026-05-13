@@ -3,11 +3,12 @@ module ZlbCommunity
   module RedirectToCommunity
     extend ActiveSupport::Concern
 
-    included { before_action :redirect_root_non_staff, only: [:latest] }
+    included { before_action :redirect_root_non_staff }
 
     private
 
     def redirect_root_non_staff
+      return unless request.path == "/"
       return unless request.format.html?
       return unless SiteSetting.zlb_community_enabled
       return unless current_user
