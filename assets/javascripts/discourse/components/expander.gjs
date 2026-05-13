@@ -8,9 +8,14 @@ const Expander = <template>
     ...attributes
   >
     <summary class="zlb-community-expander__summary">
-      <span
-        class="zlb-community-expander__title {{if @hideTitle 'sr-only'}}"
-      >{{@title}}</span>
+      <span class="zlb-community-expander__title">
+        {{yield to="title"}}
+      </span>
+      {{#if @accessibleTitle}}
+        <span
+          class="qa-expander-accessible-title sr-only"
+        >{{@accessibleTitle}}</span>
+      {{/if}}
       <span
         class="zlb-community-expander__state zlb-community-expander__state--expanded"
       >

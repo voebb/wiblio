@@ -7,17 +7,16 @@ import UserPillList from "./user-pill-list";
 const LobbyUserList = <template>
   <Expander
     @userList={{true}}
-    @title={{i18n "zlb_community.lobby_user_list.label"}}
-    @hideTitle={{true}}
+    @accessibleTitle={{i18n "zlb_community.lobby_user_list.label"}}
   >
+    <:title>
+      <UserPill
+        @action={{@action}}
+        @user={{@user}}
+        class="qa-current-user-pill"
+      />
+    </:title>
     <:extra>
-      <div class="zlb-community-lobby-user-list__profile-button">
-        <UserPill
-          @action={{@action}}
-          @user={{@user}}
-          class="qa-current-user-pill"
-        />
-      </div>
       <Badge><:content>{{if @users @users.length 0}}</:content></Badge>
       {{i18n "zlb_community.lobby_user_list.online"}}
     </:extra>

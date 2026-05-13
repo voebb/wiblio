@@ -11,16 +11,12 @@ export default class StyleguidExpander extends Component {
   @tracked title = "Categories";
   @tracked content = "Arbitrary content here";
   @tracked open = true;
-  @tracked hideTitle = false;
+  @tracked accessibleTitle = "";
   @tracked userList = "false";
   @tracked extra = "";
 
   toggleOpen = () => {
     this.open = !this.open;
-  };
-
-  toggleHideTitle = () => {
-    this.hideTitle = !this.hideTitle;
   };
 
   get styleGuideExample() {
@@ -57,7 +53,8 @@ export default class StyleguidExpander extends Component {
     return `
 import Expander from "discourse/plugins/zlb-community/discourse/components/expander";
 
-<Expander @title="${this.title}" @open="${this.open}" @hideTitle="${this.hideTitle}" @userList="${this.userList === "true"}">
+<Expander @open="${this.open}" @accessibleTitle="${this.accessibleTitle}" @userList="${this.userList === "true"}">
+  <:title>${this.title}</:title>
   <:extra>${this.extra}</:extra>
   <:content>Some content</:content>
 </Expander>
@@ -70,11 +67,11 @@ import Expander from "discourse/plugins/zlb-community/discourse/components/expan
       <this.styleGuideExample @title="<Expander>" @code={{this.code}}>
         <this.styleGuideComponent>
           <Expander
-            @title={{this.title}}
             open={{this.open}}
-            @hideTitle={{this.hideTitle}}
+            @accessibleTitle={{this.accessibleTitle}}
             @userList={{eq this.userList "true"}}
           >
+            <:title>{{this.title}}</:title>
             <:extra>{{this.extra}}</:extra>
             <:content>{{this.content}}</:content>
           </Expander>
@@ -88,10 +85,11 @@ import Expander from "discourse/plugins/zlb-community/discourse/components/expan
               {{on "input" (withEventValue (fn (mut this.title)))}}
             />
           </this.row>
-          <this.row @name="@hideTitle">
-            <this.toggle
-              @enabled={{this.hideTitle}}
-              @action={{this.toggleHideTitle}}
+          <this.row @name="@accessibleTitle">
+            <input
+              type="text"
+              value={{this.accessibleTitle}}
+              {{on "input" (withEventValue (fn (mut this.accessibleTitle)))}}
             />
           </this.row>
           <this.row @name="@content">

@@ -6,21 +6,28 @@ import Expander from "../discourse/components/expander";
 module("ZLB Community | Component | expander", function (hooks) {
   setupRenderingTest(hooks);
 
-  test("renders the title from the @title argument", async function (assert) {
-    await render(<template><Expander @title="My Title" /></template>);
+  test("renders the title from the title slot", async function (assert) {
+    await render(
+      <template>
+        <Expander><:title>My Title</:title></Expander>
+      </template>
+    );
 
     assert.dom(".zlb-community-expander__title").hasText("My Title");
   });
 
-  test("hides the title visually when @hideTitle is true", async function (assert) {
+  test("renders an accessible title from the @accessibleTitle attribute", async function (assert) {
     await render(
       <template>
-        <Expander @title="Hidden Title" @hideTitle={{true}} />
+        <Expander @accessibleTitle="Accessible title text"><:title>My Title</:title></Expander>
       </template>
     );
 
-    assert.dom(".zlb-community-expander__title").hasText("Hidden Title");
-    assert.dom(".zlb-community-expander__title").hasClass("sr-only");
+    assert
+      .dom(".qa-expander-accessible-title")
+      .hasText("Accessible title text")
+      .hasClass("sr-only");
+    assert.dom(".zlb-community-expander__title").hasText("My Title");
   });
 
   test("renders content in the content block", async function (assert) {
