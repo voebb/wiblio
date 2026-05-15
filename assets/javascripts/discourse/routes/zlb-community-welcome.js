@@ -15,4 +15,12 @@ export default class ZlbCommunityWelcomeRoute extends DiscourseRoute {
       () => this.router.replaceWith("/404")
     );
   }
+
+  activate() {
+    document.body.classList.add("zlb-community-welcome");
+  }
+
+  deactivate() {
+    document.body.classList.remove("zlb-community-welcome");
+  }
 }
