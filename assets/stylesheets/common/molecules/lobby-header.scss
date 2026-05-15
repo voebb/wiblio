@@ -34,3 +34,17 @@
   top: var(--zlb-lobby-header-padding-block, var(--space-4));
   right: var(--zlb-lobby-header-padding-inline, var(--space-2));
 }
+
+.zlb-community-lobby-header {
+  .zlb-community-expander__title {
+    overflow: hidden;
+    font-size: unset;
+    font-weight: unset;
+  }
+
+  .zlb-community-expander[open] {
+    .zlb-community-expander__title {
+      display: none;
+    }
+  }
+}
