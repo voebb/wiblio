@@ -1,7 +1,17 @@
 import { render } from "@ember/test-helpers";
 import { module, test } from "qunit";
+import sinon from "sinon";
+import Category from "discourse/models/category";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import EventCard from "../discourse/components/event-card";
+
+module("ZLB Community | Component | event-card", function (hooks) {
+  setupRenderingTest(hooks);
+
+  hooks.afterEach(function () {
+    sinon.restore();
+  });
+});
 
 module("ZLB Community | Component | event-card", function (hooks) {
   setupRenderingTest(hooks);
@@ -54,15 +64,61 @@ module("ZLB Community | Component | event-card", function (hooks) {
       );
   });
 
-  test("when the event has a lobby chat url", async function (assert) {
+  test("when the event has a community category", async function (assert) {
+    const fakeCategory = {
+      id: 42,
+      parent_category_id: null,
+      custom_fields: {
+        zlb_community_community_group_id: "99",
+      },
+    };
+    sinon.stub(Category, "findById").returns(fakeCategory);
     const event = {
       name: "My Event",
-      lobby_url: "https://zlb-community.com/lobby",
+      id: 333,
+      category_id: 42,
     };
     await render(<template><EventCard @event={{event}} /></template>);
 
     assert
       .dom(".zlb-community-card__button")
       .hasText("Go to Lobby", "displays the chat join button");
+    assert
+      .dom(".qa-go-to-lobby")
+      .hasAttribute("href", /\/zlb-community\/c\/42\/event\/333\/lobby$/);
+  });
+
+  test("when the event has a community subcategory", async function (assert) {
+    sinon.stub(Category, "findById").callsFake((id) => {
+      if (id === 42) {
+        return {
+          id: 42,
+          parent_category_id: null,
+          custom_fields: {
+            zlb_community_community_group_id: "99",
+          },
+        };
+      } else if (id === 100) {
+        return {
+          id: 100,
+          parent_category_id: 42,
+          custom_fields: {},
+        };
+      }
+      return undefined;
+    });
+    const event = {
+      name: "My Event",
+      id: 333,
+      category_id: 100,
+    };
+    await render(<template><EventCard @event={{event}} /></template>);
+
+    assert
+      .dom(".zlb-community-card__button")
+      .hasText("Go to Lobby", "displays the chat join button");
+    assert
+      .dom(".qa-go-to-lobby")
+      .hasAttribute("href", /\/zlb-community\/c\/42\/event\/333\/lobby$/);
   });
 });

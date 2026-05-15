@@ -2,17 +2,14 @@
 
 module ::ZlbCommunity
   class EventSerializer < DiscoursePostEvent::BasicEventSerializer
-    attributes :name, :lobby_url
+    attributes :name, :id, :category_id
 
     def name
       object.name || object.post&.topic&.title
     end
 
-    def lobby_url
-      return unless object.chat_channel_id
-
-      category_id = object.post.topic.category_id
-      "/zlb-community/c/#{category_id}/event/#{object.id}/lobby"
+    def category_id
+      object.post.topic.category_id
     end
   end
 end

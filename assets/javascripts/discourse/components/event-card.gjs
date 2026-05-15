@@ -1,10 +1,14 @@
 import Component from "@glimmer/component";
+import { service } from "@ember/service";
 import moment from "moment";
 import DButton from "discourse/components/d-button";
 import icon from "discourse/helpers/d-icon";
+import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
 
 export default class EventCard extends Component {
+  @service communityCategoryService;
+
   get startsAt() {
     return moment(this.args.event.starts_at).format("LLL");
   }
@@ -13,6 +17,19 @@ export default class EventCard extends Component {
     const start = moment(this.args.event.starts_at);
     const end = moment(this.args.event.ends_at);
     return end.isSame(start, "date") ? end.format("LT") : end.format("LLL");
+  }
+
+  get lobbyUrl() {
+    const category = Category.findById(this.args.event.category_id);
+    if (!category) {
+      return null;
+    }
+    const communityCategoryId =
+      this.communityCategoryService.communityCategoryIdForCategory(category);
+    if (!communityCategoryId) {
+      return null;
+    }
+    return `/zlb-community/c/${communityCategoryId}/event/${this.args.event.id}/lobby`;
   }
 
   <template>
@@ -29,9 +46,9 @@ export default class EventCard extends Component {
           <time datetime={{@event.ends_at}}>{{this.endsAt}}</time>
         </dd>
       </dl>
-      {{#if @event.lobby_url}}
+      {{#if this.lobbyUrl}}
         <DButton
-          @href={{@event.lobby_url}}
+          @href={{this.lobbyUrl}}
           @icon="comment"
           @label="zlb_community.welcome.join_lobby"
           class="btn-primary zlb-community-card__button qa-go-to-lobby"

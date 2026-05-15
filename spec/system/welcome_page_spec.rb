@@ -2,7 +2,9 @@
 
 RSpec.describe "Community Welcome Page" do
   fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
-  fab!(:category)
+  fab!(:category) do
+    Fabricate(:category, custom_fields: { ZlbCommunity::COMMUNITY_GROUP_ID => group.id })
+  end
   fab!(:user)
   fab!(:inviter, :admin)
 
@@ -47,7 +49,9 @@ RSpec.describe "Community Welcome Page" do
   context "when there is an upcoming event with a chat channel" do
     let(:lobby) { PageObjects::Pages::ZlbCommunityLobby.new }
     let(:chat_channel) { Fabricate(:chat_channel, chatable: category) }
-    let(:post) { Fabricate(:post, topic: Fabricate(:topic, category:)) }
+    let(:topic_category) { category }
+    let(:topic) { Fabricate(:topic, category: topic_category) }
+    let(:post) { Fabricate(:post, topic:) }
     let(:event) { Fabricate(:event, post:, chat_channel_id: chat_channel.id) }
 
     before do
@@ -70,6 +74,21 @@ RSpec.describe "Community Welcome Page" do
           "Go to Lobby",
           href: "/zlb-community/c/#{category.id}/event/#{event.id}/lobby",
         )
+      end
+    end
+
+    context "when topic is in a subcategory of the community category" do
+      let(:topic_category) { Fabricate(:category, parent_category: category) }
+
+      it "uses the community category id in the lobby link" do
+        visit "/zlb-community/c/#{category.id}/welcome"
+
+        within(".qa-welcome-events") do
+          expect(page).to have_link(
+            "Go to Lobby",
+            href: "/zlb-community/c/#{category.id}/event/#{event.id}/lobby",
+          )
+        end
       end
     end
 
