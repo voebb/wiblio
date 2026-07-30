@@ -10,16 +10,11 @@ describe "Manage categories" do
   context "with the simplified category creation form" do
     let(:form) { PageObjects::Components::FormKit.new(".form-kit") }
 
-    before do
-      SiteSetting.enable_simplified_category_creation = true
-      # enable_support_category_type_setup adds an additional step
-      # when creating a category (choose between "Support" and "Discussion")
-      # before seeing the category form.
-      SiteSetting.enable_support_category_type_setup = false
-    end
+    before { SiteSetting.enable_simplified_category_creation = true }
 
     it "does not show a community group setting on the category form" do
       category_page.visit_new_category
+      click_button("Discussion")
 
       form.field("name").fill_in("Some Category")
 
@@ -50,6 +45,7 @@ describe "Manage categories" do
 
       it "allows to set a community group for a category" do
         category_page.visit_new_category
+        click_button("Discussion")
 
         # Create a new category
         form.field("name").fill_in("Knit Category")
@@ -108,6 +104,7 @@ describe "Manage categories" do
         )
 
         category_page.visit_new_category
+        click_button("Discussion")
 
         form.field("name").fill_in("Knitters Category Copy")
 

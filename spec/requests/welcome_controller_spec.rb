@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
+require_relative "../support/preload_helpers"
+
 RSpec.describe ZlbCommunity::WelcomeController do
+  include ZlbCommunity::PreloadHelpers
   fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
   fab!(:category)
 
@@ -154,14 +157,11 @@ RSpec.describe ZlbCommunity::WelcomeController do
       get "/zlb-community/c/#{category.id}/welcome.html"
       expect(response.status).to eq(200)
 
-      expect(response.body).to have_tag("div#data-preloaded") do |element|
-        json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-        welcome_store = JSON.parse(json["zlb-community-welcome"])
-        expect(welcome_store["events"]).to eq([])
-        expect(welcome_store["community"]).to eq(
-          { "category_id" => category.id, "name" => "drums-lover-group" },
-        )
-      end
+      welcome_store = JSON.parse(preloaded_json["zlb-community-welcome"])
+      expect(welcome_store["events"]).to eq([])
+      expect(welcome_store["community"]).to eq(
+        { "category_id" => category.id, "name" => "drums-lover-group" },
+      )
     end
 
     context "when the group has a full name" do
@@ -170,13 +170,10 @@ RSpec.describe ZlbCommunity::WelcomeController do
         get "/zlb-community/c/#{category.id}/welcome.html"
         expect(response.status).to eq(200)
 
-        expect(response.body).to have_tag("div#data-preloaded") do |element|
-          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-          welcome_store = JSON.parse(json["zlb-community-welcome"])
-          expect(welcome_store["community"]).to eq(
-            { "category_id" => category.id, "name" => "Drum Lovers Group" },
-          )
-        end
+        welcome_store = JSON.parse(preloaded_json["zlb-community-welcome"])
+        expect(welcome_store["community"]).to eq(
+          { "category_id" => category.id, "name" => "Drum Lovers Group" },
+        )
       end
     end
   end
@@ -279,17 +276,14 @@ RSpec.describe ZlbCommunity::WelcomeController do
 
       expect(response.status).to eq(200)
 
-      expect(response.body).to have_tag("div#data-preloaded") do |element|
-        json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-        chat_store = JSON.parse(json["zlb-community-lobby"])
+      chat_store = JSON.parse(preloaded_json["zlb-community-lobby"])
 
-        expect(chat_store["community"]).to eq(
-          { "category_id" => category.id, "name" => "drums-lover-group" },
-        )
+      expect(chat_store["community"]).to eq(
+        { "category_id" => category.id, "name" => "drums-lover-group" },
+      )
 
-        expect(chat_store["channel"]).to be_present
-        expect(chat_store["channel"]["id"]).to eq(chat_channel.id)
-      end
+      expect(chat_store["channel"]).to be_present
+      expect(chat_store["channel"]["id"]).to eq(chat_channel.id)
     end
   end
 end

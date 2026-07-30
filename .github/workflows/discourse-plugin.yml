@@ -10,7 +10,10 @@ jobs:
   ci:
     strategy:
       matrix:
-        core_ref: [main, v2026.5.0-latest]
+        # once v2026.7.0-latest is upgraded to a version that contains 
+        # v2026.7.0 (most likely v2026.8.0-latest or higher),
+        # we can remove the condition in the ZlbCommunity::PreloadHelpers#preloaded_json
+        core_ref: [main, v2026.7.0-latest]
     uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
     with:
       core_ref: ${{ matrix.core_ref }}

@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
+require_relative "../support/preload_helpers"
+
 RSpec.describe ZlbCommunity::DashboardController do
+  include ZlbCommunity::PreloadHelpers
   fab!(:group) { Fabricate(:group, name: "drums-lover-group", full_name: nil) }
   fab!(:category, :category_with_definition)
 
@@ -161,18 +164,15 @@ RSpec.describe ZlbCommunity::DashboardController do
       get "/zlb-community/c/#{category.id}/dashboard.html"
       expect(response.status).to eq(200)
 
-      expect(response.body).to have_tag("div#data-preloaded") do |element|
-        json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-        dashboard_store = JSON.parse(json["zlb-community-dashboard"])
-        expect(dashboard_store["community"]["category"]).to eq(
-          { "id" => category.id, "slug" => category.slug },
-        )
-        expect(dashboard_store["community"]["name"]).to eq("drums-lover-group")
+      dashboard_store = JSON.parse(preloaded_json["zlb-community-dashboard"])
+      expect(dashboard_store["community"]["category"]).to eq(
+        { "id" => category.id, "slug" => category.slug },
+      )
+      expect(dashboard_store["community"]["name"]).to eq("drums-lover-group")
 
-        expect(dashboard_store["pinned_topic_list"]["users"]).to all(
-          include("id", "username", "avatar_template"),
-        )
-      end
+      expect(dashboard_store["pinned_topic_list"]["users"]).to all(
+        include("id", "username", "avatar_template"),
+      )
     end
 
     context "when the group has a full name" do
@@ -182,14 +182,11 @@ RSpec.describe ZlbCommunity::DashboardController do
         get "/zlb-community/c/#{category.id}/dashboard.html"
         expect(response.status).to eq(200)
 
-        expect(response.body).to have_tag("div#data-preloaded") do |element|
-          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-          dashboard_store = JSON.parse(json["zlb-community-dashboard"])
-          expect(dashboard_store["community"]["category"]).to eq(
-            { "id" => category.id, "slug" => category.slug },
-          )
-          expect(dashboard_store["community"]["name"]).to eq("Drum Lovers Group")
-        end
+        dashboard_store = JSON.parse(preloaded_json["zlb-community-dashboard"])
+        expect(dashboard_store["community"]["category"]).to eq(
+          { "id" => category.id, "slug" => category.slug },
+        )
+        expect(dashboard_store["community"]["name"]).to eq("Drum Lovers Group")
       end
     end
   end

@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 require "rails_helper"
+require_relative "../support/preload_helpers"
 
 RSpec.describe InvitesController do
+  include ZlbCommunity::PreloadHelpers
   fab!(:group)
   fab!(:category)
 
@@ -17,11 +19,8 @@ RSpec.describe InvitesController do
         get "/invites/#{invite.invite_key}"
         expect(response.status).to eq(200)
 
-        expect(response.body).to have_tag("div#data-preloaded") do |element|
-          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-          community_info = JSON.parse(json["invite_communities"])
-          expect(community_info).to eq [{ "category_id" => category.id, "name" => group.name }]
-        end
+        community_info = JSON.parse(preloaded_json["invite_communities"])
+        expect(community_info).to eq [{ "category_id" => category.id, "name" => group.name }]
       end
 
       context "when the group has a full name" do
@@ -30,13 +29,10 @@ RSpec.describe InvitesController do
           get "/invites/#{invite.invite_key}"
           expect(response.status).to eq(200)
 
-          expect(response.body).to have_tag("div#data-preloaded") do |element|
-            json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-            community_info = JSON.parse(json["invite_communities"])
-            expect(community_info).to eq [
-                 { "category_id" => category.id, "name" => "Drum Lovers Group" },
-               ]
-          end
+          community_info = JSON.parse(preloaded_json["invite_communities"])
+          expect(community_info).to eq [
+               { "category_id" => category.id, "name" => "Drum Lovers Group" },
+             ]
         end
       end
     end
@@ -46,24 +42,19 @@ RSpec.describe InvitesController do
         get "/invites/#{invite.invite_key}"
         expect(response.status).to eq(200)
 
-        expect(response.body).to have_tag("div#data-preloaded") do |element|
-          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-          community_info = JSON.parse(json["invite_communities"])
-          expect(community_info).to eq []
-        end
+        community_info = JSON.parse(preloaded_json["invite_communities"])
+        expect(community_info).to eq []
       end
     end
+
     context "when the invite has no groups" do
       fab!(:invite)
       it "has no community data" do
         get "/invites/#{invite.invite_key}"
         expect(response.status).to eq(200)
 
-        expect(response.body).to have_tag("div#data-preloaded") do |element|
-          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-          community_info = JSON.parse(json["invite_communities"])
-          expect(community_info).to eq []
-        end
+        community_info = JSON.parse(preloaded_json["invite_communities"])
+        expect(community_info).to eq []
       end
     end
   end
@@ -112,11 +103,8 @@ RSpec.describe InvitesController do
         get "/invites/#{invite.invite_key}"
         expect(response.status).to eq(200)
 
-        expect(response.body).to have_tag("div#data-preloaded") do |element|
-          json = JSON.parse(element.current_scope.attribute("data-preloaded").value)
-          community_info = JSON.parse(json["invite_communities"])
-          expect(community_info).to eq []
-        end
+        community_info = JSON.parse(preloaded_json["invite_communities"])
+        expect(community_info).to eq []
       end
     end
 
