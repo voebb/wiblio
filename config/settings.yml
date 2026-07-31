@@ -2,12 +2,7 @@ plugins:
   zlb_community_enabled:
     default: false
     client: true
-  zlb_community_platform_news_url:
-    default: ""
-    client: true
-  zlb_community_support_url:
-    default: ""
-    client: true
-  zlb_community_feedback_url:
+  zlb_community_nav_category:
+    type: category
     default: ""
     client: true

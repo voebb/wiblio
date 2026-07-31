@@ -49,10 +49,6 @@ en:
         title: "Calendar"
       members:
         title: "Members"
-      general_nav:
-        platform_news: Platform News
-        support: Support
-        feedback: Feedback
       chat:
         back_to_event: "Back to the event"
         leave:

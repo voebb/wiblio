@@ -49,9 +49,18 @@ RSpec.describe "Community Dashboard" do
     Fabricate(:topic, category: category, title: "This topic shows up in the topic list")
   end
 
-  def expect_sidebar_restricted
+  fab!(:nav_category) do
+    nav_category = Fabricate(:category, name: "Nav Category")
+    Fabricate(:category, name: "Help", parent_category: nav_category, id: 50_089)
+    Fabricate(:category, name: "Feedback", parent_category: nav_category, id: 50_090)
+
+    nav_category
+  end
+
+  def expect_sidebar_restricted(with_general_nav: false)
     expect(page).to have_css("[data-section-name='community-nav']")
-    expect(page).to have_css("[data-section-name='general-nav']")
+    expect(page).to have_css("[data-section-name='general-nav']") if with_general_nav
+    expect(page).to have_css("[data-section-name='forum']")
     %w[community categories].each do |item|
       expect(page).not_to have_css("[data-section-name='#{item}']")
     end
@@ -59,6 +68,7 @@ RSpec.describe "Community Dashboard" do
 
   def expect_sidebar_not_restricted
     expect(page).not_to have_css("[data-section-name='general-nav']")
+    expect(page).not_to have_css("[data-section-name='forum']")
     %w[community categories].each do |item|
       expect(page).to have_css("[data-section-name='#{item}']")
     end
@@ -84,9 +94,7 @@ RSpec.describe "Community Dashboard" do
 
   shared_examples "renders the community dashboard" do
     it "renders the dashboard" do
-      SiteSetting.zlb_community_platform_news_url = "/platform"
-      SiteSetting.zlb_community_support_url = "/support"
-      SiteSetting.zlb_community_feedback_url = "/feedback"
+      SiteSetting.zlb_community_nav_category = nav_category.id
 
       visit "/zlb-community/c/#{category.id}/dashboard"
 
@@ -140,23 +148,18 @@ RSpec.describe "Community Dashboard" do
       expect(page).not_to have_link("Review")
       expect(page).to have_link("Members", href: "/g/drums-lover-group")
 
-      expect_sidebar_restricted
+      expect_sidebar_restricted(with_general_nav: true)
       within("[data-section-name='general-nav']") do |general_nav|
-        expect(general_nav).to have_link("Platform News", href: "/platform")
-        expect(general_nav).to have_link("Support", href: "/support")
-        expect(general_nav).to have_link("Feedback", href: "/feedback")
+        expect(general_nav).to have_link("Help", href: "/c/nav-category/help/50089")
+        expect(general_nav).to have_link("Feedback", href: "/c/nav-category/feedback/50090")
       end
     end
 
     it "skips rendering general nav links if they are not configured" do
-      SiteSetting.zlb_community_platform_news_url = "/platform"
+      SiteSetting.zlb_community_nav_category = ""
 
       visit "/zlb-community/c/#{category.id}/dashboard"
-      within("[data-section-name='general-nav']") do |general_nav|
-        expect(general_nav).to have_link("Platform News", href: "/platform")
-        expect(general_nav).not_to have_link("Support")
-        expect(general_nav).not_to have_link("Feedback")
-      end
+      expect(page).not_to have_css("[data-section-name='general-nav']")
     end
 
     context "when the group has a full name" do

@@ -24,6 +24,49 @@ export default {
       );
     };
 
+    function makeSubcategoryLinkClass(BaseCustomSidebarSectionLink) {
+      return class extends BaseCustomSidebarSectionLink {
+        route = "discovery.category";
+
+        constructor(subcategory, namePrefix = "subcategory") {
+          super(...arguments);
+          this.subcategory = subcategory;
+          this.namePrefix = namePrefix;
+        }
+
+        get model() {
+          return `${Category.slugFor(this.subcategory)}/${this.subcategory.id}`;
+        }
+
+        get name() {
+          return `${this.namePrefix}-${this.subcategory.id}`;
+        }
+
+        get title() {
+          return this.subcategory.descriptionText;
+        }
+
+        get text() {
+          return this.subcategory.displayName;
+        }
+      };
+    }
+
+    // See frontend/discourse/app/components/light-dark-img.gjs
+    // or `dark_elements_media_query` in application_helper.rb which is used
+    // for the main logo on the page.
+    // Discourse flips media to none/all depending on the theme, therefore we cannot
+    // list both light/dark logo as source in the `picture` node.
+    function getDarkMediaQuery() {
+      if (interfaceColor.darkModeForced) {
+        return "all";
+      }
+      if (interfaceColor.lightModeForced) {
+        return "none";
+      }
+      return "(prefers-color-scheme: dark)";
+    }
+
     withPluginApi((api) => {
       // Adds a css class that conditionally shows/hides the sidebar elements
       // that are not needed
@@ -138,40 +181,21 @@ export default {
 
       api.addSidebarSection(
         (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
-          const CommunitySubcategoryLink = class extends BaseCustomSidebarSectionLink {
-            route = "discovery.category";
-
-            constructor(subcategory) {
-              super(...arguments);
-              this.subcategory = subcategory;
-            }
-
-            get model() {
-              return `${Category.slugFor(this.subcategory)}/${this.subcategory.id}`;
-            }
-
-            get name() {
-              return `community-subcategory-${this.subcategory.id}`;
-            }
-
-            get title() {
-              return this.subcategory.descriptionText;
-            }
-
-            get text() {
-              return this.subcategory.displayName;
-            }
-          };
+          const CommunitySubcategoryLink = makeSubcategoryLinkClass(
+            BaseCustomSidebarSectionLink
+          );
 
           return class extends BaseCustomSidebarSection {
             name = "forum";
             text = i18n("zlb_community.sidebar.forum");
 
-            displaySection = true;
-
             collapsedByDefault = true;
 
             actionsIcon = "far-note-sticky";
+
+            get displaySection() {
+              return !!communityCategoryService.communityCategoryId;
+            }
 
             get actions() {
               const category = communityCategoryService.communityCategory;
@@ -191,93 +215,68 @@ export default {
 
             get links() {
               return communityCategoryService.communitySubcategories.map(
-                (subcategory) => new CommunitySubcategoryLink(subcategory)
+                (subcategory) =>
+                  new CommunitySubcategoryLink(
+                    subcategory,
+                    "community-subcategory"
+                  )
               );
             }
           };
         }
       );
 
-      api.addSidebarSection(
-        (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
-          const PlatformNewsLink = class extends BaseCustomSidebarSectionLink {
-            name = "platform-news-path";
-            href = siteSettings.zlb_community_platform_news_url;
-            title = "Platform-News";
-            text = i18n("zlb_community.general_nav.platform_news");
-          };
+      if (siteSettings.zlb_community_nav_category) {
+        const navCategory = Category.findById(
+          siteSettings.zlb_community_nav_category
+        );
 
-          const SupportLink = class extends BaseCustomSidebarSectionLink {
-            name = "support-path";
-            href = siteSettings.zlb_community_support_url;
-            title = "Support";
-            text = i18n("zlb_community.general_nav.support");
-          };
+        api.addSidebarSection(
+          (BaseCustomSidebarSection, BaseCustomSidebarSectionLink) => {
+            const SubcategoryLink = makeSubcategoryLinkClass(
+              BaseCustomSidebarSectionLink
+            );
 
-          const FeedbackLink = class extends BaseCustomSidebarSectionLink {
-            name = "feedback-path";
-            href = siteSettings.zlb_community_feedback_url;
-            title = "Feedback";
-            text = i18n("zlb_community.general_nav.feedback");
-          };
+            return class extends BaseCustomSidebarSection {
+              name = "general-nav";
+              collapsedByDefault = false;
+              collapsable = true;
 
-          return class extends BaseCustomSidebarSection {
-            name = "general-nav";
-            collapsedByDefault = false;
+              get displaySection() {
+                return (
+                  !!communityCategoryService.communityCategoryId &&
+                  !!navCategory
+                );
+              }
 
-            darkMediaQuery = () => {
-              // See frontend/discourse/app/components/light-dark-img.gjs
-              // or `dark_elements_media_query` in application_helper.rb which is used
-              // for the main logo on the page.
-              // Discourse flips media to none/all depending on the theme, therefore we cannot
-              // list both light/dark logo as source in the `picture` node.
-              if (interfaceColor.darkModeForced) {
-                return "all";
-              } else if (interfaceColor.lightModeForced) {
-                return "none";
-              } else {
-                return "(prefers-color-scheme: dark)";
+              get text() {
+                const logo =
+                  siteSettings.logo_small_dark || siteSettings.logo_small;
+                if (logo && !!navCategory) {
+                  const media = getDarkMediaQuery;
+                  const title = `
+                    <picture>
+                      <source srcset="${siteSettings.logo_small_dark}" media="${media}" />
+                      <img src="${siteSettings.logo_small}" width="16" height="16" alt="Site logo" class="zlb-community-sidebar__logo" />
+                    </picture>
+                    ${navCategory.displayName}
+                  `;
+                  return trustHTML(title);
+                } else {
+                  return navCategory.displayName;
+                }
+              }
+
+              get links() {
+                const subcategories = navCategory.subcategories ?? [];
+                return subcategories.map(
+                  (subcategory) => new SubcategoryLink(subcategory)
+                );
               }
             };
-
-            get displaySection() {
-              return !!communityCategoryService.communityCategoryId;
-            }
-
-            get text() {
-              const logo =
-                siteSettings.logo_small_dark || siteSettings.logo_small;
-              if (logo) {
-                const media = this.darkMediaQuery();
-                const title = `
-                  <picture>
-                    <source srcset="${siteSettings.logo_small_dark}" media="${media}" />
-                    <img src="${siteSettings.logo_small}" width="16" height="16" alt="Site logo" class="zlb-community-sidebar__logo" />
-                  </picture>
-                  ${siteSettings.title}
-                `;
-                return trustHTML(title);
-              } else {
-                return siteSettings.title;
-              }
-            }
-
-            get links() {
-              return [
-                ...(siteSettings.zlb_community_platform_news_url !== ""
-                  ? [new PlatformNewsLink()]
-                  : []),
-                ...(siteSettings.zlb_community_support_url !== ""
-                  ? [new SupportLink()]
-                  : []),
-                ...(siteSettings.zlb_community_feedback_url !== ""
-                  ? [new FeedbackLink()]
-                  : []),
-              ];
-            }
-          };
-        }
-      );
+          }
+        );
+      }
     });
   },
 };

@@ -12,12 +12,15 @@ RSpec.describe "Community Sidebar" do
 
   def expect_sidebar_restricted
     expect(page).to have_css("[data-section-name='community-nav']")
+    expect(page).to have_css("[data-section-name='forum']")
     %w[community categories].each do |item|
       expect(page).not_to have_css("[data-section-name='#{item}']")
     end
   end
 
   def expect_sidebar_not_restricted
+    expect(page).not_to have_css("[data-section-name='forum']")
+    expect(page).not_to have_css("[data-section-name='community-nav']")
     %w[community categories].each do |item|
       expect(page).to have_css("[data-section-name='#{item}']")
     end
@@ -102,11 +105,18 @@ RSpec.describe "Community Sidebar" do
         expect(page).to have_current_path(category.url)
       end
 
-      it "orders the sidebar sections" do
-        visit "/zlb-community/c/#{category.id}/dashboard"
-        expect(all(".sidebar-section").map { |l| l["data-section-name"] }).to eq(
-          %w[community-nav forum general-nav],
-        )
+      context "with general nav category" do
+        before do
+          # usually this would be a different category, but for testing purposes we use the same one
+          SiteSetting.zlb_community_nav_category = category.id
+        end
+
+        it "orders the sidebar sections" do
+          visit "/zlb-community/c/#{category.id}/dashboard"
+          expect(all(".sidebar-section").map { |l| l["data-section-name"] }).to eq(
+            %w[community-nav forum general-nav],
+          )
+        end
       end
     end
 

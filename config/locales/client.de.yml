@@ -50,10 +50,6 @@ de:
         title: "Kalender"
       members:
         title: "Mitglieder"
-      general_nav:
-        platform_news: Plattform-News
-        support: Support
-        feedback: Feedback
       chat:
         back_to_event: "Zurück zum Event"
         leave:
