@@ -189,7 +189,7 @@ export default {
             name = "forum";
             text = i18n("zlb_community.sidebar.forum");
 
-            collapsedByDefault = true;
+            collapsedByDefault = false;
 
             actionsIcon = "far-note-sticky";
 
@@ -240,7 +240,6 @@ export default {
             return class extends BaseCustomSidebarSection {
               name = "general-nav";
               collapsedByDefault = false;
-              collapsable = true;
 
               get displaySection() {
                 return (

@@ -83,18 +83,18 @@ RSpec.describe "Community Sidebar" do
         expect_sidebar_restricted
       end
 
-      it "shows forum subcategories when expanding the forum section" do
+      it "hides forum subcategories when collapsing the forum section" do
         sub_category = Fabricate(:category, parent_category_id: category.id, name: "Book Club")
 
         visit "/c/#{category.id}"
 
         expect(page).to have_css("[data-section-name='forum']")
 
-        expect(page).not_to have_link("Book Club", href: sub_category.url)
+        expect(page).to have_link("Book Club", href: sub_category.url)
 
         find("[data-section-name='forum'] .sidebar-section-header").click
 
-        expect(page).to have_link("Book Club", href: sub_category.url)
+        expect(page).not_to have_link("Book Club", href: sub_category.url)
       end
 
       it "navigates to the community category from the forum section action" do
