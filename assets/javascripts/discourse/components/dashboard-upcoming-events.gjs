@@ -2,9 +2,9 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { service } from "@ember/service";
 import moment from "moment";
-import { optionalRequire } from "discourse/lib/utilities";
 import { or } from "discourse/truth-helpers";
 import { i18n } from "discourse-i18n";
+import { optionalRequireEventsModule } from "../lib/events-plugin";
 import Card from "./card";
 
 function formatDate(date) {
@@ -57,8 +57,8 @@ export default class DashboardUpcomingEvents extends Component {
     return (
       this.siteSettings.calendar_enabled &&
       this.siteSettings.discourse_post_event_enabled &&
-      !!optionalRequire(
-        "discourse/plugins/discourse-calendar/discourse/services/discourse-post-event-service"
+      !!optionalRequireEventsModule(
+        "discourse/services/discourse-post-event-service"
       )
     );
   }

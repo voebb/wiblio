@@ -1,6 +1,9 @@
-import { visit } from "@ember/test-helpers";
+import { click, visit, waitFor } from "@ember/test-helpers";
 import { test } from "qunit";
-import { acceptance } from "discourse/tests/helpers/qunit-helpers";
+import {
+  acceptance,
+  updateCurrentUser,
+} from "discourse/tests/helpers/qunit-helpers";
 
 acceptance("ZLB Community | Calendar", function (needs) {
   needs.user();
@@ -30,5 +33,36 @@ acceptance("ZLB Community | Calendar", function (needs) {
     await visit("/zlb-community/c/7/calendar");
     assert.dom("h1").hasText("Calendar");
     assert.dom(".fc").exists();
+  });
+
+  test("does not show a create event button without permission", async function (assert) {
+    await visit("/zlb-community/c/7/calendar");
+
+    assert
+      .dom(".fc-createEvent-button")
+      .doesNotExist("hides the create event button");
+  });
+
+  test("shows a create event button and opens the composer when the user can create events", async function (assert) {
+    updateCurrentUser({
+      can_create_discourse_post_event: true,
+      can_create_topic: true,
+    });
+
+    await visit("/zlb-community/c/7/calendar");
+
+    assert
+      .dom(".fc-createEvent-button")
+      .exists("shows the create event button");
+
+    await click(".fc-createEvent-button");
+    await waitFor(".d-editor-input");
+
+    assert
+      .dom(".d-editor-input")
+      .hasValue(
+        /^\[event start="\d{4}-\d{2}-\d{2} 09:00" status="public" timezone="[^"]+" end="\d{4}-\d{2}-\d{2} 10:00" allDay=true\]\n\[\/event\]\n$/,
+        "opens the composer with an all-day event starting today at 9am"
+      );
   });
 });

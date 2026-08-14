@@ -2,7 +2,7 @@
 
 module ::ZlbCommunity
   class CalendarController < ZlbCommunity::BaseController
-    requires_plugin "discourse-calendar"
+    requires_plugin ::ZlbCommunity::EVENTS_PLUGIN
 
     before_action :ensure_post_events_enabled
 

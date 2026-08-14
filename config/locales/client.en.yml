@@ -47,6 +47,8 @@ en:
         members: "Members"
       calendar:
         title: "Calendar"
+      community_calendar:
+        create_event: "Create event"
       members:
         title: "Members"
       chat:
