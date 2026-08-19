@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
+require_relative "../support/event_helpers"
+
 RSpec.describe "Community Calendar" do
+  include ZlbCommunity::EventHelpers
+
   fab!(:group)
   fab!(:user)
   fab!(:category)
@@ -64,7 +68,7 @@ RSpec.describe "Community Calendar" do
       include_examples "does not render the community calendar"
 
       context "when discourse calender is enabled" do
-        before { SiteSetting.calendar_enabled = true }
+        before { enable_events_plugin(true) }
 
         include_examples "does not render the community calendar"
 
@@ -87,7 +91,7 @@ RSpec.describe "Community Calendar" do
       fab!(:user) { Fabricate(:user, admin: true) }
 
       before do
-        SiteSetting.calendar_enabled = true
+        enable_events_plugin(true)
         SiteSetting.discourse_post_event_enabled = true
         sign_in(user)
       end
@@ -98,7 +102,7 @@ RSpec.describe "Community Calendar" do
 
     context "for a non community user" do
       before do
-        SiteSetting.calendar_enabled = true
+        enable_events_plugin(true)
         SiteSetting.discourse_post_event_enabled = true
         sign_in(user)
       end
@@ -109,7 +113,7 @@ RSpec.describe "Community Calendar" do
 
   context "with zlb_community plugin disabled" do
     before do
-      SiteSetting.calendar_enabled = true
+      enable_events_plugin(true)
       SiteSetting.discourse_post_event_enabled = true
     end
 

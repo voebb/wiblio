@@ -55,7 +55,8 @@ export default class DashboardUpcomingEvents extends Component {
 
   get isAvailable() {
     return (
-      this.siteSettings.calendar_enabled &&
+      (this.siteSettings.calendar_enabled ||
+        this.siteSettings.discourse_events_enabled) &&
       this.siteSettings.discourse_post_event_enabled &&
       !!optionalRequireEventsModule(
         "discourse/services/discourse-post-event-service"

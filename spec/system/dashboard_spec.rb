@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
+require_relative "../support/event_helpers"
+
 RSpec.describe "Community Dashboard" do
+  include ZlbCommunity::EventHelpers
+
   fab!(:group) do
     Fabricate(
       :group,
@@ -392,7 +396,7 @@ RSpec.describe "Community Dashboard" do
     context "when discourse post event is enabled" do
       before do
         SiteSetting.discourse_post_event_enabled = true
-        SiteSetting.calendar_enabled = true
+        enable_events_plugin(true)
         group.add(user)
         sign_in(user)
       end

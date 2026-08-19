@@ -1,15 +1,18 @@
 # frozen_string_literal: true
 
+require_relative "../support/event_helpers"
+
 RSpec.describe ZlbCommunity::CalendarController do
+  include ZlbCommunity::EventHelpers
+
   fab!(:group)
   fab!(:category)
-  let(:calendar_enabled) { true }
   let(:discourse_post_event_enabled) { true }
   let(:zlb_community_enabled) { true }
 
   before do
     SiteSetting.zlb_community_enabled = zlb_community_enabled
-    SiteSetting.calendar_enabled = calendar_enabled
+    enable_events_plugin(true)
     SiteSetting.discourse_post_event_enabled = discourse_post_event_enabled
     ZlbCommunity::CategoryCommunityGroup.create!(category:, group:)
   end
@@ -103,9 +106,11 @@ RSpec.describe ZlbCommunity::CalendarController do
 
     context "when calendar is disabled" do
       fab!(:staff_user, :admin)
-      let(:calendar_enabled) { false }
 
-      before { sign_in(staff_user) }
+      before do
+        enable_events_plugin(false)
+        sign_in(staff_user)
+      end
 
       it "returns 404" do
         get "/zlb-community/c/#{category.id}/calendar.json"
