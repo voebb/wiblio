@@ -6,12 +6,12 @@ import Card from "./card";
 import CategoryButton from "./category-button";
 
 export default class DashboardForum extends Component {
-  withUrl(parent_category, category) {
-    category["parentCategory"] = parent_category;
-    // The url is available when the category comes from the JS.
-    // Here they come from the server so we build the url manually.
-    category["url"] = `/c/${Category.slugFor(category)}/${category.id}`;
-    return category;
+  get subcategories() {
+    const subcategories = this.args.model.subcategories || [];
+    return subcategories.map(
+      (subcategory) =>
+        Category.findById(subcategory.id) || Category.create(subcategory)
+    );
   }
 
   <template>
@@ -23,11 +23,9 @@ export default class DashboardForum extends Component {
       <:content>
         <p>{{i18n "zlb_community.dashboard.forum.subtitle"}}</p>
         <ul role="list" class="zlb-community-grid zlb-community-grid--forum">
-          {{#each @model.subcategories as |subcategory|}}
+          {{#each this.subcategories as |subcategory|}}
             <li>
-              <CategoryButton
-                @category={{this.withUrl @model.community.category subcategory}}
-              />
+              <CategoryButton @category={{subcategory}} />
             </li>
           {{/each}}
         </ul>

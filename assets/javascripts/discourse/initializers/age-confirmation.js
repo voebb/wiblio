@@ -8,41 +8,39 @@ export default {
 
   initialize() {
     withPluginApi((api) => {
-      api.modifyClass("controller:invites.show", {
-        pluginId: "zlb-age-confirmation",
+      api.modifyClass(
+        "controller:invites.show",
+        (Superclass) =>
+          class extends Superclass {
+            setAgeConfirmed(value) {
+              this.ageConfirmed = value;
+            }
 
-        setAgeConfirmed(value) {
-          this.ageConfirmed = value;
-        },
-
-        get submitDisabled() {
-          if (this.existingUserRedeeming) {
-            return !this.existingUserCanRedeem;
-          }
-
-          return (
-            this.emailValidation?.failed ||
-            this.usernameValidation?.failed ||
-            this.passwordValidation?.failed ||
-            this.nameValidation?.failed ||
-            this.userFieldsValidation?.failed ||
-            !this.ageConfirmed
-          );
-        },
-      });
+            get submitDisabled() {
+              return (
+                super.submitDisabled ||
+                (!this.existingUserRedeeming && !this.ageConfirmed)
+              );
+            }
+          },
+        { pluginId: "zlb-age-confirmation" }
+      );
       api.renderInOutlet("create-account-after-user-fields", AgeConfirmation);
 
-      api.modifyClass("controller:signup", {
-        pluginId: "zlb-age-confirmation",
+      api.modifyClass(
+        "controller:signup",
+        (Superclass) =>
+          class extends Superclass {
+            setAgeConfirmed(value) {
+              this.ageConfirmed = value;
+            }
 
-        setAgeConfirmed(value) {
-          this.ageConfirmed = value;
-        },
-
-        get submitDisabled() {
-          return this.formSubmitted || !this.ageConfirmed;
-        },
-      });
+            get submitDisabled() {
+              return super.submitDisabled || !this.ageConfirmed;
+            }
+          },
+        { pluginId: "zlb-age-confirmation" }
+      );
 
       // inject the checkbox above the submit button since there is no
       // plugin outlet at the moment
