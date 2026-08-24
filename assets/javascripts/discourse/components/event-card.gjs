@@ -20,6 +20,9 @@ export default class EventCard extends Component {
   }
 
   get lobbyUrl() {
+    if (!this.args.event.chat_enabled) {
+      return null;
+    }
     const category = Category.findById(this.args.event.category_id);
     if (!category) {
       return null;

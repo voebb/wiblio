@@ -46,22 +46,19 @@ RSpec.describe "Community Welcome Page" do
     end
   end
 
-  context "when there is an upcoming event with a chat channel" do
-    let(:lobby) { PageObjects::Pages::ZlbCommunityLobby.new }
-    let(:chat_channel) { Fabricate(:chat_channel, chatable: category) }
+  context "when there is an upcoming event without chat" do
     let(:topic_category) { category }
-    let(:topic) { Fabricate(:topic, category: topic_category) }
+    let(:topic) { Fabricate(:topic, category: topic_category, title: "Our 16th birthday bash") }
     let(:post) { Fabricate(:post, topic:) }
-    let(:event) { Fabricate(:event, post:, chat_channel_id: chat_channel.id) }
+    let(:event) { Fabricate(:event, post:, chat_enabled: false) }
 
     before do
-      SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:everyone].to_s
       Fabricate(:event_date, event:, starts_at: 30.minutes.from_now, ends_at: 2.hours.from_now)
 
       sign_in(user)
     end
 
-    it "shows a link to the event lobby chat" do
+    it "shows the event without a link to the lobby" do
       visit "/zlb-community/c/#{category.id}/welcome"
       expect(page).to have_css("h1", text: "YOU ARE IN!")
       expect(page).to have_link(
@@ -70,6 +67,37 @@ RSpec.describe "Community Welcome Page" do
       )
       expect(page).to have_css(".qa-welcome-events")
       within(".qa-welcome-events") do
+        expect(page).to have_content("Our 16th birthday bash")
+        expect(page).to have_no_link("Go to Lobby")
+      end
+    end
+  end
+
+  context "when there is an upcoming event with a chat channel" do
+    let(:lobby) { PageObjects::Pages::ZlbCommunityLobby.new }
+    let(:chat_channel) { Fabricate(:chat_channel, chatable: category) }
+    let(:topic_category) { category }
+    let(:topic) { Fabricate(:topic, category: topic_category, title: "Celebrating autumn again") }
+    let(:post) { Fabricate(:post, topic:) }
+    let(:event) { Fabricate(:event, post:, chat_channel_id: chat_channel.id, chat_enabled: true) }
+
+    before do
+      SiteSetting.chat_allowed_groups = Group::AUTO_GROUPS[:everyone].to_s
+      Fabricate(:event_date, event:, starts_at: 30.minutes.from_now, ends_at: 2.hours.from_now)
+
+      sign_in(user)
+    end
+
+    it "shows the event with a link to the lobby chat" do
+      visit "/zlb-community/c/#{category.id}/welcome"
+      expect(page).to have_css("h1", text: "YOU ARE IN!")
+      expect(page).to have_link(
+        "Go to Community",
+        href: "/zlb-community/c/#{category.id}/dashboard",
+      )
+      expect(page).to have_css(".qa-welcome-events")
+      within(".qa-welcome-events") do
+        expect(page).to have_content("Celebrating autumn again")
         expect(page).to have_link(
           "Go to Lobby",
           href: "/zlb-community/c/#{category.id}/event/#{event.id}/lobby",

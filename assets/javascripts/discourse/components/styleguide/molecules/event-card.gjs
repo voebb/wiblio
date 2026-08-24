@@ -39,6 +39,7 @@ export default class StyleguideEventCard extends Component {
       category_id: STYLEGUIDE_COMMUNITY_CATEGORY_ID,
       starts_at: this.startsAt,
       ends_at: this.endsAt,
+      chat_enabled: true,
     };
   }
 

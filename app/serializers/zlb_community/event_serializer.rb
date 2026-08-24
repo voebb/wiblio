@@ -2,7 +2,7 @@
 
 module ::ZlbCommunity
   class EventSerializer < DiscoursePostEvent::BasicEventSerializer
-    attributes :name, :id, :category_id
+    attributes :name, :id, :category_id, :chat_enabled
 
     def name
       object.name || object.post&.topic&.title
