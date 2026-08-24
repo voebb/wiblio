@@ -305,13 +305,29 @@ RSpec.describe "Community Dashboard" do
           expect(page).to have_no_link("Forum")
         end
 
-        it "opens the topic composer when the create topic button is clicked" do
-          visit "/zlb-community/c/#{category.id}/dashboard"
+        context "when zlb_topic_type_selection_enabled is disabled" do
+          before { SiteSetting.zlb_topic_type_selection_enabled = false }
 
-          find(".qa-dashboard-topic-list-create-topic").click
+          it "opens the topic composer when the create topic button is clicked" do
+            visit "/zlb-community/c/#{category.id}/dashboard"
 
-          expect(composer).to be_opened
-          expect(composer.category_chooser).to have_selected_name(category.name)
+            find(".qa-dashboard-topic-list-create-topic").click
+
+            expect(composer).to be_opened
+            expect(composer.category_chooser).to have_selected_name(category.name)
+          end
+        end
+
+        context "when zlb_topic_type_selection_enabled is enabled" do
+          before { SiteSetting.zlb_topic_type_selection_enabled = true }
+
+          it "opens the topic type selection modal when the create topic button is clicked" do
+            visit "/zlb-community/c/#{category.id}/dashboard"
+
+            find(".qa-dashboard-topic-list-create-topic").click
+
+            expect(page).to have_css(".zlb-topic-type-selection-modal")
+          end
         end
       end
 

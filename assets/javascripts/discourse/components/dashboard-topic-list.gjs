@@ -8,6 +8,9 @@ import TopicList from "discourse/components/topic-list/list";
 import icon from "discourse/helpers/d-icon";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
+import SelectTopicTypeModal from "discourse/plugins/zlb-topic-type-selection/discourse/components/select-topic-type-modal" with {
+  discourseImport: "optional",
+};
 
 export const DASHBOARD_TOPIC_LIST_CONTEXT =
   "zlb-community-dashboard-topic-list";
@@ -15,6 +18,8 @@ export const DASHBOARD_TOPIC_LIST_CONTEXT =
 class DashboardTopicList extends Component {
   @service composer;
   @service currentUser;
+  @service siteSettings;
+  @service modal;
 
   @tracked selectedFilter = "latest";
 
@@ -72,7 +77,16 @@ class DashboardTopicList extends Component {
 
   @action
   createTopic() {
-    this.composer.openNewTopic({ category: this.args.model.category });
+    if (
+      SelectTopicTypeModal &&
+      this.siteSettings.zlb_topic_type_selection_enabled
+    ) {
+      this.modal.show(SelectTopicTypeModal, {
+        model: { category: this.args.model.category },
+      });
+    } else {
+      this.composer.openNewTopic({ category: this.args.model.category });
+    }
   }
 
   <template>

@@ -2,7 +2,8 @@
   "tests": {
     "requiredPlugins": [
       "discourse-events",
-      "discourse-calendar"
+      "discourse-calendar",
+      "git@github.com:bitcrowd/zlb-topic-type-selection.git"
     ]
   }
 }
