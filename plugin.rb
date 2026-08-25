@@ -5,7 +5,7 @@
 # meta_topic_id: TODO
 # version: 0.0.1
 # authors: bitcrowd
-# url: https://github.com/bitcrowd/zlb-community
+# url: https://github.com/voebb/zlb-community
 # required_version: 2.7.0
 
 enabled_site_setting :zlb_community_enabled

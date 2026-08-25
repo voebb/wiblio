@@ -3,7 +3,7 @@
     "requiredPlugins": [
       "discourse-events",
       "discourse-calendar",
-      "git@github.com:bitcrowd/zlb-topic-type-selection.git"
+      "git@github.com:voebb/zlb-topic-type-selection.git"
     ]
   }
 }
