@@ -47,6 +47,21 @@ RSpec.describe ZlbCommunity::DashboardController do
         )
       end
 
+      it "returns the 9 subcategories with the most posts ordered by popularity" do
+        subcategories =
+          Array.new(11) { Fabricate(:category, parent_category: category, post_count: _1) }
+
+        group.add(user)
+        sign_in(user)
+
+        get "/zlb-community/c/#{category.id}/dashboard.json"
+
+        expect(response.status).to eq(200)
+        subcategory_ids = response.parsed_body["subcategories"].map { _1["id"] }
+        expect(subcategory_ids.length).to eq(9)
+        expect(subcategory_ids).to eq(subcategories.reverse.first(9).map(&:id))
+      end
+
       context "when the group has a full name" do
         fab!(:group) { Fabricate(:group, name: "something_else", full_name: "Drum Lovers Group") }
 

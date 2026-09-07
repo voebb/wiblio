@@ -6,7 +6,7 @@ import { optionalRequire } from "discourse/lib/utilities";
 import DashboardForum from "../../dashboard-forum";
 
 export default class StyleguideDashboardForum extends Component {
-  @tracked count = 6;
+  @tracked count = 9;
 
   allSubcategories = [
     {
@@ -51,10 +51,31 @@ export default class StyleguideDashboardForum extends Component {
       style_type: "square",
       color: "ffc914",
     },
+    {
+      id: 7,
+      name: "Category with square",
+      slug: "slug7",
+      style_type: "square",
+      color: "fa6c8d",
+    },
+    {
+      id: 8,
+      name: "Category with emoji",
+      slug: "slug8",
+      style_type: "emoji",
+      emoji: "ice_cream",
+    },
+    {
+      id: 9,
+      name: "Category with square",
+      slug: "slug9",
+      style_type: "square",
+      color: "e45735",
+    },
   ];
 
   updateCount = (value) => {
-    this.count = Math.max(0, Math.min(6, parseInt(value, 10) || 0));
+    this.count = Math.max(0, Math.min(9, parseInt(value, 10) || 0));
   };
 
   get subcategories() {
@@ -118,7 +139,7 @@ export default class StyleguideDashboardForum extends Component {
               value={{this.count}}
               {{on "input" (withEventValue this.updateCount)}}
               min="0"
-              max="6"
+              max="9"
               step="1"
             />
             {{this.count}}

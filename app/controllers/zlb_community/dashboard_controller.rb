@@ -41,7 +41,7 @@ module ::ZlbCommunity
     end
 
     def serialize_subcategories
-      subcategories = Category.where(parent_category: @category).order(post_count: :desc).limit(6)
+      subcategories = Category.where(parent_category: @category).order(post_count: :desc).limit(9)
       serialize_data(subcategories, CategorySerializer)
     end
 
