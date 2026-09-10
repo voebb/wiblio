@@ -4,13 +4,42 @@ on:
   push:
     branches:
       - main
+      - "d-compat/*"
   pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      core_refs:
+        description: 'JSON array of core refs to test against. Overrides the default matrix.'
+        required: false
+        type: string
 
 jobs:
+  matrix:
+    runs-on: ubuntu-latest
+    outputs:
+      core_refs: ${{ steps.compute.outputs.core_refs }}
+    steps:
+      - id: compute
+        env:
+          # base_ref is set on pull_request (the PR's target branch),
+          # ref_name is the pushed branch otherwise
+          target_branch: ${{ github.base_ref || github.ref_name }}
+          override: ${{ inputs.core_refs }}
+        run: |
+          if [ -n "$override" ]; then
+            echo "core_refs=$override" >> "$GITHUB_OUTPUT"
+          elif [[ "$target_branch" =~ ^d-compat/([0-9]{4}\.[0-9]+)$ ]]; then
+            echo "core_refs=[\"release/${BASH_REMATCH[1]}\"]" >> "$GITHUB_OUTPUT"
+          else
+            echo 'core_refs=["release"]' >> "$GITHUB_OUTPUT"
+          fi
+
   ci:
+    needs: matrix
     strategy:
       matrix:
-        core_ref: [main, v2026.7.1]
+        core_ref: ${{ fromJSON(needs.matrix.outputs.core_refs) }}
     uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
     with:
       core_ref: ${{ matrix.core_ref }}

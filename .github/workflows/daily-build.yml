@@ -1,0 +1,13 @@
+name: Daily build
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1-5" # 03:00 UTC, Monday to Friday
+
+jobs:
+  ci:
+    uses: ./.github/workflows/discourse-plugin.yml
+    with:
+      core_refs: '["release"]'
+    secrets: inherit

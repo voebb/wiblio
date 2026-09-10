@@ -2,9 +2,52 @@ name: Create new d-compat branch
 
 on:
   workflow_dispatch:
-  # schedule:
-  #   - cron: "0 0 * * *"
+  schedule:
+    - cron: "0 0 * * *"
+
+concurrency:
+  group: d-compat-branch
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: write
 
 jobs:
-  ci:
+  snapshot:
+    runs-on: ubuntu-latest
+    outputs:
+      latest: ${{ steps.branches.outputs.latest }}
+    steps:
+      - id: branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          latest=$(gh api "repos/$REPO/git/matching-refs/heads/d-compat/" \
+            --jq '.[].ref | sub("refs/heads/"; "")' | sort -V | tail -1)
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+  create:
+    needs: snapshot
     uses: discourse/.github/.github/workflows/create-d-compat-branch.yml@v1
+
+  test:
+    needs: [snapshot, create]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Dispatch the plugin pipeline when a new d-compat branch was created
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          latest=$(gh api "repos/$REPO/git/matching-refs/heads/d-compat/" \
+            --jq '.[].ref | sub("refs/heads/"; "")' | sort -V | tail -1)
+
+          if [ "$latest" = "${{ needs.snapshot.outputs.latest }}" ]; then
+            echo "No new d-compat branch (latest is still '${latest:-none}'); nothing to do."
+            exit 0
+          fi
+
+          echo "New branch $latest; dispatching discourse-plugin.yml"
+          gh workflow run discourse-plugin.yml --ref "$latest"
