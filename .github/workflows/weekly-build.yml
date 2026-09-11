@@ -6,8 +6,30 @@ on:
     - cron: "0 3 * * 1" # 03:00 UTC, Monday
 
 jobs:
+  resolve-core-ref:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.resolve.outputs.sha }}
+    steps:
+      - name: Resolve 'latest' to its current commit
+        id: resolve
+        run: |
+          sha=$(git ls-remote https://github.com/discourse/discourse latest | awk '{print $1}' | tail -1)
+          echo "Pinning weekly build to discourse/discourse@$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
   ci:
-    uses: ./.github/workflows/discourse-plugin.yml
+    needs: resolve-core-ref
+    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
     with:
-      core_refs: '["latest"]'
+      core_ref: ${{ needs.resolve-core-ref.outputs.sha }}
+    secrets:
+      ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}
+
+  notify:
+    needs: [resolve-core-ref, ci]
+    if: failure()
+    uses: ./.github/workflows/notify-failure.yml
+    with:
+      label: "Weekly build"
     secrets: inherit

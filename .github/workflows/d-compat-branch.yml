@@ -51,3 +51,11 @@ jobs:
 
           echo "New branch $latest; dispatching discourse-plugin.yml"
           gh workflow run discourse-plugin.yml --ref "$latest" --repo "$REPO"
+
+  notify:
+    needs: [snapshot, create, test]
+    if: failure()
+    uses: ./.github/workflows/notify-failure.yml
+    with:
+      label: "Create new d-compat branch"
+    secrets: inherit
