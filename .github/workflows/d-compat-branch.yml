@@ -50,4 +50,4 @@ jobs:
           fi
 
           echo "New branch $latest; dispatching discourse-plugin.yml"
-          gh workflow run discourse-plugin.yml --ref "$latest"
+          gh workflow run discourse-plugin.yml --ref "$latest" --repo "$REPO"

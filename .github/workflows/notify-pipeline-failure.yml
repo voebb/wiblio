@@ -2,7 +2,7 @@ name: Notify on pipeline failure
 
 on:
   workflow_run:
-    workflows: ["Daily build", "Weekly build", "Discourse Plugin"]
+    workflows: ["Daily build", "Weekly build", "Discourse Plugin", "Create new d-compat branch"]
     types: [completed]
 
 jobs:
@@ -24,7 +24,7 @@ jobs:
           URL: ${{ github.event.workflow_run.html_url }}
         run: |
           case "$WORKFLOW" in
-            "Daily build" | "Weekly build")
+            "Daily build" | "Weekly build" | "Create new d-compat branch")
               label="$WORKFLOW" ;;
             *)
               case "$BRANCH" in
