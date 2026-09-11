@@ -6,30 +6,11 @@ on:
     - cron: "0 3 * * 1-5" # 03:00 UTC, Monday to Friday
 
 jobs:
-  resolve-core-ref:
-    runs-on: ubuntu-latest
-    outputs:
-      sha: ${{ steps.resolve.outputs.sha }}
-    steps:
-      - name: Resolve 'release' to its current commit
-        id: resolve
-        run: |
-          sha=$(git ls-remote https://github.com/discourse/discourse release | awk '{print $1}' | tail -1)
-          echo "Pinning daily build to discourse/discourse@$sha"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-
   ci:
-    needs: resolve-core-ref
-    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
+    uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@main
     with:
-      core_ref: ${{ needs.resolve-core-ref.outputs.sha }}
+      floating_ref: release
+      label: "Daily build"
     secrets:
       ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}
-
-  notify:
-    needs: [resolve-core-ref, ci]
-    if: failure()
-    uses: ./.github/workflows/notify-failure.yml
-    with:
-      label: "Daily build"
-    secrets: inherit
+      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}

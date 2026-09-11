@@ -9,48 +9,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  matrix:
-    runs-on: ubuntu-latest
-    outputs:
-      core_refs: ${{ steps.compute.outputs.core_refs }}
-    steps:
-      - name: Determine core refs
-        id: compute
-        env:
-          # base_ref is set on pull_request (the PR's target branch),
-          # ref_name is the pushed branch otherwise
-          target_branch: ${{ github.base_ref || github.ref_name }}
-        run: |
-          if [[ "$target_branch" =~ ^d-compat/([0-9]{4}\.[0-9]+)$ ]]; then
-            core_refs="[\"release/${BASH_REMATCH[1]}\"]"
-          else
-            core_refs='["release"]'
-          fi
-
-          echo "Testing against core ref(s): $core_refs"
-          echo "core_refs=$core_refs" >> "$GITHUB_OUTPUT"
-
   ci:
-    needs: matrix
-    strategy:
-      matrix:
-        core_ref: ${{ fromJSON(needs.matrix.outputs.core_refs) }}
-    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
-    with:
-      core_ref: ${{ matrix.core_ref }}
+    uses: voebb/discourse-workflows/.github/workflows/plugin-ci.yml@main
     secrets:
       ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}
-
-  notify:
-    needs: [matrix, ci]
-    # Push/PR failures are visible on the PR / commit already - only alert for
-    # an unattended workflow_dispatch (manual re-run, or a d-compat verify
-    # dispatched by d-compat-branch.yml).
-    if: failure() && github.event_name == 'workflow_dispatch'
-    uses: ./.github/workflows/notify-failure.yml
-    with:
-      label: >-
-        ${{ startsWith(github.ref_name, 'd-compat/')
-            && format('d-compat CI ({0})', github.ref_name)
-            || format('Plugin pipeline ({0})', github.ref_name) }}
-    secrets: inherit
+      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
