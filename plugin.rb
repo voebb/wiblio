@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-# name: zlb-community
+# name: wiblio
 # about: Enhances Discourse with community group features.
 # meta_topic_id: TODO
 # version: 0.0.1
 # authors: bitcrowd
-# url: https://github.com/voebb/zlb-community
+# url: https://github.com/enstef/wiblio
 # required_version: 2.7.0
 
 enabled_site_setting :zlb_community_enabled
@@ -16,7 +16,7 @@ register_svg_icon "far-note-sticky"
 register_svg_icon "door-open"
 
 module ::ZlbCommunity
-  PLUGIN_NAME = "zlb-community"
+  PLUGIN_NAME = "wiblio"
   COMMUNITY_GROUP_ID = "zlb_community_community_group_id"
 
   # TODO: turn this into a version check once there is a new tag on Discourse core

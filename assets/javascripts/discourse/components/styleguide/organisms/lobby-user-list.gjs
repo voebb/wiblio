@@ -98,7 +98,7 @@ export default class StyleguideLobbyUserList extends Component {
 
   get code() {
     return `
-import LobbyUserList from "discourse/plugins/zlb-community/discourse/components/lobby-user-list";
+import LobbyUserList from "discourse/plugins/wiblio/discourse/components/lobby-user-list";
 
 <LobbyUserList @users={{this.users}} />
 `;
@@ -106,7 +106,7 @@ import LobbyUserList from "discourse/plugins/zlb-community/discourse/components/
 
   get codeManyUsers() {
     return `
-import LobbyUserList from "discourse/plugins/zlb-community/discourse/components/lobby-user-list";
+import LobbyUserList from "discourse/plugins/wiblio/discourse/components/lobby-user-list";
 
 <LobbyUserList @users={{this.manyUsers}} />
 `;

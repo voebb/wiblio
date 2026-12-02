@@ -122,7 +122,7 @@ export default class StyleguideLobbyHeader extends Component {
 
   get code() {
     return `
-import LobbyHeader from "discourse/plugins/zlb-community/discourse/components/lobby-header";
+import LobbyHeader from "discourse/plugins/wiblio/discourse/components/lobby-header";
 
 <LobbyHeader @title="${this.title}" @topic={{this.topic}} @users={{this.users}} />
 `;
@@ -130,7 +130,7 @@ import LobbyHeader from "discourse/plugins/zlb-community/discourse/components/lo
 
   get codeManyUsers() {
     return `
-import LobbyHeader from "discourse/plugins/zlb-community/discourse/components/lobby-header";
+import LobbyHeader from "discourse/plugins/wiblio/discourse/components/lobby-header";
 
 <LobbyHeader @title="${this.title}" @topic={{this.topic}} @users={{this.manyUsers}} />
 `;
@@ -138,7 +138,7 @@ import LobbyHeader from "discourse/plugins/zlb-community/discourse/components/lo
 
   get codeEmpty() {
     return `
-import LobbyHeader from "discourse/plugins/zlb-community/discourse/components/lobby-header";
+import LobbyHeader from "discourse/plugins/wiblio/discourse/components/lobby-header";
 
 <LobbyHeader @title="${this.title}" @topic={{this.topic}} />
 `;

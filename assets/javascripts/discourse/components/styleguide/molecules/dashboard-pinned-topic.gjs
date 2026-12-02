@@ -88,7 +88,7 @@ export default class StyleguideDashboardPinnedTopic extends Component {
 
   get code() {
     return `
-      import DashboardPinnedTopic from "discourse/plugins/zlb-community/discourse/components/dashboard-pinned-topic";
+      import DashboardPinnedTopic from "discourse/plugins/wiblio/discourse/components/dashboard-pinned-topic";
 
       <DashboardPinnedTopic @model={{this.model}} />
     `;

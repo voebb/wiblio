@@ -45,7 +45,7 @@ export default class StyleguideUserPill extends Component {
 
   get code() {
     return `
-import UserPill from "discourse/plugins/zlb-community/discourse/components/user-pill";
+import UserPill from "discourse/plugins/wiblio/discourse/components/user-pill";
 
 <UserPill @user="${this.user}" />
 <UserPill @user="${this.user}" @action={{noop()}} />

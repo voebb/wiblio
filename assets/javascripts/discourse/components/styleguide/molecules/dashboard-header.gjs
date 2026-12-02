@@ -38,7 +38,7 @@ export default class StyleguideDashboardHeader extends Component {
 
   get code() {
     return `
-      import DashboardHeader from "discourse/plugins/zlb-community/discourse/components/dashboard-header";
+      import DashboardHeader from "discourse/plugins/wiblio/discourse/components/dashboard-header";
 
       <DashboardHeader @model="${this.model}" />
     `;

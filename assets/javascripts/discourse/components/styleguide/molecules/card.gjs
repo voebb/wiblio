@@ -37,7 +37,7 @@ export default class StyleguideCard extends Component {
 
   get code() {
     return `
-import Card from "discourse/plugins/zlb-community/discourse/components/card";
+import Card from "discourse/plugins/wiblio/discourse/components/card";
 
 <Card @emoji="${this.emoji}" @title="${this.title}">
   <:content>

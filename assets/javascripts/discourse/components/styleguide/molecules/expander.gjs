@@ -51,7 +51,7 @@ export default class StyleguidExpander extends Component {
 
   get code() {
     return `
-import Expander from "discourse/plugins/zlb-community/discourse/components/expander";
+import Expander from "discourse/plugins/wiblio/discourse/components/expander";
 
 <Expander @open="${this.open}" @accessibleTitle="${this.accessibleTitle}" @userList="${this.userList === "true"}">
   <:title>${this.title}</:title>

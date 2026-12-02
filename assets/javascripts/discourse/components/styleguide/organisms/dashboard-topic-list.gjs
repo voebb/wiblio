@@ -51,7 +51,7 @@ export default class StyleguideDashboardTopicList extends Component {
 
   get code() {
     return `
-import DashboardTopicList from "discourse/plugins/zlb-community/discourse/components/dashboard-topic-list";
+import DashboardTopicList from "discourse/plugins/wiblio/discourse/components/dashboard-topic-list";
 
 <DashboardTopicList @model={{this.model}} @canCreateTopicOverride={{true}} />
 `;
@@ -59,7 +59,7 @@ import DashboardTopicList from "discourse/plugins/zlb-community/discourse/compon
 
   get emptyCode() {
     return `
-import DashboardTopicList from "discourse/plugins/zlb-community/discourse/components/dashboard-topic-list";
+import DashboardTopicList from "discourse/plugins/wiblio/discourse/components/dashboard-topic-list";
 
 <DashboardTopicList @model={{this.emptyModel}} @canCreateTopicOverride={{true}} />
 `;

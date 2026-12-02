@@ -107,7 +107,7 @@ export default class StyleguideCategoryExpander extends Component {
 
   get code() {
     return `
-import CategoryExpander from "discourse/plugins/zlb-community/discourse/components/category-expander";
+import CategoryExpander from "discourse/plugins/wiblio/discourse/components/category-expander";
 
 <CategoryExpander @subcategories="${this.subcategories}" />
 `;

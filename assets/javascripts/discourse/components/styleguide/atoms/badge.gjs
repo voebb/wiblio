@@ -35,7 +35,7 @@ export default class StyleguideBadge extends Component {
 
   get code() {
     return `
-import Badge from "discourse/plugins/zlb-community/discourse/components/badge";
+import Badge from "discourse/plugins/wiblio/discourse/components/badge";
 
 <Badge>
   <:content>${this.content}</:content>

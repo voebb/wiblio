@@ -18,7 +18,7 @@ export default class StyleguideUserProfileModal extends Component {
 
   get code() {
     return `
-import UserProfileModal from "discourse/plugins/zlb-community/discourse/components/modal/user-profile-modal";
+import UserProfileModal from "discourse/plugins/wiblio/discourse/components/modal/user-profile-modal";
 
 <UserProfileModal @inline={{true}} @closeModal={{this.closeModal}} />
 `;

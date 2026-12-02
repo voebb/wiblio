@@ -41,7 +41,7 @@ export default class StyleguideHeader extends Component {
 
   get code() {
     return `
-import Header from "discourse/plugins/zlb-community/discourse/components/header";
+import Header from "discourse/plugins/wiblio/discourse/components/header";
 
 <Header @title="${this.title}" @subtitle="${this.subtitle}" />
 `;
@@ -49,7 +49,7 @@ import Header from "discourse/plugins/zlb-community/discourse/components/header"
 
   get codeWithTitleBlock() {
     return `
-import Header from "discourse/plugins/zlb-community/discourse/components/header";
+import Header from "discourse/plugins/wiblio/discourse/components/header";
 
 <Header>
   <:title>

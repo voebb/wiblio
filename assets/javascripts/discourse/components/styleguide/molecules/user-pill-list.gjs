@@ -35,7 +35,7 @@ export default class StyleguideUserPillList extends Component {
 
   get code() {
     return `
-import UserPillList from "discourse/plugins/zlb-community/discourse/components/user-pill-list";
+import UserPillList from "discourse/plugins/wiblio/discourse/components/user-pill-list";
 
 <UserPillList @users={{this.users}} />
 `;

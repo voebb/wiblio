@@ -33,7 +33,7 @@ export default class StyleguideCategoryIcon extends Component {
 
   get code() {
     return `
-import CategoryIcon from "discourse/plugins/zlb-community/discourse/components/category-icon";
+import CategoryIcon from "discourse/plugins/wiblio/discourse/components/category-icon";
 
 <CategoryIcon @category={{this.category}} />
 `;

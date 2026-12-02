@@ -78,7 +78,7 @@ export default class StyleguideEventCard extends Component {
 
   get code() {
     return `
-import EventCard from "discourse/plugins/zlb-community/discourse/components/event-card";
+import EventCard from "discourse/plugins/wiblio/discourse/components/event-card";
 
 <EventCard @event={{this.event}} />
 `;

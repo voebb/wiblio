@@ -45,7 +45,7 @@ export default class StyleguideCategoryButton extends Component {
 
   get code() {
     return `
-import CategoryButton from "discourse/plugins/zlb-community/discourse/components/CategoryButton";
+import CategoryButton from "discourse/plugins/wiblio/discourse/components/CategoryButton";
 
 <CategoryButton @category="${this.category}" />
 `;

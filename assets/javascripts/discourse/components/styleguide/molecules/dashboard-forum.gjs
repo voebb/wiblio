@@ -108,7 +108,7 @@ export default class StyleguideDashboardForum extends Component {
 
   get code() {
     return `
-      import DashboardForum from "discourse/plugins/zlb-community/discourse/components/dashboard-forum";
+      import DashboardForum from "discourse/plugins/wiblio/discourse/components/dashboard-forum";
 
       <DashboardForum @model="${this.model}" />
     `;

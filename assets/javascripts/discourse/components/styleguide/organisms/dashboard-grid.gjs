@@ -196,10 +196,10 @@ export default class StyleguideDashboardGrid extends Component {
 
   get code() {
     return `
-import DashboardPinnedTopic from "discourse/plugins/zlb-community/discourse/components/dashboard-pinned-topic";
-import DashboardUpcomingEvents from "discourse/plugins/zlb-community/discourse/components/dashboard-upcoming-events";
-import DashboardForum from "discourse/plugins/zlb-community/discourse/components/dashboard-forum";
-import DashboardTopicList from "discourse/plugins/zlb-community/discourse/components/dashboard-topic-list";
+import DashboardPinnedTopic from "discourse/plugins/wiblio/discourse/components/dashboard-pinned-topic";
+import DashboardUpcomingEvents from "discourse/plugins/wiblio/discourse/components/dashboard-upcoming-events";
+import DashboardForum from "discourse/plugins/wiblio/discourse/components/dashboard-forum";
+import DashboardTopicList from "discourse/plugins/wiblio/discourse/components/dashboard-topic-list";
 
 <div class="zlb-community-grid zlb-community-grid--dashboard">
   <DashboardPinnedTopic @model={{this.pinnedModel}} />

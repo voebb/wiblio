@@ -41,7 +41,7 @@ export default class StyleguideDashboardUpcomingEvents extends Component {
 
   get code() {
     return `
-      import DashboardUpcomingEvents from "discourse/plugins/zlb-community/discourse/components/dashboard-upcoming-events";
+      import DashboardUpcomingEvents from "discourse/plugins/wiblio/discourse/components/dashboard-upcoming-events";
 
       <DashboardUpcomingEvents @model={{this.model}} />
     `;
