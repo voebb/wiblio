@@ -13,18 +13,16 @@ module ::ZlbCommunity
         return unless response.successful?
 
         invite = Invite.find_by(invite_key: params[:id])
-        return unless invite
+        welcome_path = InviteWelcome.path_for(invite)
+        return unless welcome_path
 
-        zlb_community = ZlbCommunity::CategoryCommunityGroup.find_by(group_id: invite.group_ids)
-        return unless zlb_community
-
-        welcome_path = "/zlb-community/c/#{zlb_community.category_id}/welcome"
+        destination = path(welcome_path)
         if current_user
           body = JSON.parse(response.body)
-          body["redirect_to"] = welcome_path
+          body["redirect_to"] = destination
           response.body = body.to_json
         else
-          cookies[:destination_url] = welcome_path
+          cookies[:destination_url] = destination
         end
       end
     end

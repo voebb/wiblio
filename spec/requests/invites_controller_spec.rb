@@ -15,6 +15,7 @@ RSpec.describe InvitesController do
 
     context "when it is an invite into a commmunity group" do
       before { ZlbCommunity::CategoryCommunityGroup.create!(category:, group:) }
+
       it "has data about the communities" do
         get "/invites/#{invite.invite_key}"
         expect(response.status).to eq(200)
@@ -64,6 +65,12 @@ RSpec.describe InvitesController do
     fab!(:invite) { Fabricate(:invite, email: nil) }
     let(:params) do
       { email: "user@example.com", password: "supersecurepassword", username: "newuser" }
+    end
+
+    before do
+      if SiteSetting.respond_to?(:enable_local_logins_via_code)
+        SiteSetting.enable_local_logins_via_code = false
+      end
     end
 
     it "does not set a redirect path or destination URL" do

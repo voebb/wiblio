@@ -40,6 +40,7 @@ after_initialize do
     User.include(ZlbCommunity::UserExtension)
     InvitesController.prepend(ZlbCommunity::InviteShowExtension)
     InvitesController.include(ZlbCommunity::InvitesControllerExtension)
+    SessionController.prepend(ZlbCommunity::SessionControllerExtension)
     ListController.include(ZlbCommunity::RedirectToCommunity)
     UserOption.prepend(ZlbCommunity::UserOptionExtension)
   end
