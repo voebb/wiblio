@@ -43,7 +43,7 @@ module ::ZlbCommunity
 
     def event
       @event ||=
-        DiscoursePostEvent::Event
+        ZlbCommunity.events_namespace::Event
           .joins(post: { topic: :category })
           .where(
             "topics.category_id = :id OR categories.parent_category_id = :id",

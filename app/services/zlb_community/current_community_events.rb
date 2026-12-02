@@ -7,7 +7,10 @@ module ZlbCommunity
     end
 
     def call
-      DiscoursePostEvent::Event.where(id: event_ids).includes(:chat_channel, post: :topic)
+      ZlbCommunity.events_namespace::Event.where(id: event_ids).includes(
+        :chat_channel,
+        post: :topic,
+      )
     end
 
     private_class_method :new
@@ -21,12 +24,12 @@ module ZlbCommunity
     attr_reader :category
 
     def event_ids
-      DiscoursePostEvent::EventDate
+      ZlbCommunity.events_namespace::EventDate
         .pending
         .not_expired
         .joins(event: { post: :topic })
         .where(topics: { category_id: category_ids })
-        .where("discourse_calendar_post_event_dates.starts_at <= ?", 1.hour.from_now)
+        .where(starts_at: ..1.hour.from_now)
         .select(:event_id)
     end
 

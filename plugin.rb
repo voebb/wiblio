@@ -19,10 +19,12 @@ module ::ZlbCommunity
   PLUGIN_NAME = "wiblio"
   COMMUNITY_GROUP_ID = "zlb_community_community_group_id"
 
-  # TODO: turn this into a version check once there is a new tag on Discourse core
-  # that includes 629c919eb2801202f513fefa6dd781caeca2f0df
   EVENTS_PLUGIN =
     Discourse.plugins_by_name.key?("discourse-events") ? "discourse-events" : "discourse-calendar"
+
+  def self.events_namespace
+    EVENTS_PLUGIN == "discourse-events" ? ::DiscourseEvents::Events : ::DiscoursePostEvent
+  end
 end
 
 require_relative "lib/zlb_community/engine"

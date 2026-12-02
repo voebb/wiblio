@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module ::ZlbCommunity
-  class EventSerializer < DiscoursePostEvent::BasicEventSerializer
+  class EventSerializer < ZlbCommunity.events_namespace::BasicEventSerializer
     attributes :name, :id, :category_id, :chat_enabled
 
     def name
