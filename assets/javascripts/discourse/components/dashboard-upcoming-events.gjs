@@ -17,6 +17,7 @@ function formatDate(date) {
 export default class DashboardUpcomingEvents extends Component {
   @service siteSettings;
   @service discoursePostEventService;
+  @service router;
 
   @tracked events = [];
   @tracked isLoading = true;
@@ -36,7 +37,7 @@ export default class DashboardUpcomingEvents extends Component {
       this.isLoading = false;
       return;
     }
-    const communityCategoryId = this.args.model?.community?.category.id;
+    const communityCategoryId = this.communityCategoryId;
     if (!communityCategoryId) {
       this.isLoading = false;
       return;
@@ -51,6 +52,19 @@ export default class DashboardUpcomingEvents extends Component {
       order: "asc",
     });
     this.isLoading = false;
+  }
+
+  get communityCategoryId() {
+    return this.args.model?.community?.category?.id;
+  }
+
+  get calendarUrl() {
+    if (this.communityCategoryId) {
+      return this.router.urlFor(
+        "zlbCommunityCalendar",
+        this.communityCategoryId
+      );
+    }
   }
 
   get isAvailable() {
@@ -73,6 +87,8 @@ export default class DashboardUpcomingEvents extends Component {
         <Card
           @title={{i18n "zlb_community.dashboard.upcoming_events.title"}}
           @emoji="🎉"
+          @href={{this.calendarUrl}}
+          @linkLabel={{i18n "zlb_community.sidebar.calendar"}}
         >
           <:content>
             {{#unless this.isLoading}}

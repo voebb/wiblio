@@ -77,6 +77,7 @@ de:
           title: "Forum"
           subtitle: "Gegenseitiger Austausch, Support. Hier sammeln wir Themen, die uns aktuell beschäftigen, sowie Anfragen aller Art."
         topic_list:
+          heading: "Das sagt die Community:"
           filters:
             latest: "Neueste"
             hot: "Heiß diskutiert"

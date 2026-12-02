@@ -25,6 +25,29 @@
   > * {
     margin: 0;
   }
+
+  &.--linked {
+    position: relative;
+    isolation: isolate;
+
+    // Keep individual destinations above the card-wide link.
+    .zlb-community-card__content :is(a, button) {
+      position: relative;
+      z-index: 1;
+    }
+  }
+
+  &__link {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+
+    .d-icon {
+      position: absolute;
+      inset-block-start: var(--zlb-card-padding);
+      inset-inline-end: var(--zlb-card-padding);
+    }
+  }
 }
 
 .zlb-community-card--event__title {

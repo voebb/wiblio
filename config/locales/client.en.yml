@@ -76,6 +76,7 @@ en:
           title: "Forum"
           subtitle: "Mutual exchange and support. Here we collect topics that are currently on our minds, as well as requests of all kinds."
         topic_list:
+          heading: "What the community says:"
           filters:
             latest: "Latest"
             hot: "Hot"

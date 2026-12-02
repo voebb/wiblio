@@ -1,14 +1,19 @@
-import { visit } from "@ember/test-helpers";
+import { click, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 
 acceptance("ZLB Community | Dashboard", function (needs) {
   needs.user();
-  needs.settings({ zlb_community_enabled: true });
+  needs.settings({
+    zlb_community_enabled: true,
+    discourse_events_enabled: true,
+    discourse_post_event_enabled: true,
+  });
   needs.site({
     categories: [
       { id: 7, name: "Test Community", slug: "test-community" },
       { id: 8, name: "Second Community", slug: "second-community" },
+      { id: 10, name: "Discussion", slug: "discussion", parent_category_id: 7 },
     ],
   });
   needs.pretender((server, helper) => {
@@ -19,7 +24,26 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     };
 
     server.get(`/c/test-community/7/l/latest.json`, () => {
-      return helper.response(emptyTopicListResponse);
+      return helper.response({
+        ...emptyTopicListResponse,
+        topic_list: {
+          topics: [
+            {
+              id: 43,
+              title: "A community topic",
+              fancy_title: "A community topic",
+              slug: "a-community-topic",
+              posts_count: 1,
+              reply_count: 0,
+              like_count: 0,
+              views: 0,
+              bumped_at: "2024-01-02T00:00:00.000Z",
+              created_at: "2024-01-02T00:00:00.000Z",
+              posters: [],
+            },
+          ],
+        },
+      });
     });
     server.get(`/c/test-community/7/l/hot.json`, () => {
       return helper.response(emptyTopicListResponse);
@@ -37,6 +61,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
           name: "Test Community",
           category: { id: 7, slug: "test-community" },
         },
+        subcategories: [{ id: 10 }],
         pinned_topic_list: {
           topic_list: {
             topics: [
@@ -73,6 +98,23 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     server.get("/zlb-community/c/9/dashboard.json", () => {
       return helper.response({}, 500);
     });
+
+    server.get("/discourse-post-event/events", () => {
+      return helper.response({
+        events: [
+          {
+            id: 123,
+            name: "Game night",
+            post: {
+              id: 123,
+              url: "/t/game-night/44/1",
+              topic: { id: 44, title: "Game night" },
+            },
+            occurrences: [{ starts_at: "2024-01-02T20:00:00.000Z" }],
+          },
+        ],
+      });
+    });
   });
 
   test("renders the dashboard header with community name", async function (assert) {
@@ -82,10 +124,70 @@ acceptance("ZLB Community | Dashboard", function (needs) {
 
   test("renders the pinned topic", async function (assert) {
     await visit("/zlb-community/c/7/dashboard");
-    assert.dom(".topic-list-item").includesText("About Test Community");
     assert
       .dom(".qa-dashboard-pinned-topic .topic-list-item")
-      .exists({ count: 1 });
+      .includesText(
+        "About Test Community",
+        "the pinned topic is in its own card"
+      );
+  });
+
+  test("shows the heading when the selected filter has topics", async function (assert) {
+    const heading = ".zlb-community-dashboard-topic-list__heading";
+    await visit("/zlb-community/c/7/dashboard");
+
+    assert
+      .dom(`${heading} + .qa-dashboard-topic-list`)
+      .exists("the heading appears just above the list");
+    assert
+      .dom(heading)
+      .hasText("What the community says:", "the topic list has a heading");
+
+    await click(".qa-dashboard-topic-list-filter-hot");
+
+    assert
+      .dom(heading)
+      .doesNotExist("the empty list has no discussion heading");
+    assert
+      .dom(".qa-dashboard-topic-list-empty-heading")
+      .hasText("No topics yet", "the empty list shows its own heading");
+
+    await click(".qa-dashboard-topic-list-filter-latest");
+
+    assert.dom(heading).exists("the heading returns with the populated list");
+  });
+
+  test("renders independent links for forum, calendar, subcategory and event", async function (assert) {
+    await visit("/zlb-community/c/7/dashboard");
+
+    assert
+      .dom(".qa-dashboard-forum > .zlb-community-card__link")
+      .hasAttribute("href", "/c/test-community/7", "the card opens the forum")
+      .hasAttribute("aria-label", "Forum", "the forum link has a label");
+    assert
+      .dom(".qa-dashboard-forum a.zlb-community-category-button")
+      .hasAttribute(
+        "href",
+        "/c/test-community/discussion/10",
+        "the subcategory keeps its own link"
+      );
+    assert
+      .dom(
+        ".zlb-community-upcoming-events .zlb-community-card > .zlb-community-card__link"
+      )
+      .hasAttribute(
+        "href",
+        "/zlb-community/c/7/calendar",
+        "the card opens the calendar"
+      )
+      .hasAttribute("aria-label", "Calendar", "the calendar link has a label");
+    assert
+      .dom(".zlb-community-upcoming-events-list a")
+      .hasAttribute(
+        "href",
+        "/t/game-night/44/1",
+        "the event keeps its own link"
+      );
   });
 
   test("sets search context from the route params", async function (assert) {

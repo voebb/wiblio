@@ -109,6 +109,9 @@ class DashboardTopicList extends Component {
       </div>
 
       {{#if this.hasTopics}}
+        <h2
+          class="zlb-community-dashboard-topic-list__heading zlb-community-highlighted-title"
+        >{{i18n "zlb_community.dashboard.topic_list.heading"}}</h2>
         <TopicList
           class="qa-dashboard-topic-list"
           @topics={{this.topics}}
