@@ -2,7 +2,10 @@
 
 This plugin enables community group features for Discourse. It also adds an age checkbox to the invitation redemption form to confirm an age of 18+ years.
 
-Wiblio is developed from [zlb-community](https://github.com/voebb/zlb-community).
+Wiblio is a fork of [ZLB Community](https://github.com/voebb/zlb-community),
+originally developed by bitcrowd and the ZLB Community contributors. The Git
+history records both the original contributions and the ongoing Wiblio work.
+
 The Wiblio demo uses the plugin ID `wiblio` with the existing community routes
 and data keys.
 
