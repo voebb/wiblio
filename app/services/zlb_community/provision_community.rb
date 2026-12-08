@@ -8,6 +8,9 @@ module ::ZlbCommunity
     class NameTaken < StandardError
     end
 
+    class ModerationDisabled < StandardError
+    end
+
     SECTIONS = %i[discussion questions events moderation].freeze
     TRANSLATION = "zlb_community.provision_community"
     NAME_LENGTH = 3..50
@@ -16,13 +19,36 @@ module ::ZlbCommunity
       new(name: name, user: user).call
     end
 
+    def self.preview(name:, user:)
+      new(name: name, user: user).preview
+    end
+
+    def self.ensure_authorized!(user)
+      raise Discourse::InvalidAccess unless user&.can_create_zlb_community?
+    end
+
     def initialize(name:, user:)
+      self.class.ensure_authorized!(user)
+      raise ModerationDisabled unless SiteSetting.enable_category_group_moderation?
+
       @name = normalize_name(name)
       @user = user
       @identity = Digest::SHA256.hexdigest(@name.downcase(:fold))
       length = [SiteSetting.max_username_length, [20, SiteSetting.min_username_length].max].min
       @member_name = "zc_#{@identity}"[0, length]
       @moderator_name = "zm_#{@identity}"[0, length]
+    end
+
+    def preview
+      raise NameTaken if name_taken?
+
+      {
+        name: @name,
+        member_group_name: @member_name,
+        moderation_group_name: @moderator_name,
+        sections: sections.map { |section| section.except(:description, :starter_topic_body) },
+        ready: true,
+      }
     end
 
     def call
@@ -45,18 +71,17 @@ module ::ZlbCommunity
           SyncCommunityGroup.on_category_changed(root)
 
           children =
-            SECTIONS.map do |section|
-              translations = I18n.t("#{TRANSLATION}.sections.#{section}")
+            sections.map do |section|
               permissions =
-                section == :moderation ? { moderators.id => :full } : community_permissions
+                section.fetch(:moderation_only) ? { moderators.id => :full } : community_permissions
               child =
                 create_category(
-                  translations.fetch(:name),
-                  translations.fetch(:description),
+                  section.fetch(:name),
+                  section.fetch(:description),
                   permissions,
                   parent: root,
                 )
-              create_starter_topic(child, translations)
+              create_starter_topic(child, section)
               child
             end
 
@@ -81,6 +106,20 @@ module ::ZlbCommunity
     end
 
     private
+
+    def sections
+      SECTIONS.map do |section|
+        translations = I18n.t("#{TRANSLATION}.sections.#{section}")
+        {
+          name: translations.fetch(:name),
+          description: translations.fetch(:description),
+          moderation_only: section == :moderation,
+          read_restricted: true,
+          starter_topic_title: translations.fetch(:title),
+          starter_topic_body: translations.fetch(:body),
+        }
+      end
+    end
 
     def normalize_name(name)
       raise InvalidName unless name.is_a?(String) && name.valid_encoding?
@@ -129,12 +168,12 @@ module ::ZlbCommunity
       category
     end
 
-    def create_starter_topic(category, translations)
+    def create_starter_topic(category, section)
       PostCreator.create!(
         Discourse.system_user,
         category: category.id,
-        title: translations.fetch(:title),
-        raw: translations.fetch(:body),
+        title: section.fetch(:starter_topic_title),
+        raw: section.fetch(:starter_topic_body),
         import_mode: true,
       )
     rescue ActiveRecord::RecordNotSaved => error

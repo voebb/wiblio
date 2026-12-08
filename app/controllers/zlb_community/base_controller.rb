@@ -20,9 +20,7 @@ module ::ZlbCommunity
     end
 
     def ensure_community_member
-      moderation_group_ids =
-        SiteSetting.enable_category_group_moderation? ? @category.moderating_group_ids : []
-      unless current_user.staff? || current_user.in_any_groups?([@group.id, *moderation_group_ids])
+      unless CommunityAccess.eligible?(guardian:, category: @category)
         raise Discourse::InvalidAccess
       end
     end

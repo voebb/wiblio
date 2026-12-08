@@ -30,6 +30,8 @@ end
 require_relative "lib/zlb_community/engine"
 
 after_initialize do
+  ZlbCommunity::McpTools.register(self) if respond_to?(:register_mcp_tool)
+
   # Code which should run after Rails has finished booting
   register_category_custom_field_type(ZlbCommunity::COMMUNITY_GROUP_ID, :integer)
   register_preloaded_category_custom_fields(ZlbCommunity::COMMUNITY_GROUP_ID)

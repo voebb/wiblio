@@ -23,6 +23,30 @@ moderates the parent and its four sections. The creator owns both groups.
 Add regular members to the member group and moderators to the moderation
 group in the normal Discourse group interface.
 
+## Community administration over MCP
+
+This plugin registers five tools on Discourse's built-in MCP server
+when that extension API is available.
+
+| Tool | Purpose |
+| --- | --- |
+| `wiblio_list_communities` | List accessible communities with a cursor. |
+| `wiblio_get_community` | Read a community and its visible subcategories. |
+| `wiblio_check_community_access` | Check category rights for your own account. A site administrator can check another account by username. |
+| `wiblio_preview_community` | Validate a name and show the planned groups, categories and starter topics. |
+| `wiblio_create_community` | Apply the same provisioning operation as the web form. |
+
+In Discourse's MCP settings, enable the capabilities and grant
+`mcp:wiblio:read` for the first four tools. Grant `mcp:wiblio:write`
+for creation. The client also requests the protocol's `mcp:profile:read`
+scope during OAuth authorization. Wiblio's community creation and
+category visibility rules apply to the authenticated user. Creation
+requires `confirm_change: true`.
+
+In the local VM preview the resource and endpoint are both
+`http://127.0.0.1:4600/mcp`. Connect with a Streamable HTTP MCP
+client that supports OAuth and use the exact resource URL.
+
 ## Development
 
 The plugin requires the Discourse app around it for local development.

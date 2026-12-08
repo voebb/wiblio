@@ -6,7 +6,14 @@ de:
           community_group_id_taken: "Die Community Gruppe %{group_name} ist bereits der Kategorie %{category_name} zugeordnet. Eine Gruppe kann nur einer Community zugeordnet sein."
   site_settings:
     zlb_community_creation_allowed_groups: "Gruppen, die neue Wiblio-Communitys anlegen dürfen. Administratoren der Website haben ebenfalls Zugriff."
+  mcp:
+    oauth:
+      scopes:
+        mcp_wiblio_read: "Wiblio-Communitys einsehen"
+        mcp_wiblio_write: "Wiblio-Communitys anlegen"
   zlb_community:
+    mcp:
+      not_found: "Diese Community oder dieses Konto ist nicht verfügbar."
     provisioning:
       invalid_name: "Gib einen gültigen Community-Namen mit 3 bis 50 Zeichen ein."
       name_taken: "Dieser Community-Name ist bereits vergeben oder reserviert."

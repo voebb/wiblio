@@ -111,6 +111,12 @@ RSpec.describe "Provisioning a Wiblio community" do
         [Category.count, Group.count, Topic.count]
       }
       expect(response.status).to eq(422)
+      expect(response.parsed_body.fetch("errors")).to eq(
+        [I18n.t("zlb_community.provisioning.moderation_disabled")],
+      )
+
+      get path
+      expect(response.status).to eq(200)
     end
   end
 end
