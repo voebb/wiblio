@@ -36,6 +36,9 @@ when that extension API is available.
 | `wiblio_list_community_assignments` | List active assignments on visible topics and posts in a community and its direct subcategories, with a topic cursor. Requires Discourse Assign. |
 | `wiblio_set_community_assignment` | Assign or unassign a visible topic or post. Requires Discourse Assign. |
 | `wiblio_set_community_membership` | Add or remove one existing account in the community's member group. |
+| `wiblio_list_community_reviewables` | List pending flags and queued posts in the community's moderated categories. |
+| `wiblio_set_community_review_claim` | Claim a review topic for yourself or release your own manual claim. |
+| `wiblio_resolve_community_reviewable` | Approve a queued post or ignore a flag using the current review version. |
 | `wiblio_preview_community` | Validate a name and show the planned groups, categories and starter topics. |
 | `wiblio_create_community` | Apply the same provisioning operation as the web form. |
 
@@ -43,7 +46,9 @@ In Discourse's MCP settings, enable the capabilities and grant
 `mcp:wiblio:read` for listing, reading, checking access and previewing,
 `mcp:wiblio:write` for creation, `mcp:wiblio:assignments:write` for changing
 assignments, and `mcp:wiblio:members:write` for managing membership. The
-client also requests `mcp:profile:read` during OAuth authorization.
+review queue uses `mcp:moderation:read`. Taking a claim, releasing it and
+making a decision use `mcp:wiblio:moderation:write`. The client also requests `mcp:profile:read`
+during OAuth authorization.
 Every write tool requires `confirm_change: true`.
 
 Assignment changes use the same permission checks, notifications and
@@ -62,6 +67,19 @@ the desired `member` value. The tool resolves the group's ID from the
 community and applies the same edit permissions as the Discourse group
 interface. Group owners and groups used for category moderation are
 protected. The result reports the current membership and whether it changed.
+
+The moderation queue covers pending flagged and queued posts from the
+community and direct subcategories the caller moderates. It returns review
+links, versions, supported action IDs and topic claims. Each claim reports
+whether it belongs to the caller and whether it is automatic. When the site's
+claiming setting is optional or required, use `wiblio_set_community_review_claim`
+with `claimed: true` to take the topic or `claimed: false` to release your
+manual claim. The claim covers all review items for the same topic. Read the
+case with `discourse_get_reviewable` or open the review link before confirming
+a decision. The resolver supports `approve_post` and `ignore_and_do_nothing`.
+The native review path enforces the current version, topic claims and
+action availability. Private messages and account review are outside the
+queue's scope.
 
 In the local VM preview the resource and endpoint are both
 `http://127.0.0.1:4600/mcp`. Connect with a Streamable HTTP MCP

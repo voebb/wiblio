@@ -9,6 +9,8 @@ RSpec.describe "Wiblio community tools over MCP" do
   let(:write_scope) { "mcp:wiblio:write" }
   let(:assignments_write_scope) { "mcp:wiblio:assignments:write" }
   let(:members_write_scope) { "mcp:wiblio:members:write" }
+  let(:moderation_read_scope) { "mcp:moderation:read" }
+  let(:moderation_write_scope) { "mcp:wiblio:moderation:write" }
   let(:tool_names) do
     %w[
       wiblio_list_communities
@@ -19,6 +21,9 @@ RSpec.describe "Wiblio community tools over MCP" do
       wiblio_create_community
       wiblio_set_community_assignment
       wiblio_set_community_membership
+      wiblio_list_community_reviewables
+      wiblio_resolve_community_reviewable
+      wiblio_set_community_review_claim
     ]
   end
 
@@ -78,7 +83,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     response.parsed_body.fetch("result").fetch("structuredContent")
   end
 
-  it "registers eight tools and leaves disclosure to MCP capabilities" do
+  it "registers eleven tools and leaves disclosure to MCP capabilities" do
     registered = DiscourseMcp.registry.all(:tool).map(&:identifier)
     expect(registered.grep(/^wiblio_/)).to match_array(tool_names)
     expect(DiscourseMcp.registry.find(:tool, "wiblio_create_community").default_enabled?).to eq(
@@ -95,7 +100,14 @@ RSpec.describe "Wiblio community tools over MCP" do
       response.parsed_body.dig("result", "tools").pluck("name").grep(/^wiblio_/),
     ).to match_array(
       tool_names -
-        %w[wiblio_create_community wiblio_set_community_assignment wiblio_set_community_membership],
+        %w[
+          wiblio_create_community
+          wiblio_set_community_assignment
+          wiblio_set_community_membership
+          wiblio_list_community_reviewables
+          wiblio_resolve_community_reviewable
+          wiblio_set_community_review_claim
+        ],
     )
 
     expect do
@@ -389,6 +401,206 @@ RSpec.describe "Wiblio community tools over MCP" do
       call_tool(token, name, membership_args)
       expect(response.parsed_body.dig("result", "isError")).to eq(true)
       expect(group.users.exists?(reader.id)).to eq(false)
+    end
+  end
+
+  describe "community moderation" do
+    let(:community) { ZlbCommunity::ProvisionCommunity.call(name: "MCP Prüffälle", user: manager) }
+    let(:child) { Category.where(parent_category_id: community.id).order(:id).first! }
+    let(:list_tool) { "wiblio_list_community_reviewables" }
+    let(:resolve_tool) { "wiblio_resolve_community_reviewable" }
+    let(:claim_tool) { "wiblio_set_community_review_claim" }
+    let(:flag) do
+      Fabricate(
+        :reviewable_flagged_post,
+        category: child,
+        topic: Fabricate(:topic, category: child),
+      )
+    end
+
+    def resolve_args(reviewable, action_id)
+      {
+        category_id: community.id,
+        reviewable_id: reviewable.id,
+        action_id: action_id,
+        expected_version: reviewable.version,
+        confirm_change: true,
+      }
+    end
+
+    before { expose_tools }
+
+    it "allows an empty queue for a category moderator and denies an ordinary member" do
+      call_tool(token_for(manager, moderation_read_scope), list_tool, category_id: community.id)
+      expect(result).to include("reviewables" => [], "next_offset" => nil)
+
+      community.community_group.add(reader)
+      call_tool(token_for(reader, moderation_read_scope), list_tool, category_id: community.id)
+      expect(response.status).to eq(403)
+    end
+
+    it "paginates only flags and queued posts in the community and omits private messages" do
+      first = flag
+      queued = Fabricate(:reviewable_queued_post_topic, category: community)
+      outside = Fabricate(:category)
+      Fabricate(
+        :reviewable_flagged_post,
+        category: outside,
+        topic: Fabricate(:topic, category: outside),
+      )
+      private_topic = Fabricate(:private_message_topic, category: child, user: manager)
+      Fabricate(:reviewable_flagged_post, category: child, topic: private_topic)
+      Fabricate(:reviewable_user, category: community)
+      first.reviewable_notes.create!(user: manager, content: "private reviewer note")
+
+      token = token_for(Fabricate(:admin), moderation_read_scope)
+      call_tool(token, list_tool, category_id: community.id, limit: 1)
+      expect(response.body).not_to include("private reviewer note")
+      expect(result.fetch("next_offset")).to eq(1)
+      found = result.fetch("reviewables").pluck("reviewable_id")
+      call_tool(token, list_tool, category_id: community.id, limit: 1, offset: 1)
+      expect(result.fetch("next_offset")).to be_nil
+      expect(found + result.fetch("reviewables").pluck("reviewable_id")).to contain_exactly(
+        first.id,
+        queued.id,
+      )
+    end
+
+    it "requires a separate write scope, a fresh version and confirmation to ignore a flag" do
+      args = resolve_args(flag, "ignore_and_do_nothing")
+      call_tool(token_for(manager, moderation_read_scope), resolve_tool, args)
+      expect(response.status).to eq(403)
+      expect(response.headers["WWW-Authenticate"]).to include(moderation_write_scope)
+
+      token = token_for(manager, moderation_write_scope)
+      call_tool(token, resolve_tool, args.except(:confirm_change))
+      expect(response.parsed_body.dig("error", "code")).to eq(-32_602)
+
+      call_tool(token, resolve_tool, args.merge(expected_version: flag.version + 1))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(flag.reload).to be_pending
+
+      SiteSetting.reviewable_claiming = "required"
+      call_tool(token, resolve_tool, args)
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(flag.reload).to be_pending
+
+      call_tool(token, claim_tool, claim_args(flag))
+      expect(result).to include("changed" => true)
+      call_tool(token, resolve_tool, args)
+      expect(result).to include("status" => "ignored", "version" => args[:expected_version] + 1)
+      expect(flag.reload).to be_ignored
+      expect(ReviewableClaimedTopic.exists?(topic_id: flag.topic_id)).to eq(false)
+      expect(flag.target).not_to be_trashed
+    end
+
+    def claim_args(reviewable, claimed: true)
+      {
+        category_id: community.id,
+        reviewable_id: reviewable.id,
+        claimed: claimed,
+        confirm_change: true,
+      }
+    end
+
+    it "shows a manual claim on every case for the topic and releases it once" do
+      SiteSetting.reviewable_claiming = "optional"
+      sibling = Fabricate(:reviewable_flagged_post, category: child, topic: flag.topic)
+      call_tool(token_for(manager, moderation_read_scope), claim_tool, claim_args(flag))
+      expect(response.status).to eq(403)
+
+      token = token_for(manager, moderation_read_scope, moderation_write_scope)
+      call_tool(token, claim_tool, claim_args(flag).except(:confirm_change))
+      expect(response.parsed_body.dig("error", "code")).to eq(-32_602)
+
+      call_tool(token, claim_tool, claim_args(flag))
+      own_claim = { "user_id" => manager.id, "automatic" => false, "mine" => true }
+      expect(result).to include(
+        "changed" => true,
+        "claim" => own_claim,
+        "topic_id" => flag.topic_id,
+      )
+      expect(flag.history.claimed.count).to eq(1)
+      expect(sibling.history.claimed.count).to eq(1)
+
+      call_tool(token, list_tool, category_id: community.id)
+      expect(result).to include("claiming" => "optional")
+      expect(result.fetch("reviewables").pluck("claim")).to eq([own_claim, own_claim])
+
+      call_tool(token, claim_tool, claim_args(sibling))
+      expect(result).to include("changed" => false, "claim" => own_claim)
+      expect(flag.history.claimed.count).to eq(1)
+
+      call_tool(token, claim_tool, claim_args(sibling, claimed: false))
+      expect(result).to include("changed" => true, "claim" => nil)
+      call_tool(token, claim_tool, claim_args(flag, claimed: false))
+      expect(result).to include("changed" => false, "claim" => nil)
+      expect(flag.history.unclaimed.count).to eq(1)
+    end
+
+    it "protects a foreign or automatic claim and refuses a topicless or outside case" do
+      SiteSetting.reviewable_claiming = "optional"
+      token = token_for(manager, moderation_write_scope)
+      foreign_claim = ReviewableClaimedTopic.create!(topic: flag.topic, user: reader)
+      [true, false].each do |claimed|
+        call_tool(token, claim_tool, claim_args(flag, claimed: claimed))
+        expect(response.parsed_body.dig("result", "isError")).to eq(true)
+        expect(foreign_claim.reload.user).to eq(reader)
+      end
+
+      foreign_claim.update!(user: manager, automatic: true)
+      call_tool(token, claim_tool, claim_args(flag, claimed: false))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(foreign_claim.reload).to be_automatic
+
+      queued = Fabricate(:reviewable_queued_post_topic, category: child)
+      call_tool(token, claim_tool, claim_args(queued))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+
+      outside = Fabricate(:reviewable_flagged_post, category: Fabricate(:category))
+      call_tool(token, claim_tool, claim_args(outside))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(ReviewableClaimedTopic.exists?(topic_id: outside.topic_id)).to eq(false)
+    end
+
+    it "respects the native setting when manual claiming is disabled" do
+      SiteSetting.reviewable_claiming = "disabled"
+      token = token_for(manager, moderation_read_scope, moderation_write_scope)
+      call_tool(token, claim_tool, claim_args(flag))
+      expect(response.status).to eq(403)
+      expect(ReviewableClaimedTopic.exists?(topic_id: flag.topic_id)).to eq(false)
+
+      call_tool(token, list_tool, category_id: community.id)
+      expect(result).to include("claiming" => "disabled")
+      expect(result.fetch("reviewables").pluck("claim")).to eq([nil])
+    end
+
+    it "approves a queued post through native review and rejects a different category or action" do
+      community.community_group.add(reader)
+      queued =
+        Fabricate(
+          :reviewable_queued_post_topic,
+          category: child,
+          target_created_by: reader,
+          payload: {
+            raw: "Queued content for the Community review spec.",
+            title: "Community review topic",
+          },
+        )
+      args = resolve_args(queued, "approve_post")
+      token = token_for(manager, moderation_write_scope)
+
+      call_tool(token, resolve_tool, args.merge(action_id: "delete_and_block_user"))
+      expect(response.parsed_body.dig("error", "code")).to eq(-32_602)
+
+      outside = Fabricate(:reviewable_queued_post_topic)
+      call_tool(token, resolve_tool, resolve_args(outside, "approve_post"))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(outside.reload).to be_pending
+
+      call_tool(token, resolve_tool, args)
+      expect(result).to include("status" => "approved", "reviewable_id" => queued.id)
+      expect(queued.reload.target.topic.category).to eq(child)
     end
   end
 

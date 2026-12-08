@@ -9,6 +9,7 @@ module ::ZlbCommunity
     WRITE_SCOPE = "mcp:wiblio:write"
     ASSIGNMENTS_WRITE_SCOPE = "mcp:wiblio:assignments:write"
     MEMBERS_WRITE_SCOPE = "mcp:wiblio:members:write"
+    MODERATION_WRITE_SCOPE = "mcp:wiblio:moderation:write"
     Schema = DiscourseMcp::SchemaDefinition
 
     ID = Schema.integer(minimum: 1).freeze
@@ -191,6 +192,7 @@ module ::ZlbCommunity
       end
 
       register_membership_tool(plugin)
+      register_moderation_tools(plugin)
 
       register_tool(
         plugin,
@@ -228,6 +230,127 @@ module ::ZlbCommunity
         }
       end
     end
+
+    def self.register_moderation_tools(plugin)
+      reviewable = {
+        reviewable_id: ID,
+        category_id: ID,
+        topic_id: Schema.integer(nullable: true, minimum: 1),
+        type: Schema::STRING,
+        status: Schema::STRING,
+        version: Schema.integer(minimum: 0),
+        review_path: Schema::STRING,
+      }
+      claim =
+        Schema.object(user_id: ID, automatic: Schema::BOOLEAN, mine: Schema::BOOLEAN).merge(
+          type: %w[object null],
+        )
+      action_id = Schema.string(enum: CommunityReviewQueue::SUPPORTED_ACTIONS.values)
+      register_tool(
+        plugin,
+        "wiblio_list_community_reviewables",
+        title: "List open Wiblio community review items",
+        description:
+          "Lists pending flagged or queued posts in a community and its immediate subcategories that you moderate. Returns the current version, topic claim and action IDs supported by the Wiblio review tool. Open the review link or use discourse_get_reviewable to read the case before deciding.",
+        input:
+          Schema.object(
+            optional: %w[limit offset],
+            category_id: ID,
+            limit: Schema.integer(minimum: 1, maximum: 50),
+            offset: Schema.integer(minimum: 0),
+          ),
+        output:
+          Schema.object(
+            category_id: ID,
+            claiming: Schema.string(enum: %w[disabled optional required]),
+            reviewables:
+              Schema.array(
+                items:
+                  Schema.object(**reviewable, action_ids: Schema.array(items: action_id), claim:),
+              ),
+            next_offset: Schema.integer(nullable: true, minimum: 0),
+          ),
+        scope: DiscourseMcp::Scopes::MODERATION_READ,
+      ) do |args, context|
+        CommunityReviewQueue.new(context.guardian, args.fetch("category_id")).list(
+          limit: args.fetch("limit", 25),
+          offset: args.fetch("offset", 0),
+        )
+      end
+
+      register_tool(
+        plugin,
+        "wiblio_resolve_community_reviewable",
+        title: "Resolve an open Wiblio community review item",
+        description:
+          "Approves a queued post or ignores a flag without changing the flagged post. Select an action and version from the current queue, read the case, and request explicit confirmation from the user before performing it. Discourse rechecks the reviewer permissions and any claim on the topic.",
+        input:
+          Schema.object(
+            category_id: ID,
+            reviewable_id: ID,
+            action_id: action_id,
+            expected_version: Schema.integer(minimum: 0),
+            confirm_change: {
+              type: "boolean",
+              const: true,
+            },
+          ),
+        output: Schema.object(**reviewable),
+        scope: MODERATION_WRITE_SCOPE,
+        destructive: true,
+        open_world: true,
+      ) do |args, context|
+        CommunityReviewQueue
+          .new(context.guardian, args.fetch("category_id"))
+          .with_reviewable(
+            args.fetch("reviewable_id"),
+            args.fetch("action_id"),
+          ) do |reviewable_record|
+            DiscourseMcp::Tools::PerformReviewableAction.call(
+              arguments: {
+                "reviewable_id" => reviewable_record.id,
+                "action_id" => args.fetch("action_id"),
+                "expected_version" => args.fetch("expected_version"),
+                "confirm" => true,
+              },
+              request_context: context,
+            )
+          end
+      end
+
+      register_tool(
+        plugin,
+        "wiblio_set_community_review_claim",
+        title: "Claim or release a Wiblio community review topic",
+        description:
+          "Takes a manual claim on the topic of an open Community review item, or releases your own manual claim. A claim applies to every case on that topic. Requires explicit confirmation and follows the Discourse review claiming setting.",
+        input:
+          Schema.object(
+            category_id: ID,
+            reviewable_id: ID,
+            claimed: Schema::BOOLEAN,
+            confirm_change: {
+              type: "boolean",
+              const: true,
+            },
+          ),
+        output:
+          Schema.object(
+            category_id: ID,
+            reviewable_id: ID,
+            topic_id: ID,
+            changed: Schema::BOOLEAN,
+            claim: claim,
+          ),
+        scope: MODERATION_WRITE_SCOPE,
+      ) do |args, context|
+        CommunityReviewQueue.new(context.guardian, args.fetch("category_id")).set_claim(
+          reviewable_id: args.fetch("reviewable_id"),
+          claimed: args.fetch("claimed"),
+        )
+      end
+    end
+    private_class_method :register_moderation_tools
 
     def self.register_membership_tool(plugin)
       username = Schema.string(min_length: 1, max_length: 60)
@@ -276,10 +399,11 @@ module ::ZlbCommunity
       output:,
       scope: READ_SCOPE,
       destructive: false,
+      open_world: false,
       availability: nil,
       &operation
     )
-      write = scope != READ_SCOPE
+      write = scope.end_with?(":write")
       plugin.register_mcp_tool(
         identifier,
         title: title,
@@ -293,7 +417,7 @@ module ::ZlbCommunity
         annotations: {
           readOnlyHint: !write,
           destructiveHint: destructive,
-          openWorldHint: false,
+          openWorldHint: open_world,
         },
         risk: write ? :administration : :read,
         availability: availability,
@@ -305,6 +429,14 @@ module ::ZlbCommunity
       DiscourseMcp::ToolHelpers.text_and_structured(yield)
     rescue Discourse::NotFound
       raise DiscourseMcp::ToolError, I18n.t("zlb_community.mcp.not_found")
+    rescue CommunityReviewQueue::TargetUnavailable
+      raise DiscourseMcp::ToolError, I18n.t("mcp.errors.reviewable_not_found")
+    rescue CommunityReviewQueue::ActionUnavailable
+      raise DiscourseMcp::ToolError, I18n.t("mcp.errors.reviewable_action_unavailable")
+    rescue CommunityReviewQueue::ClaimUnavailable
+      raise DiscourseMcp::ToolError, I18n.t("zlb_community.mcp.claim_unavailable")
+    rescue CommunityReviewQueue::Conflict
+      raise DiscourseMcp::ToolError, I18n.t("mcp.errors.reviewable_conflict")
     rescue ChangeCommunityAssignment::Failure, ChangeCommunityMembership::Failure => error
       raise DiscourseMcp::ToolError, error.message
     rescue ProvisionCommunity::InvalidName

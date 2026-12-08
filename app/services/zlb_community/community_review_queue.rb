@@ -1,0 +1,215 @@
+# frozen_string_literal: true
+
+module ::ZlbCommunity
+  class CommunityReviewQueue
+    class Conflict < StandardError
+    end
+
+    class ActionUnavailable < StandardError
+    end
+
+    class TargetUnavailable < StandardError
+    end
+
+    class ClaimUnavailable < StandardError
+    end
+
+    QUEUED_POST = "ReviewableQueuedPost"
+    FLAGGED_POST = "ReviewableFlaggedPost"
+    SUPPORTED_ACTIONS = {
+      QUEUED_POST => "approve_post",
+      FLAGGED_POST => "ignore_and_do_nothing",
+    }.freeze
+
+    def initialize(guardian, category_id)
+      @guardian = guardian
+      categories = CommunityDirectory.new(guardian).visible_categories(category_id)
+      @category_id = categories.first.id
+      @moderated_ids =
+        categories.filter_map do |category|
+          category.id if guardian.is_staff? || guardian.is_category_group_moderator?(category)
+        end
+      raise Discourse::InvalidAccess if @moderated_ids.empty?
+    end
+
+    def list(limit:, offset:)
+      rows =
+        pending.includes(:topic, :target, :target_created_by).offset(offset).limit(limit + 1).to_a
+      page = rows.first(limit)
+      claims = ReviewableClaimedTopic.claimed_hash(page.map(&:topic_id).compact)
+      {
+        category_id: @category_id,
+        claiming: SiteSetting.reviewable_claiming,
+        reviewables:
+          page.map do |reviewable|
+            summary(reviewable).merge(
+              action_ids: supported_actions(reviewable),
+              claim: claim_data(claims[reviewable.topic_id]),
+            )
+          end,
+        next_offset: rows.size > limit ? offset + limit : nil,
+      }
+    end
+
+    def with_reviewable(reviewable_id, action_id)
+      with_pending_reviewable(reviewable_id) do |reviewable|
+        raise ActionUnavailable if supported_actions(reviewable).exclude?(action_id)
+
+        yield reviewable
+        summary(reviewable.reload)
+      end
+    end
+
+    def set_claim(reviewable_id:, claimed:)
+      with_pending_reviewable(reviewable_id) do |reviewable|
+        raise ActionUnavailable unless reviewable.topic_id
+
+        topic = Topic.with_deleted.find_by(id: reviewable.topic_id)
+        @guardian.ensure_can_claim_reviewable_topic!(topic)
+        claim = ReviewableClaimedTopic.lock.find_by(topic_id: topic.id)
+        raise ClaimUnavailable if claim && (claim.automatic? || claim.user_id != @guardian.user.id)
+
+        changed = claim.present? != claimed
+        if changed
+          if claimed
+            claim = ReviewableClaimedTopic.claim!(topic:, performed_by: @guardian.user)
+          else
+            claim.release(@guardian.user)
+            claim = nil
+          end
+        end
+
+        {
+          category_id: @category_id,
+          reviewable_id: reviewable.id,
+          topic_id: topic.id,
+          changed: changed,
+          claim: claim_data(claim),
+        }
+      end
+    rescue ActiveRecord::RecordNotUnique
+      raise Conflict
+    rescue ActiveRecord::RecordInvalid => error
+      unless error.record.is_a?(ReviewableClaimedTopic) &&
+               error.record.errors.of_kind?(:topic, :taken)
+        raise
+      end
+      raise Conflict
+    end
+
+    private
+
+    def with_pending_reviewable(reviewable_id)
+      Reviewable.transaction do
+        candidate = pending.where(id: reviewable_id).pick(:id, :topic_id)
+        raise TargetUnavailable unless candidate
+
+        _, topic_id = candidate
+        ReviewableClaimedTopic.lock_pending_reviewables(topic_id) if topic_id
+        reviewable =
+          pending.lock("FOR NO KEY UPDATE OF reviewables").find_by(
+            id: reviewable_id,
+            topic_id: topic_id,
+          )
+        raise TargetUnavailable unless reviewable
+
+        verify_target!(reviewable)
+        yield reviewable
+      end
+    rescue ActiveRecord::Deadlocked
+      raise Conflict
+    end
+
+    def claim_data(claim)
+      return unless claim
+
+      {
+        user_id: claim.user_id,
+        automatic: claim.automatic?,
+        mine: claim.user_id == @guardian.user.id,
+      }
+    end
+
+    def pending
+      scope =
+        Reviewable
+          .list_for(@guardian.user, preload: false)
+          .where(category_id: @moderated_ids)
+          .order("reviewables.id DESC")
+      matching_topic =
+        Topic.unscoped.listable_topics.where(
+          "topics.id = reviewables.topic_id AND topics.category_id = reviewables.category_id",
+        )
+      matching_post =
+        Post.with_deleted.where(
+          "posts.id = reviewables.target_id AND posts.topic_id = reviewables.topic_id",
+        )
+      queued =
+        scope
+          .where(type: QUEUED_POST)
+          .where(
+            "COALESCE(reviewables.payload ->> 'archetype', ?) = ?",
+            Archetype.default,
+            Archetype.default,
+          )
+          .where(
+            "reviewables.payload ->> 'topic_id' IS NULL OR reviewables.payload ->> 'topic_id' = reviewables.topic_id::text",
+          )
+          .where("reviewables.payload ->> 'shared_draft' IS NULL")
+      flagged =
+        scope
+          .where(type: FLAGGED_POST, target_type: "Post")
+          .where(matching_topic.arel.exists)
+          .where(matching_post.arel.exists)
+      queued.where(topic_id: nil).or(queued.where(matching_topic.arel.exists)).or(flagged)
+    end
+
+    def verify_target!(reviewable)
+      return if reviewable.topic_id.nil?
+
+      # The reviewable lock also serializes category changes made by Discourse.
+      # PostCreator takes its own topic mutex when approving a queued reply.
+      unless Topic.unscoped.listable_topics.exists?(
+               id: reviewable.topic_id,
+               category_id: reviewable.category_id,
+             )
+        raise TargetUnavailable
+      end
+      return unless reviewable.type == FLAGGED_POST
+
+      post =
+        Post
+          .with_deleted
+          .lock("FOR NO KEY UPDATE")
+          .find_by(id: reviewable.target_id, topic_id: reviewable.topic_id)
+      raise TargetUnavailable unless post
+    end
+
+    def supported_actions(reviewable)
+      action_id = SUPPORTED_ACTIONS.fetch(reviewable.type)
+      offered =
+        reviewable
+          .actions_for(@guardian)
+          .bundles
+          .any? do |bundle|
+            bundle.actions.any? do |action|
+              action.server_action == action_id && !action.dsa_classification_required &&
+                !action.require_reject_reason && !action.client_action
+            end
+          end
+      offered ? [action_id] : []
+    end
+
+    def summary(reviewable)
+      {
+        reviewable_id: reviewable.id,
+        category_id: reviewable.category_id,
+        topic_id: reviewable.topic_id,
+        type: reviewable.type,
+        status: reviewable.status,
+        version: reviewable.version,
+        review_path: "/review/#{reviewable.id}",
+      }
+    end
+  end
+end
