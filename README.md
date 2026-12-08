@@ -35,14 +35,16 @@ when that extension API is available.
 | `wiblio_check_community_access` | Check category rights for your own account. A site administrator can check another account by username. |
 | `wiblio_list_community_assignments` | List active assignments on visible topics and posts in a community and its direct subcategories, with a topic cursor. Requires Discourse Assign. |
 | `wiblio_set_community_assignment` | Assign or unassign a visible topic or post. Requires Discourse Assign. |
+| `wiblio_set_community_membership` | Add or remove one existing account in the community's member group. |
 | `wiblio_preview_community` | Validate a name and show the planned groups, categories and starter topics. |
 | `wiblio_create_community` | Apply the same provisioning operation as the web form. |
 
 In Discourse's MCP settings, enable the capabilities and grant
 `mcp:wiblio:read` for listing, reading, checking access and previewing,
-`mcp:wiblio:write` for creation, and `mcp:wiblio:assignments:write` for
-changing assignments. The client also requests `mcp:profile:read`
-during OAuth authorization. Both write tools require `confirm_change: true`.
+`mcp:wiblio:write` for creation, `mcp:wiblio:assignments:write` for changing
+assignments, and `mcp:wiblio:members:write` for managing membership. The
+client also requests `mcp:profile:read` during OAuth authorization.
+Every write tool requires `confirm_change: true`.
 
 Assignment changes use the same permission checks, notifications and
 tracking posts as Discourse Assign's web interface. Assignment listings omit notes.
@@ -54,6 +56,12 @@ username or group name. Omit `post_number` for a topic assignment. A request
 leaves the record untouched when the requested assignee is already in place.
 If the current assignee differs from the expected one, read the latest
 assignments before deciding whether to retry.
+
+Membership changes take a community category ID, an existing username, and
+the desired `member` value. The tool resolves the group's ID from the
+community and applies the same edit permissions as the Discourse group
+interface. Group owners and groups used for category moderation are
+protected. The result reports the current membership and whether it changed.
 
 In the local VM preview the resource and endpoint are both
 `http://127.0.0.1:4600/mcp`. Connect with a Streamable HTTP MCP

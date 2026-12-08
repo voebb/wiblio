@@ -8,6 +8,7 @@ RSpec.describe "Wiblio community tools over MCP" do
   let(:read_scope) { "mcp:wiblio:read" }
   let(:write_scope) { "mcp:wiblio:write" }
   let(:assignments_write_scope) { "mcp:wiblio:assignments:write" }
+  let(:members_write_scope) { "mcp:wiblio:members:write" }
   let(:tool_names) do
     %w[
       wiblio_list_communities
@@ -17,6 +18,7 @@ RSpec.describe "Wiblio community tools over MCP" do
       wiblio_preview_community
       wiblio_create_community
       wiblio_set_community_assignment
+      wiblio_set_community_membership
     ]
   end
 
@@ -76,7 +78,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     response.parsed_body.fetch("result").fetch("structuredContent")
   end
 
-  it "registers seven tools and leaves disclosure to MCP capabilities" do
+  it "registers eight tools and leaves disclosure to MCP capabilities" do
     registered = DiscourseMcp.registry.all(:tool).map(&:identifier)
     expect(registered.grep(/^wiblio_/)).to match_array(tool_names)
     expect(DiscourseMcp.registry.find(:tool, "wiblio_create_community").default_enabled?).to eq(
@@ -91,7 +93,10 @@ RSpec.describe "Wiblio community tools over MCP" do
     expect(response.status).to eq(200)
     expect(
       response.parsed_body.dig("result", "tools").pluck("name").grep(/^wiblio_/),
-    ).to match_array(tool_names - %w[wiblio_create_community wiblio_set_community_assignment])
+    ).to match_array(
+      tool_names -
+        %w[wiblio_create_community wiblio_set_community_assignment wiblio_set_community_membership],
+    )
 
     expect do
       call_tool(token, "wiblio_preview_community", name: "MCP Lesekreis")
@@ -307,6 +312,83 @@ RSpec.describe "Wiblio community tools over MCP" do
       SiteSetting.assigns_public = true
       expect { call_tool(token, name, change_args) }.not_to change(Assignment, :count)
       expect(response.status).to eq(403)
+    end
+  end
+
+  describe "setting community membership" do
+    let(:community) do
+      ZlbCommunity::ProvisionCommunity.call(name: "MCP Mitgliedschaft", user: manager)
+    end
+    let(:group) { community.reload.community_group }
+    let(:name) { "wiblio_set_community_membership" }
+    let(:membership_args) do
+      { category_id: community.id, username: reader.username, member: true, confirm_change: true }
+    end
+
+    before { expose_tools }
+
+    it "requires its own OAuth permission and explicit confirmation" do
+      token = token_for(manager, read_scope, write_scope, assignments_write_scope)
+      request_mcp(token, "tools/list")
+      expect(response.parsed_body.dig("result", "tools").pluck("name")).not_to include(name)
+
+      call_tool(token, name, membership_args)
+      expect(response.status).to eq(403)
+      expect(response.headers["WWW-Authenticate"]).to include(members_write_scope)
+      expect(group.users).not_to include(reader)
+
+      token = token_for(manager, members_write_scope)
+      call_tool(token, name, membership_args.merge(confirm_change: false))
+      expect(response.parsed_body.dig("error", "code")).to eq(-32_602)
+      expect(group.users).not_to include(reader)
+    end
+
+    it "changes only regular membership and handles repeated confirmed requests" do
+      token = token_for(manager, members_write_scope)
+      moderation_group = community.category_moderation_groups.first.group
+
+      call_tool(token, name, membership_args.merge(username: reader.username.upcase))
+      expect(result).to eq(
+        "category_id" => community.id,
+        "group_id" => group.id,
+        "username" => reader.username,
+        "member" => true,
+        "changed" => true,
+      )
+      expect(group.group_users.find_by!(user: reader)).not_to be_owner
+      expect(moderation_group.users.exists?(reader.id)).to eq(false)
+
+      expect { call_tool(token, name, membership_args) }.not_to change(GroupHistory, :count)
+      expect(result).to include("member" => true, "changed" => false)
+
+      remove = membership_args.merge(member: false)
+      call_tool(token, name, remove)
+      expect(result).to include("member" => false, "changed" => true)
+      expect(group.users.exists?(reader.id)).to eq(false)
+      expect { call_tool(token, name, remove) }.not_to change(GroupHistory, :count)
+      expect(result).to include("member" => false, "changed" => false)
+      expect(group.group_users.find_by!(user: manager)).to be_owner
+    end
+
+    it "honors the native group-edit policy even for a community member with the scope" do
+      group.add(reader)
+      token = token_for(reader, members_write_scope)
+      another = Fabricate(:user)
+      call_tool(token, name, membership_args.merge(username: another.username))
+      expect(response.status).to eq(403)
+      expect(group.users.exists?(another.id)).to eq(false)
+    end
+
+    it "protects owners and refuses groups with a category moderation role" do
+      token = token_for(manager, members_write_scope)
+      call_tool(token, name, membership_args.merge(username: manager.username, member: false))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(group.group_users.find_by!(user: manager)).to be_owner
+
+      CategoryModerationGroup.create!(category: community, group:)
+      call_tool(token, name, membership_args)
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(group.users.exists?(reader.id)).to eq(false)
     end
   end
 

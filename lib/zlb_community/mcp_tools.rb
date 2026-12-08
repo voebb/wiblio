@@ -8,6 +8,7 @@ module ::ZlbCommunity
     READ_SCOPE = "mcp:wiblio:read"
     WRITE_SCOPE = "mcp:wiblio:write"
     ASSIGNMENTS_WRITE_SCOPE = "mcp:wiblio:assignments:write"
+    MEMBERS_WRITE_SCOPE = "mcp:wiblio:members:write"
     Schema = DiscourseMcp::SchemaDefinition
 
     ID = Schema.integer(minimum: 1).freeze
@@ -189,6 +190,8 @@ module ::ZlbCommunity
         )
       end
 
+      register_membership_tool(plugin)
+
       register_tool(
         plugin,
         "wiblio_preview_community",
@@ -225,6 +228,44 @@ module ::ZlbCommunity
         }
       end
     end
+
+    def self.register_membership_tool(plugin)
+      username = Schema.string(min_length: 1, max_length: 60)
+      register_tool(
+        plugin,
+        "wiblio_set_community_membership",
+        title: "Change membership in a Wiblio community",
+        description:
+          "Adds or removes one existing account in the member group linked to the community. Use member true to add or false to remove. Requires group-edit rights and explicit confirmation from the user. Protects group owners and groups used for category moderation.",
+        input:
+          Schema.object(
+            category_id: ID,
+            username: username,
+            member: Schema::BOOLEAN,
+            confirm_change: {
+              type: "boolean",
+              const: true,
+            },
+          ),
+        output:
+          Schema.object(
+            category_id: ID,
+            group_id: ID,
+            username: username,
+            member: Schema::BOOLEAN,
+            changed: Schema::BOOLEAN,
+          ),
+        scope: MEMBERS_WRITE_SCOPE,
+        destructive: true,
+      ) do |args, context|
+        ChangeCommunityMembership.new(context.guardian).call(
+          category_id: args.fetch("category_id"),
+          username: args.fetch("username"),
+          member: args.fetch("member"),
+        )
+      end
+    end
+    private_class_method :register_membership_tool
 
     def self.register_tool(
       plugin,
@@ -264,7 +305,7 @@ module ::ZlbCommunity
       DiscourseMcp::ToolHelpers.text_and_structured(yield)
     rescue Discourse::NotFound
       raise DiscourseMcp::ToolError, I18n.t("zlb_community.mcp.not_found")
-    rescue ChangeCommunityAssignment::Failure => error
+    rescue ChangeCommunityAssignment::Failure, ChangeCommunityMembership::Failure => error
       raise DiscourseMcp::ToolError, error.message
     rescue ProvisionCommunity::InvalidName
       raise DiscourseMcp::ToolError, I18n.t("zlb_community.provisioning.invalid_name")

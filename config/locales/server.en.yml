@@ -12,11 +12,14 @@ en:
         mcp_wiblio_read: "Inspect Wiblio communities"
         mcp_wiblio_write: "Create Wiblio communities"
         mcp_wiblio_assignments_write: "Change Wiblio community assignments"
+        mcp_wiblio_members_write: "Change Wiblio community membership"
   zlb_community:
     mcp:
       not_found: "Community, topic, post, or account unavailable."
       assignment_changed: "The assignment has changed. Read the current assignment before trying again."
       assignment_failed: "The assignment could not be changed."
+      membership_moderation_group: "This member group also grants category moderation and cannot be changed here."
+      membership_owner: "This account owns the member group. Use Discourse group management to change ownership first."
     provisioning:
       invalid_name: "Enter a valid community name between 3 and 50 characters."
       name_taken: "That community name is already in use or reserved."
