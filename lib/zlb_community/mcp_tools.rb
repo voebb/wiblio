@@ -7,6 +7,7 @@ module ::ZlbCommunity
   module McpTools
     READ_SCOPE = "mcp:wiblio:read"
     WRITE_SCOPE = "mcp:wiblio:write"
+    ASSIGNMENTS_WRITE_SCOPE = "mcp:wiblio:assignments:write"
     Schema = DiscourseMcp::SchemaDefinition
 
     ID = Schema.integer(minimum: 1).freeze
@@ -25,6 +26,27 @@ module ::ZlbCommunity
         read_restricted: Schema::BOOLEAN,
         moderation_only: Schema::BOOLEAN,
         starter_topic_title: Schema::STRING,
+      ).freeze
+    ASSIGNEE = {
+      assignee_type: Schema.string(enum: %w[user group]),
+      assignee_label: Schema.string(min_length: 1, max_length: 100),
+    }.freeze
+    OPTIONAL_ASSIGNEE = { anyOf: [Schema.object(**ASSIGNEE), { type: "null" }] }.freeze
+    ASSIGNED_TOPIC =
+      Schema.object(
+        topic_id: ID,
+        category_id: ID,
+        title: Schema::STRING,
+        url: Schema::STRING,
+        assignments:
+          Schema.array(
+            items:
+              Schema.object(
+                **ASSIGNEE,
+                post_number: Schema.integer(nullable: true, minimum: 1),
+                status: Schema::STRING_OR_NULL,
+              ),
+          ),
       ).freeze
     NAME = Schema.string(min_length: 1, max_length: 200).freeze
 
@@ -99,6 +121,76 @@ module ::ZlbCommunity
 
       register_tool(
         plugin,
+        "wiblio_list_community_assignments",
+        title: "List active Wiblio community assignments",
+        description:
+          "Lists visible, active topic and post assignments in a community and its immediate subcategories. Returns the assignee, status and topic link. Start with a community category ID from wiblio_list_communities.",
+        input:
+          Schema.object(
+            required: ["category_id"],
+            category_id: ID,
+            limit: Schema.integer(minimum: 1, maximum: 100),
+            after_topic_id: Schema.integer(minimum: 0),
+          ),
+        output:
+          Schema.object(
+            category_id: ID,
+            topics: Schema.array(items: ASSIGNED_TOPIC),
+            next_after_topic_id: Schema.integer(nullable: true),
+          ),
+        availability: -> { CommunityAssignments.available? },
+      ) do |args, context|
+        CommunityAssignments.list(
+          guardian: context.guardian,
+          category_id: args.fetch("category_id"),
+          limit: args.fetch("limit", 25),
+          after_topic_id: args.fetch("after_topic_id", 0),
+        )
+      end
+
+      register_tool(
+        plugin,
+        "wiblio_set_community_assignment",
+        title: "Change a Wiblio community assignment",
+        description:
+          "Assigns or unassigns one visible topic or post. Use the current assignee reported by wiblio_list_community_assignments as expected_assignee, or null if unassigned. Set assignee to null to remove the assignment and its note. Omit post_number for a topic assignment. Requires Assign permission and explicit confirmation from the user. Normal Discourse Assign notifications may apply.",
+        input:
+          Schema.object(
+            optional: ["post_number"],
+            category_id: ID,
+            topic_id: ID,
+            post_number: ID,
+            expected_assignee: OPTIONAL_ASSIGNEE,
+            assignee: OPTIONAL_ASSIGNEE,
+            confirm_change: {
+              type: "boolean",
+              const: true,
+            },
+          ),
+        output:
+          Schema.object(
+            category_id: ID,
+            topic_id: ID,
+            post_number: Schema.integer(nullable: true, minimum: 1),
+            changed: Schema::BOOLEAN,
+            assignee: OPTIONAL_ASSIGNEE,
+            status: Schema::STRING_OR_NULL,
+          ),
+        scope: ASSIGNMENTS_WRITE_SCOPE,
+        destructive: true,
+        availability: -> { CommunityAssignments.available? },
+      ) do |args, context|
+        ChangeCommunityAssignment.new(context.guardian).call(
+          category_id: args.fetch("category_id"),
+          topic_id: args.fetch("topic_id"),
+          post_number: args["post_number"],
+          expected_assignee: args.fetch("expected_assignee")&.symbolize_keys,
+          assignee: args.fetch("assignee")&.symbolize_keys,
+        )
+      end
+
+      register_tool(
+        plugin,
         "wiblio_preview_community",
         title: "Preview creating a Wiblio community",
         description:
@@ -123,7 +215,7 @@ module ::ZlbCommunity
         input: Schema.object(name: NAME, confirm_change: { type: "boolean", const: true }),
         output:
           Schema.object(category_id: ID, name: Schema::STRING, dashboard_path: Schema::STRING),
-        write: true,
+        scope: WRITE_SCOPE,
       ) do |args, context|
         category = ProvisionCommunity.call(name: args.fetch("name"), user: context.user)
         {
@@ -141,9 +233,12 @@ module ::ZlbCommunity
       description:,
       input:,
       output:,
-      write: false,
+      scope: READ_SCOPE,
+      destructive: false,
+      availability: nil,
       &operation
     )
+      write = scope != READ_SCOPE
       plugin.register_mcp_tool(
         identifier,
         title: title,
@@ -153,13 +248,14 @@ module ::ZlbCommunity
         end,
         input_schema: input,
         output_schema: output,
-        required_scopes: [write ? WRITE_SCOPE : READ_SCOPE],
+        required_scopes: [scope],
         annotations: {
           readOnlyHint: !write,
-          destructiveHint: false,
+          destructiveHint: destructive,
           openWorldHint: false,
         },
         risk: write ? :administration : :read,
+        availability: availability,
       )
     end
     private_class_method :register_tool
@@ -168,6 +264,8 @@ module ::ZlbCommunity
       DiscourseMcp::ToolHelpers.text_and_structured(yield)
     rescue Discourse::NotFound
       raise DiscourseMcp::ToolError, I18n.t("zlb_community.mcp.not_found")
+    rescue ChangeCommunityAssignment::Failure => error
+      raise DiscourseMcp::ToolError, error.message
     rescue ProvisionCommunity::InvalidName
       raise DiscourseMcp::ToolError, I18n.t("zlb_community.provisioning.invalid_name")
     rescue ProvisionCommunity::NameTaken

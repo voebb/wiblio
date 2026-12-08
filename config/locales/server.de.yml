@@ -11,9 +11,12 @@ de:
       scopes:
         mcp_wiblio_read: "Wiblio-Communitys einsehen"
         mcp_wiblio_write: "Wiblio-Communitys anlegen"
+        mcp_wiblio_assignments_write: "Zuweisungen in Wiblio-Communitys ändern"
   zlb_community:
     mcp:
-      not_found: "Diese Community oder dieses Konto ist nicht verfügbar."
+      not_found: "Diese Community, dieses Thema, dieser Beitrag oder dieses Konto ist nicht verfügbar."
+      assignment_changed: "Die Zuweisung hat sich geändert. Lies die aktuelle Zuweisung und versuche es erneut."
+      assignment_failed: "Die Zuweisung konnte nicht geändert werden."
     provisioning:
       invalid_name: "Gib einen gültigen Community-Namen mit 3 bis 50 Zeichen ein."
       name_taken: "Dieser Community-Name ist bereits vergeben oder reserviert."

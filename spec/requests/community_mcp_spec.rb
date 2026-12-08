@@ -7,13 +7,16 @@ RSpec.describe "Wiblio community tools over MCP" do
 
   let(:read_scope) { "mcp:wiblio:read" }
   let(:write_scope) { "mcp:wiblio:write" }
+  let(:assignments_write_scope) { "mcp:wiblio:assignments:write" }
   let(:tool_names) do
     %w[
       wiblio_list_communities
+      wiblio_list_community_assignments
       wiblio_get_community
       wiblio_check_community_access
       wiblio_preview_community
       wiblio_create_community
+      wiblio_set_community_assignment
     ]
   end
 
@@ -31,6 +34,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     SiteSetting.zlb_community_enabled = true
     SiteSetting.enable_category_group_moderation = true
     SiteSetting.mcp_server_enabled = true
+    SiteSetting.assign_enabled = true
     SiteSetting.zlb_community_creation_allowed_groups = managers.id.to_s
     managers.add(manager)
   end
@@ -72,7 +76,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     response.parsed_body.fetch("result").fetch("structuredContent")
   end
 
-  it "registers five tools and leaves disclosure to MCP capabilities" do
+  it "registers seven tools and leaves disclosure to MCP capabilities" do
     registered = DiscourseMcp.registry.all(:tool).map(&:identifier)
     expect(registered.grep(/^wiblio_/)).to match_array(tool_names)
     expect(DiscourseMcp.registry.find(:tool, "wiblio_create_community").default_enabled?).to eq(
@@ -87,7 +91,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     expect(response.status).to eq(200)
     expect(
       response.parsed_body.dig("result", "tools").pluck("name").grep(/^wiblio_/),
-    ).to match_array(tool_names - ["wiblio_create_community"])
+    ).to match_array(tool_names - %w[wiblio_create_community wiblio_set_community_assignment])
 
     expect do
       call_tool(token, "wiblio_preview_community", name: "MCP Lesekreis")
@@ -130,6 +134,180 @@ RSpec.describe "Wiblio community tools over MCP" do
     end.not_to change(Category, :count)
     expect(response.parsed_body.dig("result", "isError")).to eq(true)
     expect(manager.reload).to have_attributes(admin: false, moderator: false)
+  end
+
+  it "lists active assignments with a read-only token and applies native Assign visibility" do
+    expose_tools
+    SiteSetting.assigns_public = false
+    SiteSetting.assign_allowed_on_groups = managers.id.to_s
+    SiteSetting.enable_assign_status = true
+    community = ZlbCommunity::ProvisionCommunity.call(name: "MCP Zuweisungen", user: manager)
+    topic = Fabricate(:topic, category: community)
+    Assignment.create!(
+      topic: topic,
+      target: topic,
+      assigned_to: manager,
+      assigned_by_user: Discourse.system_user,
+      note: "Private internal annotation",
+    )
+    token = token_for(manager, read_scope)
+    name = "wiblio_list_community_assignments"
+
+    call_tool(token, name, category_id: community.id)
+    expect(response.status).to eq(200)
+    expect(result.fetch("topics")).to contain_exactly(
+      include(
+        "topic_id" => topic.id,
+        "assignments" => [
+          include(
+            "assignee_type" => "user",
+            "assignee_label" => manager.username,
+            "post_number" => nil,
+            "status" => Assignment.default_status,
+          ),
+        ],
+      ),
+    )
+    expect(response.body).not_to include("Private internal annotation")
+
+    SiteSetting.assign_allowed_on_groups = ""
+    call_tool(token, name, category_id: community.id)
+    expect(result.fetch("topics")).to be_empty
+
+    SiteSetting.assign_enabled = false
+    request_mcp(token, "tools/list")
+    expect(response.parsed_body.dig("result", "tools").pluck("name")).not_to include(name)
+  end
+
+  describe "setting a community assignment" do
+    let(:community) { ZlbCommunity::ProvisionCommunity.call(name: "MCP Aufgaben", user: manager) }
+    let(:topic) { Fabricate(:post, topic: Fabricate(:topic, category: community)).topic }
+    let(:name) { "wiblio_set_community_assignment" }
+    let(:manager_assignee) { { assignee_type: "user", assignee_label: manager.username } }
+    let(:change_args) do
+      {
+        category_id: community.id,
+        topic_id: topic.id,
+        expected_assignee: nil,
+        assignee: manager_assignee,
+        confirm_change: true,
+      }
+    end
+
+    before do
+      expose_tools
+      SiteSetting.assign_allowed_on_groups = managers.id.to_s
+    end
+
+    it "requires a separate scope and explicit confirmation" do
+      token = token_for(manager, read_scope, write_scope)
+      request_mcp(token, "tools/list")
+      expect(response.parsed_body.dig("result", "tools").pluck("name")).not_to include(name)
+
+      expect { call_tool(token, name, change_args) }.not_to change(Assignment, :count)
+      expect(response.status).to eq(403)
+      expect(response.headers["WWW-Authenticate"]).to include(assignments_write_scope)
+
+      token = token_for(manager, assignments_write_scope)
+      call_tool(token, name, change_args.except(:confirm_change))
+      expect(response.parsed_body.dig("error", "code")).to eq(-32_602)
+      expect(Assignment.find_by(target: topic)).to be_nil
+    end
+
+    it "assigns, retries, moves and clears a topic using its expected current assignee" do
+      SiteSetting.enable_assign_status = true
+      token = token_for(manager, assignments_write_scope)
+      call_tool(token, name, change_args)
+      expect(result).to include(
+        "changed" => true,
+        "assignee" => manager_assignee.stringify_keys,
+        "status" => Assignment.default_status,
+      )
+      assignment = Assignment.find_by!(target: topic)
+      expect(assignment.assigned_by_user).to eq(manager)
+      assignment.update!(note: "Keep this in the assignment")
+
+      expect { call_tool(token, name, change_args) }.not_to change { assignment.reload.updated_at }
+      expect(result).to include("changed" => false)
+
+      SiteSetting.enable_assign_status = false
+      call_tool(token, name, change_args)
+      expect(result).to include("changed" => false, "status" => nil)
+      expect(assignment.reload.status).to eq(Assignment.default_status)
+      SiteSetting.enable_assign_status = true
+
+      admin = Fabricate(:admin)
+      replacement = { assignee_type: "user", assignee_label: admin.username }
+      call_tool(token, name, change_args.merge(assignee: replacement))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(assignment.reload.assigned_to).to eq(manager)
+
+      call_tool(
+        token,
+        name,
+        change_args.merge(expected_assignee: manager_assignee, assignee: replacement),
+      )
+      expect(result).to include("changed" => true, "assignee" => replacement.stringify_keys)
+      expect(response.body).not_to include("Keep this in the assignment")
+      expect(Assignment.find_by!(target: topic).note).to eq("Keep this in the assignment")
+
+      clear = change_args.merge(expected_assignee: replacement, assignee: nil)
+      call_tool(token, name, clear)
+      expect(result).to include("changed" => true, "assignee" => nil, "status" => nil)
+      expect(Assignment.find_by(target: topic)).to be_nil
+      call_tool(token, name, clear)
+      expect(result).to include("changed" => false, "assignee" => nil)
+    end
+
+    it "supports a category-scoped group assignment on a visible reply" do
+      SiteSetting.assign_allowed_on_groups = ""
+      child = Category.where(parent_category_id: community.id).order(:id).first!
+      child.custom_fields[
+        DiscourseAssign::AssignmentPermissions::CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS
+      ] = managers.id.to_s
+      child.save_custom_fields
+      reply = Fabricate(:post, topic: Fabricate(:topic, category: child))
+      group_assignee = { assignee_type: "group", assignee_label: managers.name }
+
+      call_tool(
+        token_for(manager, assignments_write_scope),
+        name,
+        change_args.merge(
+          topic_id: reply.topic_id,
+          post_number: reply.post_number,
+          assignee: group_assignee,
+        ),
+      )
+      expect(result).to include(
+        "changed" => true,
+        "assignee" => group_assignee.stringify_keys,
+        "post_number" => reply.post_number,
+      )
+      expect(Assignment.find_by!(target: reply).assigned_to).to eq(managers)
+      expect(Assignment.find_by(target: reply.topic)).to be_nil
+    end
+
+    it "rejects cross-community targets, private messages, hidden posts and missing Assign rights" do
+      token = token_for(manager, assignments_write_scope)
+      outside = Fabricate(:topic)
+      private_message = Fabricate(:private_message_topic, category: community, user: manager)
+      SiteSetting.whispers_allowed_groups = Group::AUTO_GROUPS[:staff].to_s
+      whisper = Fabricate(:post, topic:, post_type: Post.types[:whisper])
+
+      [
+        change_args.merge(topic_id: outside.id),
+        change_args.merge(topic_id: private_message.id),
+        change_args.merge(post_number: whisper.post_number),
+      ].each do |arguments|
+        expect { call_tool(token, name, arguments) }.not_to change(Assignment, :count)
+        expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      end
+
+      SiteSetting.assign_allowed_on_groups = ""
+      SiteSetting.assigns_public = true
+      expect { call_tool(token, name, change_args) }.not_to change(Assignment, :count)
+      expect(response.status).to eq(403)
+    end
   end
 
   it "uses a separate creation policy even with a valid write-scope grant" do

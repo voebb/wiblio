@@ -70,6 +70,11 @@ module ::ZlbCommunity
       }
     end
 
+    def visible_categories(category_id)
+      community = find_community(category_id)
+      [community, *visible_subcategories(community)]
+    end
+
     private
 
     def communities

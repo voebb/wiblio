@@ -25,7 +25,7 @@ group in the normal Discourse group interface.
 
 ## Community administration over MCP
 
-This plugin registers five tools on Discourse's built-in MCP server
+This plugin registers community tools on Discourse's built-in MCP server
 when that extension API is available.
 
 | Tool | Purpose |
@@ -33,15 +33,27 @@ when that extension API is available.
 | `wiblio_list_communities` | List accessible communities with a cursor. |
 | `wiblio_get_community` | Read a community and its visible subcategories. |
 | `wiblio_check_community_access` | Check category rights for your own account. A site administrator can check another account by username. |
+| `wiblio_list_community_assignments` | List active assignments on visible topics and posts in a community and its direct subcategories, with a topic cursor. Requires Discourse Assign. |
+| `wiblio_set_community_assignment` | Assign or unassign a visible topic or post. Requires Discourse Assign. |
 | `wiblio_preview_community` | Validate a name and show the planned groups, categories and starter topics. |
 | `wiblio_create_community` | Apply the same provisioning operation as the web form. |
 
 In Discourse's MCP settings, enable the capabilities and grant
-`mcp:wiblio:read` for the first four tools. Grant `mcp:wiblio:write`
-for creation. The client also requests the protocol's `mcp:profile:read`
-scope during OAuth authorization. Wiblio's community creation and
-category visibility rules apply to the authenticated user. Creation
-requires `confirm_change: true`.
+`mcp:wiblio:read` for listing, reading, checking access and previewing,
+`mcp:wiblio:write` for creation, and `mcp:wiblio:assignments:write` for
+changing assignments. The client also requests `mcp:profile:read`
+during OAuth authorization. Both write tools require `confirm_change: true`.
+
+Assignment changes use the same permission checks, notifications and
+tracking posts as Discourse Assign's web interface. Assignment listings omit notes.
+Supply the current user or group as `expected_assignee`, or `null` for
+an unassigned target. Supply a new `assignee` to assign or reassign, or
+`null` to remove the assignment and its note. Each assignee has an
+`assignee_type` of `user` or `group` and an `assignee_label` with its exact
+username or group name. Omit `post_number` for a topic assignment. A request
+leaves the record untouched when the requested assignee is already in place.
+If the current assignee differs from the expected one, read the latest
+assignments before deciding whether to retry.
 
 In the local VM preview the resource and endpoint are both
 `http://127.0.0.1:4600/mcp`. Connect with a Streamable HTTP MCP
