@@ -27,6 +27,7 @@ RSpec.describe "Wiblio community tools over MCP" do
       wiblio_resolve_community_reviewable
       wiblio_set_community_review_claim
       wiblio_list_mcp_activity
+      wiblio_find_site_settings
     ]
   end
 
@@ -42,7 +43,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     end
   end
 
-  it "registers twelve tools and leaves disclosure to MCP capabilities" do
+  it "registers thirteen tools and leaves disclosure to MCP capabilities" do
     registered = DiscourseMcp.registry.all(:tool).map(&:identifier)
     expect(registered.grep(/^wiblio_/)).to match_array(tool_names)
     expect(DiscourseMcp.registry.find(:tool, "wiblio_create_community").default_enabled?).to eq(
@@ -67,6 +68,7 @@ RSpec.describe "Wiblio community tools over MCP" do
           wiblio_resolve_community_reviewable
           wiblio_set_community_review_claim
           wiblio_list_mcp_activity
+          wiblio_find_site_settings
         ],
     )
 

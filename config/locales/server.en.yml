@@ -24,6 +24,7 @@ en:
       membership_owner: "This account owns the member group. Use Discourse group management to change ownership first."
       claim_unavailable: "The topic already has an automatic claim or a claim by another reviewer."
       audit_dates_invalid: "Use valid dates and choose a start date no later than the end date."
+      settings_locale_invalid: "Choose a language supported by this Discourse installation."
     provisioning:
       invalid_name: "Enter a valid community name between 3 and 50 characters."
       name_taken: "That community name is already in use or reserved."

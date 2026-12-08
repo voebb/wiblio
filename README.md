@@ -40,6 +40,7 @@ when that extension API is available.
 | `wiblio_set_community_review_claim` | Claim a review topic for yourself or release your own manual claim. |
 | `wiblio_resolve_community_reviewable` | Approve a queued post or ignore a flag using the current review version. |
 | `wiblio_list_mcp_activity` | Read site-wide MCP activity and metrics as a website administrator. |
+| `wiblio_find_site_settings` | Find Discourse settings by name, description, area or plugin. |
 | `wiblio_preview_community` | Validate a name and show the planned groups, categories and starter topics. |
 | `wiblio_create_community` | Apply the same provisioning operation as the web form. |
 
@@ -90,6 +91,18 @@ Search matches usernames, client names and tool names. Results omit raw
 targets, request IDs, and OAuth client identifiers. Dates follow the site's
 calendar. Pass `next_cursor` as `cursor` with the returned `start_date`,
 `end_date` and the same filters to continue through earlier records.
+
+Website administrators can find settings with `wiblio_find_site_settings`
+or read exact names with `discourse_list_site_settings`. Both require
+`mcp:site-settings:read`. Search follows the account language unless the
+client supplies a locale such as `de`. The output includes Discourse's
+current and default values, setting type and editability.
+
+To apply a confirmed change, call Discourse's `discourse_update_site_setting`
+with `mcp:site-settings:write`, the exact name, the current value as
+`expected_current_value` and `confirm_change: true`. Use `set` with a
+new value, or `reset_to_default` to restore the native default.
+Discourse validates the change and reports the before and after values.
 
 In the local VM preview the resource and endpoint are both
 `http://127.0.0.1:4600/mcp`. Connect with a Streamable HTTP MCP

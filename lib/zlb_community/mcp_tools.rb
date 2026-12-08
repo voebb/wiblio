@@ -195,6 +195,7 @@ module ::ZlbCommunity
       register_membership_tool(plugin)
       register_moderation_tools(plugin)
       register_audit_tool(plugin)
+      register_settings_tool(plugin)
 
       register_tool(
         plugin,
@@ -232,6 +233,50 @@ module ::ZlbCommunity
         }
       end
     end
+
+    def self.register_settings_tool(plugin)
+      unless defined?(DiscourseMcp::Scopes::SITE_SETTINGS_READ) &&
+               defined?(DiscourseMcp::Tools::SiteSettingSupport)
+        return
+      end
+
+      register_tool(
+        plugin,
+        "wiblio_find_site_settings",
+        title: "Find Discourse settings by description or name",
+        description:
+          "Searches visible Discourse settings by technical name, localized description, area and plugin. An exact setting name comes first. Results include native current and default values, setting type and editability. Use the exact setting name and current value with discourse_update_site_setting after the administrator confirms the change.",
+        input:
+          Schema.object(
+            required: ["query"],
+            query: Schema.string(min_length: 1, max_length: 200),
+            plugin: Schema.string(min_length: 1, max_length: 200),
+            locale: Schema.string(min_length: 1, max_length: 20),
+            offset: Schema.integer(minimum: 0),
+            limit: Schema.integer(minimum: 1, maximum: 50),
+          ),
+        output:
+          Schema.object(
+            site_settings: Schema.array(items: Schema::OBJECT),
+            meta:
+              Schema.object(
+                locale: Schema::STRING,
+                offset: Schema.integer(minimum: 0),
+                limit: ID,
+                returned: Schema.integer(minimum: 0),
+                total: Schema.integer(minimum: 0),
+                next_offset: Schema.integer(nullable: true, minimum: 1),
+              ),
+          ),
+        scope: DiscourseMcp::Scopes::SITE_SETTINGS_READ,
+        risk: :administration,
+      ) do |args, context|
+        SiteSettingSearch.call(guardian: context.guardian, **args.symbolize_keys)
+      rescue SiteSettingSearch::InvalidLocale
+        raise DiscourseMcp::ToolError, I18n.t("zlb_community.mcp.settings_locale_invalid")
+      end
+    end
+    private_class_method :register_settings_tool
 
     def self.register_audit_tool(plugin)
       date = Schema.string(format: "date")
