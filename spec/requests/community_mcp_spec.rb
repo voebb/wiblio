@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+require_relative "../support/mcp_request_helpers"
+
 RSpec.describe "Wiblio community tools over MCP" do
-  fab!(:managers, :group)
-  fab!(:manager, :user)
+  include_context "with a Wiblio MCP client"
+
   fab!(:reader, :user)
 
   let(:read_scope) { "mcp:wiblio:read" }
@@ -24,26 +26,14 @@ RSpec.describe "Wiblio community tools over MCP" do
       wiblio_list_community_reviewables
       wiblio_resolve_community_reviewable
       wiblio_set_community_review_claim
+      wiblio_list_mcp_activity
     ]
   end
 
-  let(:client) do
-    McpOauthClient.create!(
-      client_id: "wiblio-request-spec",
-      name: "Wiblio request spec",
-      registration_type: "pre_registered",
-      trust_state: "approved",
-      redirect_uris: ["http://127.0.0.1/callback"],
-    )
-  end
-
   before do
-    SiteSetting.zlb_community_enabled = true
     SiteSetting.enable_category_group_moderation = true
-    SiteSetting.mcp_server_enabled = true
     SiteSetting.assign_enabled = true
     SiteSetting.zlb_community_creation_allowed_groups = managers.id.to_s
-    managers.add(manager)
   end
 
   def expose_tools
@@ -52,38 +42,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     end
   end
 
-  def token_for(user, *scopes)
-    scopes.each { |scope| McpGroupScope.find_or_create_by!(group: managers, scope:) }
-    managers.add(user) unless user == manager
-    authorization =
-      DiscourseMcp::OAuth::AuthorizationGrant.create!(
-        user:,
-        client:,
-        redirect_uri: client.redirect_uris.first,
-        requested_scopes: [DiscourseMcp::INITIAL_SCOPE, *scopes],
-      )
-    McpOauthAccessToken.issue!(authorization:)
-  end
-
-  def request_mcp(token, method, params = {})
-    headers = {
-      "HTTP_AUTHORIZATION" => "Bearer #{token}",
-      "CONTENT_TYPE" => "application/json",
-      "HTTP_ACCEPT" => "application/json, text/event-stream",
-      "HTTP_MCP_PROTOCOL_VERSION" => "2025-11-25",
-    }
-    post "/mcp", params: { jsonrpc: "2.0", id: 1, method:, params: }.to_json, headers:
-  end
-
-  def call_tool(token, name, arguments = {})
-    request_mcp(token, "tools/call", { name:, arguments: })
-  end
-
-  def result
-    response.parsed_body.fetch("result").fetch("structuredContent")
-  end
-
-  it "registers eleven tools and leaves disclosure to MCP capabilities" do
+  it "registers twelve tools and leaves disclosure to MCP capabilities" do
     registered = DiscourseMcp.registry.all(:tool).map(&:identifier)
     expect(registered.grep(/^wiblio_/)).to match_array(tool_names)
     expect(DiscourseMcp.registry.find(:tool, "wiblio_create_community").default_enabled?).to eq(
@@ -107,6 +66,7 @@ RSpec.describe "Wiblio community tools over MCP" do
           wiblio_list_community_reviewables
           wiblio_resolve_community_reviewable
           wiblio_set_community_review_claim
+          wiblio_list_mcp_activity
         ],
     )
 

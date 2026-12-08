@@ -10,6 +10,7 @@ module ::ZlbCommunity
     ASSIGNMENTS_WRITE_SCOPE = "mcp:wiblio:assignments:write"
     MEMBERS_WRITE_SCOPE = "mcp:wiblio:members:write"
     MODERATION_WRITE_SCOPE = "mcp:wiblio:moderation:write"
+    AUDIT_READ_SCOPE = "mcp:wiblio:audit:read"
     Schema = DiscourseMcp::SchemaDefinition
 
     ID = Schema.integer(minimum: 1).freeze
@@ -193,6 +194,7 @@ module ::ZlbCommunity
 
       register_membership_tool(plugin)
       register_moderation_tools(plugin)
+      register_audit_tool(plugin)
 
       register_tool(
         plugin,
@@ -230,6 +232,61 @@ module ::ZlbCommunity
         }
       end
     end
+
+    def self.register_audit_tool(plugin)
+      date = Schema.string(format: "date")
+      register_tool(
+        plugin,
+        "wiblio_list_mcp_activity",
+        title: "List MCP activity for website administrators",
+        description:
+          "Lists recorded MCP tool calls and rate limits across this site. Website administrators can filter by outcome, dates, username, client name, or tool name. The default range is seven calendar days ending on end_date or today. Returns counts and latency on the first page. Send next_cursor as cursor, the returned start_date and end_date, and the same filters to read the next page.",
+        input:
+          Schema.object(
+            required: [],
+            limit: Schema.integer(minimum: 1, maximum: 100),
+            cursor: ID,
+            filter: Schema.string(max_length: 200),
+            outcome: Schema.string(enum: %w[success error rate_limited]),
+            start_date: date,
+            end_date: date,
+          ),
+        output:
+          Schema.object(
+            optional: ["metrics"],
+            start_date: date,
+            end_date: date,
+            next_cursor: Schema.integer(nullable: true, minimum: 1),
+            activity:
+              Schema.array(
+                items:
+                  Schema.object(
+                    id: ID,
+                    occurred_at: Schema.string(format: "date-time"),
+                    username: Schema::STRING_OR_NULL,
+                    client_name: Schema::STRING_OR_NULL,
+                    method: Schema::STRING_OR_NULL,
+                    tool: Schema::STRING_OR_NULL,
+                    outcome: Schema::STRING,
+                    http_status: Schema::INTEGER_OR_NULL,
+                    duration_ms: Schema::INTEGER_OR_NULL,
+                    occurrences: ID,
+                  ),
+              ),
+            metrics:
+              Schema.object(
+                tool_calls: Schema.integer(minimum: 0),
+                failed_tool_calls: Schema.integer(minimum: 0),
+                rate_limits: Schema.integer(minimum: 0),
+                p95_latency_ms: Schema.integer(nullable: true, minimum: 0),
+              ),
+          ),
+        scope: AUDIT_READ_SCOPE,
+        risk: :administration,
+        availability: -> { McpActivity.available? },
+      ) { |args, context| McpActivity.list(guardian: context.guardian, **args.symbolize_keys) }
+    end
+    private_class_method :register_audit_tool
 
     def self.register_moderation_tools(plugin)
       reviewable = {
@@ -398,6 +455,7 @@ module ::ZlbCommunity
       input:,
       output:,
       scope: READ_SCOPE,
+      risk: nil,
       destructive: false,
       open_world: false,
       availability: nil,
@@ -419,7 +477,7 @@ module ::ZlbCommunity
           destructiveHint: destructive,
           openWorldHint: open_world,
         },
-        risk: write ? :administration : :read,
+        risk: risk || (write ? :administration : :read),
         availability: availability,
       )
     end
@@ -429,6 +487,8 @@ module ::ZlbCommunity
       DiscourseMcp::ToolHelpers.text_and_structured(yield)
     rescue Discourse::NotFound
       raise DiscourseMcp::ToolError, I18n.t("zlb_community.mcp.not_found")
+    rescue McpActivity::InvalidDateRange
+      raise DiscourseMcp::ToolError, I18n.t("zlb_community.mcp.audit_dates_invalid")
     rescue CommunityReviewQueue::TargetUnavailable
       raise DiscourseMcp::ToolError, I18n.t("mcp.errors.reviewable_not_found")
     rescue CommunityReviewQueue::ActionUnavailable

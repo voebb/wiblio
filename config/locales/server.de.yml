@@ -14,6 +14,7 @@ de:
         mcp_wiblio_assignments_write: "Zuweisungen in Wiblio-Communitys ändern"
         mcp_wiblio_members_write: "Mitglieder in Wiblio-Communitys verwalten"
         mcp_wiblio_moderation_write: "Offene Prüffälle in Wiblio-Communitys übernehmen und entscheiden"
+        mcp_wiblio_audit_read: "MCP-Aktivität der Website einsehen"
   zlb_community:
     mcp:
       not_found: "Diese Community, dieses Thema, dieser Beitrag oder dieses Konto ist nicht verfügbar."
@@ -22,6 +23,7 @@ de:
       membership_moderation_group: "Diese Mitgliedergruppe vergibt auch Moderationsrechte für eine Kategorie und kann hier nicht geändert werden."
       membership_owner: "Dieses Konto ist Eigentümer der Mitgliedergruppe. Ändere zuerst die Eigentümerschaft in der Discourse-Gruppenverwaltung."
       claim_unavailable: "Das Thema ist bereits automatisch oder von einem anderen Konto übernommen."
+      audit_dates_invalid: "Verwende gültige Datumsangaben und wähle ein Startdatum, das spätestens am Enddatum liegt."
     provisioning:
       invalid_name: "Gib einen gültigen Community-Namen mit 3 bis 50 Zeichen ein."
       name_taken: "Dieser Community-Name ist bereits vergeben oder reserviert."

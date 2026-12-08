@@ -14,6 +14,7 @@ en:
         mcp_wiblio_assignments_write: "Change Wiblio community assignments"
         mcp_wiblio_members_write: "Change Wiblio community membership"
         mcp_wiblio_moderation_write: "Claim and resolve open Wiblio community review items"
+        mcp_wiblio_audit_read: "Read site-wide MCP activity"
   zlb_community:
     mcp:
       not_found: "Community, topic, post, or account unavailable."
@@ -22,6 +23,7 @@ en:
       membership_moderation_group: "This member group also grants category moderation and cannot be changed here."
       membership_owner: "This account owns the member group. Use Discourse group management to change ownership first."
       claim_unavailable: "The topic already has an automatic claim or a claim by another reviewer."
+      audit_dates_invalid: "Use valid dates and choose a start date no later than the end date."
     provisioning:
       invalid_name: "Enter a valid community name between 3 and 50 characters."
       name_taken: "That community name is already in use or reserved."

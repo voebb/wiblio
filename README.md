@@ -39,6 +39,7 @@ when that extension API is available.
 | `wiblio_list_community_reviewables` | List pending flags and queued posts in the community's moderated categories. |
 | `wiblio_set_community_review_claim` | Claim a review topic for yourself or release your own manual claim. |
 | `wiblio_resolve_community_reviewable` | Approve a queued post or ignore a flag using the current review version. |
+| `wiblio_list_mcp_activity` | Read site-wide MCP activity and metrics as a website administrator. |
 | `wiblio_preview_community` | Validate a name and show the planned groups, categories and starter topics. |
 | `wiblio_create_community` | Apply the same provisioning operation as the web form. |
 
@@ -80,6 +81,15 @@ a decision. The resolver supports `approve_post` and `ignore_and_do_nothing`.
 The native review path enforces the current version, topic claims and
 action availability. Private messages and account review are outside the
 queue's scope.
+
+The activity tool requires website administration and the separate
+`mcp:wiblio:audit:read` scope. It uses the report behind the Admin MCP
+activity page and returns activity metadata and first-page metrics.
+The tool requires Core support for filtering without internal identifiers.
+Search matches usernames, client names and tool names. Results omit raw
+targets, request IDs, and OAuth client identifiers. Dates follow the site's
+calendar. Pass `next_cursor` as `cursor` with the returned `start_date`,
+`end_date` and the same filters to continue through earlier records.
 
 In the local VM preview the resource and endpoint are both
 `http://127.0.0.1:4600/mcp`. Connect with a Streamable HTTP MCP
