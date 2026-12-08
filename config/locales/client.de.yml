@@ -39,6 +39,11 @@ de:
       lobby_user_list:
         label: "Nutzer*innen online"
         online: "online"
+      new_community:
+        title: "Community anlegen"
+        name: "Name der Community"
+        pending: "Community wird angelegt …"
+        error: "Die Community konnte nicht angelegt werden."
       sidebar:
         dashboard: "Dashboard/Home"
         calendar: "Kalender"

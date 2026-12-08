@@ -4,3 +4,35 @@ de:
       models:
         category:
           community_group_id_taken: "Die Community Gruppe %{group_name} ist bereits der Kategorie %{category_name} zugeordnet. Eine Gruppe kann nur einer Community zugeordnet sein."
+  site_settings:
+    zlb_community_creation_allowed_groups: "Gruppen, die neue Wiblio-Communitys anlegen dürfen. Administratoren der Website haben ebenfalls Zugriff."
+  zlb_community:
+    provisioning:
+      invalid_name: "Gib einen gültigen Community-Namen mit 3 bis 50 Zeichen ein."
+      name_taken: "Dieser Community-Name ist bereits vergeben oder reserviert."
+      moderation_disabled: "Bitte die Website-Administration, zuerst die Kategorienmoderation durch Gruppen zu aktivieren."
+      creation_failed: "Die Community konnte nicht angelegt werden. Versuche es erneut oder wende dich an die Website-Administration."
+    provision_community:
+      moderators: "%{name} – Moderation"
+      welcome: "Willkommen! Im Austausch könnt ihr euch kennenlernen, unter Fragen und Hilfe einander unterstützen und unter Termine gemeinsame Aktivitäten planen."
+      sections:
+        discussion:
+          name: "Austausch"
+          description: "Platz für Gespräche, Ideen und Neuigkeiten aus der Community."
+          title: "Stellt euch der Community vor"
+          body: "Erzählt etwas über euch und teilt, worüber ihr euch in dieser Community austauschen möchtet."
+        questions:
+          name: "Fragen und Hilfe"
+          description: "Stellt Fragen und helft anderen Mitgliedern bei der Suche nach Antworten."
+          title: "So könnt ihr um Hilfe bitten"
+          body: "Beschreibt euer Anliegen und was ihr schon versucht habt. Damit können andere gezielt weiterhelfen."
+        events:
+          name: "Termine"
+          description: "Plant Treffen und kündigt Veranstaltungen für die Community an."
+          title: "Plant einen gemeinsamen Termin"
+          body: "Schlagt eine Aktivität, Zeit und Ort oder einen Online-Treffpunkt vor und fragt, wer dabei sein möchte."
+        moderation:
+          name: "Moderation"
+          description: "Privater Bereich zur Abstimmung im Moderationsteam."
+          title: "Stimmt die Moderation gemeinsam ab"
+          body: "Hier könnt ihr Zuständigkeiten besprechen und die Moderationsarbeit im Team koordinieren."

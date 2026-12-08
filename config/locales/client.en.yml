@@ -38,6 +38,11 @@ en:
       lobby_user_list:
         label: "Online users"
         online: "online"
+      new_community:
+        title: "Create a community"
+        name: "Community name"
+        pending: "Creating community…"
+        error: "The community could not be created."
       sidebar:
         dashboard: "Dashboard/Home"
         calendar: "Calendar"

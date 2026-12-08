@@ -17,11 +17,12 @@ module ZlbCommunity
 
     private
 
-    def initialize(category)
+    def initialize(category, guardian:)
       @category = category
+      @guardian = guardian
     end
 
-    attr_reader :category
+    attr_reader :category, :guardian
 
     def event_ids
       ZlbCommunity.events_namespace::EventDate
@@ -37,6 +38,7 @@ module ZlbCommunity
       Category
         .where(id: category.id)
         .or(Category.where(parent_category_id: category.id))
+        .merge(Category.secured(guardian))
         .select(:id)
     end
   end

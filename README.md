@@ -9,6 +9,20 @@ history records both the original contributions and the ongoing Wiblio work.
 The Wiblio demo uses the plugin ID `wiblio` with the existing community routes
 and data keys.
 
+## Create a community
+
+Enable Discourse category group moderation, then set
+`zlb_community_creation_allowed_groups` to the groups that may create
+communities. Site administrators can also use **Create community** in the
+sidebar. Enter the community name to open its new dashboard.
+
+The form creates a member group, a community with a welcome message, and
+three starter sections for discussion, questions, and events. It also creates
+a private **Moderation** section and its own moderation group. That group
+moderates the parent and its four sections. The creator owns both groups.
+Add regular members to the member group and moderators to the moderation
+group in the normal Discourse group interface.
+
 ## Development
 
 The plugin requires the Discourse app around it for local development.
