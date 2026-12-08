@@ -260,9 +260,10 @@ RSpec.describe "Community Dashboard" do
           end
 
           context "when there is something to review" do
-            let(:reviewable_flagged_post) { Fabricate(:reviewable_flagged_post, category:) }
+            let(:reviewable_flagged_post) { Fabricate(:reviewable_flagged_post, category:, topic:) }
 
             before { reviewable_flagged_post }
+
             it "allows user to navigate to the review" do
               moderation_group.add(user)
 
@@ -302,7 +303,8 @@ RSpec.describe "Community Dashboard" do
           )
           expect(page).to have_css(".qa-dashboard-topic-list-create-topic", text: "Add a new topic")
 
-          expect(page).to have_no_link("Forum")
+          expect(page).to have_no_css(".qa-dashboard-topic-list-forum-link")
+          expect(find(".qa-dashboard-forum")).to have_link("Forum", href: category.url)
         end
 
         context "when zlb_topic_type_selection_enabled is disabled" do

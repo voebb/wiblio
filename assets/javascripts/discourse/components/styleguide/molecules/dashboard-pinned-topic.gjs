@@ -20,7 +20,7 @@ export default class StyleguideDashboardPinnedTopic extends Component {
 
   get model() {
     return {
-      pinnedTopics: [
+      categoryDefinitionTopics: [
         Topic.create({
           bumped_at: "2024-01-01T00:00:00.000Z",
           category_id: 1,

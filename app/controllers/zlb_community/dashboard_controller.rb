@@ -2,7 +2,7 @@
 
 module ::ZlbCommunity
   class DashboardController < ZlbCommunity::BaseController
-    before_action :fetch_pinned_topic_list
+    before_action :fetch_category_definition_topic_list
 
     def index
       # As this will be used as the main landing page for users, where users might
@@ -23,10 +23,10 @@ module ::ZlbCommunity
 
     private
 
-    def fetch_pinned_topic_list
+    def fetch_category_definition_topic_list
       return if @category&.topic_id.blank?
 
-      @pinned_topic_list =
+      @category_definition_topic_list =
         TopicQuery.new(current_user, guardian: guardian).create_list(
           :latest,
           { preload_posters: true, unordered: true },
@@ -34,14 +34,19 @@ module ::ZlbCommunity
         )
     end
 
-    def serialize_pinned_topic_list
-      return if @pinned_topic_list.blank?
+    def serialize_category_definition_topic_list
+      return if @category_definition_topic_list.blank?
 
-      serialize_data(@pinned_topic_list, TopicListSerializer, root: "topic_list")
+      serialize_data(@category_definition_topic_list, TopicListSerializer, root: "topic_list")
     end
 
     def serialize_subcategories
-      subcategories = Category.where(parent_category: @category).order(post_count: :desc).limit(9)
+      subcategories =
+        Category
+          .secured(guardian)
+          .where(parent_category: @category)
+          .order(post_count: :desc, id: :asc)
+          .limit(9)
       serialize_data(subcategories, CategorySerializer)
     end
 
@@ -66,7 +71,7 @@ module ::ZlbCommunity
           background_image_dark_url: @category.uploaded_background_dark&.url,
         },
         subcategories: serialize_subcategories(),
-        pinned_topic_list: serialize_pinned_topic_list(),
+        pinned_topic_list: serialize_category_definition_topic_list(),
       }
     end
   end
