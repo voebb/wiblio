@@ -10,4 +10,4 @@ jobs:
     permissions:
       contents: write
       actions: write
-    uses: voebb/discourse-workflows/.github/workflows/create-d-compat-branch.yml@main
+    uses: voebb/discourse-workflows/.github/workflows/create-d-compat-branch.yml@1395d5a0e490629414912f6a6cec88e28b4daecc

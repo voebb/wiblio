@@ -7,7 +7,7 @@ on:
 
 jobs:
   ci:
-    uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@main
+    uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@1395d5a0e490629414912f6a6cec88e28b4daecc
     with:
       floating_ref: release
     secrets:
