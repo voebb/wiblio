@@ -72,7 +72,9 @@ module ::ZlbCommunity
         changed = claim.present? != claimed
         if changed
           if claimed
-            claim = ReviewableClaimedTopic.claim!(topic:, performed_by: @guardian.user)
+            claim = ReviewableClaimedTopic.create!(topic:, user: @guardian.user)
+            claim.log_topic_history(:claimed, @guardian.user)
+            claim.publish_change(@guardian.user, claimed: true)
           else
             claim.release(@guardian.user)
             claim = nil
@@ -105,7 +107,10 @@ module ::ZlbCommunity
         raise TargetUnavailable unless candidate
 
         _, topic_id = candidate
-        ReviewableClaimedTopic.lock_pending_reviewables(topic_id) if topic_id
+        if topic_id
+          # A claim applies to all pending items on the topic.
+          Reviewable.pending.where(topic_id:).order(:id).lock("FOR NO KEY UPDATE").pluck(:id)
+        end
         reviewable =
           pending.lock("FOR NO KEY UPDATE OF reviewables").find_by(
             id: reviewable_id,

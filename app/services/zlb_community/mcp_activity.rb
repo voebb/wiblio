@@ -18,11 +18,7 @@ module ::ZlbCommunity
     ].freeze
 
     def self.available?
-      defined?(::McpActivityReport) &&
-        McpActivityReport
-          .instance_method(:initialize)
-          .parameters
-          .include?(%i[key filter_identifiers])
+      !!defined?(::McpActivityReport)
     end
 
     def self.list(
@@ -48,11 +44,10 @@ module ::ZlbCommunity
       raise InvalidDateRange if first_day > last_day
 
       report =
-        McpActivityReport.new(
+        Report.new(
           limit: limit,
           cursor: cursor,
           filter: filter,
-          filter_identifiers: false,
           outcome: outcome,
           start_date: first_day.iso8601,
           end_date: last_day.iso8601,
