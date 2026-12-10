@@ -30,6 +30,8 @@ end
 require_relative "lib/zlb_community/engine"
 
 after_initialize do
+  ZlbCommunity::McpTools.register(self) if respond_to?(:register_mcp_tool)
+
   # Code which should run after Rails has finished booting
   register_category_custom_field_type(ZlbCommunity::COMMUNITY_GROUP_ID, :integer)
   register_preloaded_category_custom_fields(ZlbCommunity::COMMUNITY_GROUP_ID)
@@ -61,6 +63,7 @@ after_initialize do
   add_to_serializer(:current_user, :category_moderation_category_ids) do
     CategoryModerationGroup.where(group_id: object.group_ids).distinct.pluck(:category_id)
   end
+  add_to_serializer(:current_user, :can_create_zlb_community) { object.can_create_zlb_community? }
   add_to_serializer(:current_user, :email_confirmed) { object.email_confirmed? }
   add_to_serializer(:group_show, :community_category_id) do
     object.category_community_group&.category_id

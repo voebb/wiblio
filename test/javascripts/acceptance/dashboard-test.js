@@ -1,5 +1,6 @@
-import { click, visit } from "@ember/test-helpers";
+import { click, settled, visit } from "@ember/test-helpers";
 import { test } from "qunit";
+import sinon from "sinon";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 
 acceptance("ZLB Community | Dashboard", function (needs) {
@@ -99,7 +100,11 @@ acceptance("ZLB Community | Dashboard", function (needs) {
       return helper.response({}, 500);
     });
 
-    server.get("/discourse-post-event/events", () => {
+    server.get("/discourse-post-event/events", (request) => {
+      if (request.queryParams.category_id === "8") {
+        return helper.response({ events: [] });
+      }
+
       return helper.response({
         events: [
           {
@@ -190,6 +195,53 @@ acceptance("ZLB Community | Dashboard", function (needs) {
       );
   });
 
+  test("failed event loads can be retried and an empty response is distinct", async function (assert) {
+    const eventService = this.container.lookup(
+      "service:discourse-post-event-service"
+    );
+    const fetch = sinon.stub(eventService, "fetchEvents");
+    fetch.onFirstCall().rejects(new Error("Service unavailable"));
+    fetch.onSecondCall().resolves([]);
+    try {
+      await visit("/zlb-community/c/7/dashboard");
+      assert.dom(".zlb-community-upcoming-events [role='alert']").exists();
+      assert.dom(".zlb-community-no-upcoming-events").doesNotExist();
+
+      await click(".zlb-community-upcoming-events .retry-events");
+      assert
+        .dom(".zlb-community-upcoming-events [role='alert']")
+        .doesNotExist();
+      assert.dom(".zlb-community-no-upcoming-events").exists();
+      assert.strictEqual(fetch.callCount, 2);
+    } finally {
+      fetch.restore();
+    }
+  });
+
+  test("a late failure from the previous community leaves the current events intact", async function (assert) {
+    const eventService = this.container.lookup(
+      "service:discourse-post-event-service"
+    );
+    const previous = Promise.withResolvers();
+    const fetch = sinon.stub(eventService, "fetchEvents");
+    fetch.onFirstCall().returns(previous.promise);
+    fetch.onSecondCall().resolves([]);
+    try {
+      await visit("/zlb-community/c/7/dashboard");
+      await visit("/zlb-community/c/8/dashboard");
+      previous.reject(new Error("Previous request failed"));
+      await settled();
+
+      assert.strictEqual(fetch.callCount, 2);
+      assert
+        .dom(".zlb-community-upcoming-events [role='alert']")
+        .doesNotExist();
+      assert.dom(".zlb-community-no-upcoming-events").exists();
+    } finally {
+      fetch.restore();
+    }
+  });
+
   test("sets search context from the route params", async function (assert) {
     await visit("/zlb-community/c/7/dashboard");
 
@@ -205,6 +257,8 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     await visit("/zlb-community/c/7/dashboard");
     await visit("/zlb-community/c/8/dashboard");
 
+    assert.dom(".zlb-community-upcoming-events-list a").doesNotExist();
+    assert.dom(".zlb-community-no-upcoming-events").exists();
     assert.strictEqual(search.searchContext?.id, 8);
     assert.strictEqual(search.searchContext?.category?.id, 8);
   });

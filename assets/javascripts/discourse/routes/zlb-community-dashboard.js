@@ -33,34 +33,35 @@ export default class ZlbCommunityDashboardRoute extends DiscourseRoute {
       return model;
     }
 
-    const pinnedTopics = await this.#pinnedTopics(model);
+    const categoryDefinitionTopics =
+      await this.#categoryDefinitionTopics(model);
     const [latestTopicList, hotTopicList] = await this.#topicLists(
       category,
-      pinnedTopics
+      categoryDefinitionTopics
     );
 
     return {
       ...model,
       category,
-      pinnedTopics,
+      categoryDefinitionTopics,
       latestTopicList,
       hotTopicList,
     };
   }
 
-  async #pinnedTopics(model) {
-    const pinnedTopics = model.pinned_topic_list
+  async #categoryDefinitionTopics(model) {
+    const categoryDefinitionTopics = model.pinned_topic_list
       ? TopicListModel.topicsFrom(this.store, model.pinned_topic_list)
       : null;
 
-    if (pinnedTopics?.length) {
-      await Topic.applyTransformations(pinnedTopics);
+    if (categoryDefinitionTopics?.length) {
+      await Topic.applyTransformations(categoryDefinitionTopics);
     }
 
-    return pinnedTopics;
+    return categoryDefinitionTopics;
   }
 
-  async #topicLists(category, pinnedTopics) {
+  async #topicLists(category, categoryDefinitionTopics) {
     const categoryPath = `c/${Category.slugFor(category)}/${category.id}/l`;
 
     const [latestTopicList, hotTopicList] = await Promise.all([
@@ -68,22 +69,30 @@ export default class ZlbCommunityDashboardRoute extends DiscourseRoute {
       findTopicList(this.store, null, `${categoryPath}/hot`),
     ]);
 
-    this.#filterPinnedTopics(latestTopicList, pinnedTopics);
-    this.#filterPinnedTopics(hotTopicList, pinnedTopics);
+    this.#filterCategoryDefinitionTopics(
+      latestTopicList,
+      categoryDefinitionTopics
+    );
+    this.#filterCategoryDefinitionTopics(
+      hotTopicList,
+      categoryDefinitionTopics
+    );
 
     return [latestTopicList, hotTopicList];
   }
 
-  #filterPinnedTopics(topicList, pinnedTopics) {
+  #filterCategoryDefinitionTopics(topicList, categoryDefinitionTopics) {
     if (!topicList?.topics?.length) {
       return;
     }
 
-    const pinnedTopicIds = new Set(pinnedTopics?.map((topic) => topic.id));
+    const categoryDefinitionIds = new Set(
+      categoryDefinitionTopics?.map((topic) => topic.id)
+    );
 
     topicList.set(
       "topics",
-      topicList.topics.filter((topic) => !pinnedTopicIds.has(topic.id))
+      topicList.topics.filter((topic) => !categoryDefinitionIds.has(topic.id))
     );
   }
 

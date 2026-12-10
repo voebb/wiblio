@@ -1,8 +1,12 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { action } from "@ember/object";
+import didInsert from "@ember/render-modifiers/modifiers/did-insert";
+import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { service } from "@ember/service";
 import moment from "moment";
 import { or } from "discourse/truth-helpers";
+import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import { optionalRequireEventsModule } from "../lib/events-plugin";
 import Card from "./card";
@@ -19,40 +23,8 @@ export default class DashboardUpcomingEvents extends Component {
   @service discoursePostEventService;
   @service router;
 
-  @tracked events = [];
-  @tracked isLoading = true;
-
-  constructor() {
-    super(...arguments);
-
-    if (this.isAvailable) {
-      this.loadEvents();
-    }
-  }
-
-  async loadEvents() {
-    // Bypassing the event fetching for the styleguide
-    if (this.args.events) {
-      this.events = this.args.events;
-      this.isLoading = false;
-      return;
-    }
-    const communityCategoryId = this.communityCategoryId;
-    if (!communityCategoryId) {
-      this.isLoading = false;
-      return;
-    }
-
-    this.events = await this.discoursePostEventService.fetchEvents({
-      category_id: communityCategoryId,
-      include_subcategories: true,
-      include_ongoing: true,
-      after: moment().startOf("day").toISOString(),
-      limit: "4",
-      order: "asc",
-    });
-    this.isLoading = false;
-  }
+  @tracked eventList = { loading: true };
+  #requestId = 0;
 
   get communityCategoryId() {
     return this.args.model?.community?.category?.id;
@@ -78,11 +50,47 @@ export default class DashboardUpcomingEvents extends Component {
     );
   }
 
+  @action
+  async loadEvents() {
+    const requestId = ++this.#requestId;
+    this.eventList = { loading: true };
+    let result;
+    try {
+      const events = this.args.events ?? (await this.#fetchEvents());
+      result = { events };
+    } catch {
+      result = { failed: true };
+    }
+    if (
+      requestId === this.#requestId &&
+      !this.isDestroying &&
+      !this.isDestroyed
+    ) {
+      this.eventList = result;
+    }
+  }
+
+  #fetchEvents() {
+    if (!this.communityCategoryId) {
+      return [];
+    }
+    return this.discoursePostEventService.fetchEvents({
+      category_id: this.communityCategoryId,
+      include_subcategories: true,
+      include_ongoing: true,
+      after: moment().startOf("day").toISOString(),
+      limit: "4",
+      order: "asc",
+    });
+  }
+
   <template>
     {{#if this.isAvailable}}
       <section
         class="zlb-community-upcoming-events"
-        data-loaded={{unless this.isLoading "true"}}
+        data-loaded={{unless this.eventList.loading "true"}}
+        {{didInsert this.loadEvents}}
+        {{didUpdate this.loadEvents this.communityCategoryId @events}}
       >
         <Card
           @title={{i18n "zlb_community.dashboard.upcoming_events.title"}}
@@ -91,10 +99,19 @@ export default class DashboardUpcomingEvents extends Component {
           @linkLabel={{i18n "zlb_community.sidebar.calendar"}}
         >
           <:content>
-            {{#unless this.isLoading}}
-              {{#if this.events.length}}
+            {{#unless this.eventList.loading}}
+              {{#if this.eventList.failed}}
+                <p role="alert">{{i18n
+                    "zlb_community.dashboard.upcoming_events.load_error"
+                  }}</p>
+                <DButton
+                  class="btn-default retry-events"
+                  @action={{this.loadEvents}}
+                  @label="zlb_community.dashboard.upcoming_events.retry"
+                />
+              {{else if this.eventList.events.length}}
                 <ul role="list" class="zlb-community-upcoming-events-list">
-                  {{#each this.events as |event|}}
+                  {{#each this.eventList.events as |event|}}
                     <li>
                       {{formatDate event.startsAt}}
                       <a href={{event.post.url}}>{{or

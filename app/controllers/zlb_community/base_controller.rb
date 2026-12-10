@@ -20,7 +20,7 @@ module ::ZlbCommunity
     end
 
     def ensure_community_member
-      unless current_user.staff? || current_user.in_any_groups?([@group.id])
+      unless CommunityAccess.eligible?(guardian:, category: @category)
         raise Discourse::InvalidAccess
       end
     end

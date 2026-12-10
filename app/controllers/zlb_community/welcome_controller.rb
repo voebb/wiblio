@@ -32,6 +32,7 @@ module ::ZlbCommunity
     end
 
     def lobby_data
+      guardian.ensure_can_see!(event.post)
       channel = Chat::Channel.find(event.chat_channel_id)
       channel_data = Chat::ChannelSerializer.new(channel, scope: guardian, root: false).as_json
       {
@@ -57,7 +58,7 @@ module ::ZlbCommunity
     end
 
     def current_events
-      ZlbCommunity::CurrentCommunityEvents.call(@category)
+      ZlbCommunity::CurrentCommunityEvents.call(@category, guardian:)
     end
   end
 end

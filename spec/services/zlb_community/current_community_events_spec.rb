@@ -31,7 +31,7 @@ RSpec.describe ZlbCommunity::CurrentCommunityEvents do
         ends_at: 30.minutes.ago,
       )
 
-    expect(described_class.call(category)).to contain_exactly(
+    expect(described_class.call(category, guardian: Guardian.new)).to contain_exactly(
       starting_event,
       ongoing_event,
       subcategory_event,
@@ -46,14 +46,31 @@ RSpec.describe ZlbCommunity::CurrentCommunityEvents do
     subcategory_event = create_event(topic: Fabricate(:topic, category: subcategory))
     _subsubcategory_event = create_event(topic: Fabricate(:topic, category: subsubcategory))
 
-    expect(described_class.call(category)).to contain_exactly(subcategory_event)
+    expect(described_class.call(category, guardian: Guardian.new)).to contain_exactly(
+      subcategory_event,
+    )
+  end
+
+  it "selects upcoming events only from categories visible to the viewer" do
+    group = Fabricate(:group)
+    member = Fabricate(:user)
+    group.add(member)
+    restricted = Fabricate(:private_category, parent_category: category, group:)
+    public_event = create_event(topic: Fabricate(:topic, category:))
+    private_event = create_event(topic: Fabricate(:topic, category: restricted))
+
+    expect(described_class.call(category, guardian: Guardian.new)).to contain_exactly(public_event)
+    expect(described_class.call(category, guardian: Guardian.new(member))).to contain_exactly(
+      public_event,
+      private_event,
+    )
   end
 
   it "ignores events from other categories" do
     topic = Fabricate(:topic, category: Fabricate(:category))
     create_event(topic:)
 
-    expect(described_class.call(category)).to be_empty
+    expect(described_class.call(category, guardian: Guardian.new)).to be_empty
   end
 
   it "ignores closed events" do
@@ -61,6 +78,6 @@ RSpec.describe ZlbCommunity::CurrentCommunityEvents do
     event = Fabricate(:event, closed: true, post:)
     Fabricate(:event_date, event:, starts_at: 30.minutes.from_now, ends_at: 2.hours.from_now)
 
-    expect(described_class.call(category)).to be_empty
+    expect(described_class.call(category, guardian: Guardian.new)).to be_empty
   end
 end

@@ -1,0 +1,17 @@
+.zlb-community-create {
+  width: 100%;
+  max-width: 32rem;
+  margin-inline: auto;
+
+  &__field {
+    display: grid;
+    gap: 0.25em;
+    margin-block-end: 1em;
+  }
+
+  input {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+  }
+}

@@ -1,4 +1,8 @@
 export default function () {
+  this.route("zlbCommunityNewCommunity", {
+    path: "/zlb-community/new-community",
+  });
+
   this.route("zlbCommunityDashboard", {
     path: "/zlb-community/c/:category_id/dashboard",
   });

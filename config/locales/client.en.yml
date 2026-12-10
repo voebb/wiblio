@@ -38,6 +38,11 @@ en:
       lobby_user_list:
         label: "Online users"
         online: "online"
+      new_community:
+        title: "Create a community"
+        name: "Community name"
+        pending: "Creating community…"
+        error: "The community could not be created."
       sidebar:
         dashboard: "Dashboard/Home"
         calendar: "Calendar"
@@ -70,6 +75,8 @@ en:
         group_description_fallback: "(Edit the description of the group to insert a tagline here)"
       dashboard:
         upcoming_events:
+          load_error: "The events could not be loaded."
+          retry: "Try again"
           title: "Events"
           no_events: "At the moment there are no upcoming events planned. Do you have an idea for an event? Suggest it in the forum!"
         forum:

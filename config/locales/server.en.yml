@@ -4,3 +4,53 @@ en:
       models:
         category:
           community_group_id_taken: "The community group %{group_name} has already been assigned to the category %{category_name}. A group can only be assigned to one community at a time."
+  site_settings:
+    zlb_community_creation_allowed_groups: "Groups allowed to provision new Wiblio communities. Site administrators can also provision them."
+  mcp:
+    oauth:
+      scopes:
+        mcp_wiblio_read: "Inspect Wiblio communities"
+        mcp_wiblio_write: "Create Wiblio communities"
+        mcp_wiblio_assignments_write: "Change Wiblio community assignments"
+        mcp_wiblio_members_write: "Change Wiblio community membership"
+        mcp_wiblio_moderation_write: "Claim and resolve open Wiblio community review items"
+        mcp_wiblio_audit_read: "Read site-wide MCP activity"
+  zlb_community:
+    mcp:
+      not_found: "Community, topic, post, or account unavailable."
+      assignment_changed: "The assignment has changed. Read the current assignment before trying again."
+      assignment_failed: "The assignment could not be changed."
+      membership_moderation_group: "This member group also grants category moderation and cannot be changed here."
+      membership_owner: "This account owns the member group. Use Discourse group management to change ownership first."
+      claim_unavailable: "The topic already has an automatic claim or a claim by another reviewer."
+      audit_dates_invalid: "Use valid dates and choose a start date no later than the end date."
+      settings_locale_invalid: "Choose a language supported by this Discourse installation."
+    provisioning:
+      invalid_name: "Enter a valid community name between 3 and 50 characters."
+      name_taken: "That community name is already in use or reserved."
+      moderation_disabled: "Ask a site administrator to enable category group moderation before creating a community."
+      creation_failed: "The community could not be created. Please try again or contact a site administrator."
+    provision_community:
+      moderators: "%{name} — Moderation"
+      welcome: "Welcome. Use Discussion to exchange ideas, Questions and Help to support each other, and Events to plan activities together."
+      sections:
+        discussion:
+          name: "Discussion"
+          description: "A place for conversations, ideas, and updates from the community."
+          title: "Introduce yourself to the community"
+          body: "Tell the community a little about yourself and share what you would like to discuss together."
+        questions:
+          name: "Questions and Help"
+          description: "Ask a question or help another member find an answer."
+          title: "How to ask for help"
+          body: "Describe what you are trying to do and what you have already tried so others can offer useful suggestions."
+        events:
+          name: "Events"
+          description: "Plan meetings and share event announcements with the community."
+          title: "Plan a community event"
+          body: "Suggest an activity, time, and place or online meeting link, and ask who would like to take part."
+        moderation:
+          name: "Moderation"
+          description: "Private coordination for the community moderation team."
+          title: "Coordinate community moderation"
+          body: "Use this private discussion to agree on responsibilities and coordinate moderation work."

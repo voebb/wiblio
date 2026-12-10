@@ -9,6 +9,105 @@ history records both the original contributions and the ongoing Wiblio work.
 The Wiblio demo uses the plugin ID `wiblio` with the existing community routes
 and data keys.
 
+## Create a community
+
+Enable Discourse category group moderation, then set
+`zlb_community_creation_allowed_groups` to the groups that may create
+communities. Site administrators can also use **Create community** in the
+sidebar. Enter the community name to open its new dashboard.
+
+The form creates a member group, a community with a welcome message, and
+three starter sections for discussion, questions, and events. It also creates
+a private **Moderation** section and its own moderation group. That group
+moderates the parent and its four sections. The creator owns both groups.
+Add regular members to the member group and moderators to the moderation
+group in the normal Discourse group interface.
+
+## Community administration over MCP
+
+This plugin registers community tools on Discourse's built-in MCP server
+when that extension API is available.
+
+| Tool | Purpose |
+| --- | --- |
+| `wiblio_list_communities` | List accessible communities with a cursor. |
+| `wiblio_get_community` | Read a community and its visible subcategories. |
+| `wiblio_check_community_access` | Check category rights for your own account. A site administrator can check another account by username. |
+| `wiblio_list_community_assignments` | List active assignments on visible topics and posts in a community and its direct subcategories, with a topic cursor. Requires Discourse Assign. |
+| `wiblio_set_community_assignment` | Assign or unassign a visible topic or post. Requires Discourse Assign. |
+| `wiblio_set_community_membership` | Add or remove one existing account in the community's member group. |
+| `wiblio_list_community_reviewables` | List pending flags and queued posts in the community's moderated categories. |
+| `wiblio_set_community_review_claim` | Claim a review topic for yourself or release your own manual claim. |
+| `wiblio_resolve_community_reviewable` | Approve a queued post or ignore a flag using the current review version. |
+| `wiblio_list_mcp_activity` | Read site-wide MCP activity and metrics as a website administrator. |
+| `wiblio_find_site_settings` | Find Discourse settings by name, description, area or plugin. |
+| `wiblio_preview_community` | Validate a name and show the planned groups, categories and starter topics. |
+| `wiblio_create_community` | Apply the same provisioning operation as the web form. |
+
+In Discourse's MCP settings, enable the capabilities and grant
+`mcp:wiblio:read` for listing, reading, checking access and previewing,
+`mcp:wiblio:write` for creation, `mcp:wiblio:assignments:write` for changing
+assignments, and `mcp:wiblio:members:write` for managing membership. The
+review queue uses `mcp:moderation:read`. Taking a claim, releasing it and
+making a decision use `mcp:wiblio:moderation:write`. The client also requests `mcp:profile:read`
+during OAuth authorization.
+Every write tool requires `confirm_change: true`.
+
+Assignment changes use the same permission checks, notifications and
+tracking posts as Discourse Assign's web interface. Assignment listings omit notes.
+Supply the current user or group as `expected_assignee`, or `null` for
+an unassigned target. Supply a new `assignee` to assign or reassign, or
+`null` to remove the assignment and its note. Each assignee has an
+`assignee_type` of `user` or `group` and an `assignee_label` with its exact
+username or group name. Omit `post_number` for a topic assignment. A request
+leaves the record untouched when the requested assignee is already in place.
+If the current assignee differs from the expected one, read the latest
+assignments before deciding whether to retry.
+
+Membership changes take a community category ID, an existing username, and
+the desired `member` value. The tool resolves the group's ID from the
+community and applies the same edit permissions as the Discourse group
+interface. Group owners and groups used for category moderation are
+protected. The result reports the current membership and whether it changed.
+
+The moderation queue covers pending flagged and queued posts from the
+community and direct subcategories the caller moderates. It returns review
+links, versions, supported action IDs and topic claims. Each claim reports
+whether it belongs to the caller and whether it is automatic. When the site's
+claiming setting is optional or required, use `wiblio_set_community_review_claim`
+with `claimed: true` to take the topic or `claimed: false` to release your
+manual claim. The claim covers all review items for the same topic. Read the
+case with `discourse_get_reviewable` or open the review link before confirming
+a decision. The resolver supports `approve_post` and `ignore_and_do_nothing`.
+The native review path enforces the current version, topic claims and
+action availability. Private messages and account review are outside the
+queue's scope.
+
+The activity tool requires website administration and the separate
+`mcp:wiblio:audit:read` scope. It uses the report behind the Admin MCP
+activity page and returns activity metadata and first-page metrics.
+The tool requires Core support for filtering without internal identifiers.
+Search matches usernames, client names and tool names. Results omit raw
+targets, request IDs, and OAuth client identifiers. Dates follow the site's
+calendar. Pass `next_cursor` as `cursor` with the returned `start_date`,
+`end_date` and the same filters to continue through earlier records.
+
+Website administrators can find settings with `wiblio_find_site_settings`
+or read exact names with `discourse_list_site_settings`. Both require
+`mcp:site-settings:read`. Search follows the account language unless the
+client supplies a locale such as `de`. The output includes Discourse's
+current and default values, setting type and editability.
+
+To apply a confirmed change, call Discourse's `discourse_update_site_setting`
+with `mcp:site-settings:write`, the exact name, the current value as
+`expected_current_value` and `confirm_change: true`. Use `set` with a
+new value, or `reset_to_default` to restore the native default.
+Discourse validates the change and reports the before and after values.
+
+In the local VM preview the resource and endpoint are both
+`http://127.0.0.1:4600/mcp`. Connect with a Streamable HTTP MCP
+client that supports OAuth and use the exact resource URL.
+
 ## Development
 
 The plugin requires the Discourse app around it for local development.

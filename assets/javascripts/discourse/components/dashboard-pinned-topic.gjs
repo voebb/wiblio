@@ -6,7 +6,7 @@ export const DASHBOARD_PINNED_TOPIC_LIST_CONTEXT =
 export default <template>
   <TopicList
     class="qa-dashboard-pinned-topic"
-    @topics={{@model.pinnedTopics}}
+    @topics={{@model.categoryDefinitionTopics}}
     @showPosters={{true}}
     @hideCategory={{true}}
     @expandAllPinned={{true}}

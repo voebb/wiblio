@@ -6,3 +6,7 @@ plugins:
     type: category
     default: ""
     client: true
+  zlb_community_creation_allowed_groups:
+    type: group_list
+    default: ""
+    allow_any: false
