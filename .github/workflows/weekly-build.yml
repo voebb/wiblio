@@ -10,7 +10,5 @@ jobs:
     uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@main
     with:
       floating_ref: latest
-      label: "Bi-weekly build"
     secrets:
       ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}
-      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}

@@ -11,5 +11,3 @@ jobs:
       contents: write
       actions: write
     uses: voebb/discourse-workflows/.github/workflows/create-d-compat-branch.yml@main
-    secrets:
-      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}

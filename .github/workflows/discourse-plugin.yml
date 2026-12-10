@@ -13,4 +13,3 @@ jobs:
     uses: voebb/discourse-workflows/.github/workflows/plugin-ci.yml@main
     secrets:
       ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}
-      slack_webhook_url: ${{ secrets.SLACK_WEBHOOK_URL }}
