@@ -307,29 +307,31 @@ RSpec.describe "Community Dashboard" do
           expect(find(".qa-dashboard-forum")).to have_link("Forum", href: category.url)
         end
 
-        context "when zlb_topic_type_selection_enabled is disabled" do
-          before { SiteSetting.zlb_topic_type_selection_enabled = false }
-
-          it "opens the topic composer when the create topic button is clicked" do
-            visit "/zlb-community/c/#{category.id}/dashboard"
-
-            find(".qa-dashboard-topic-list-create-topic").click
-
-            expect(composer).to be_opened
-            expect(composer.category_chooser).to have_selected_name(category.name)
+        it "opens the topic composer when the create topic button is clicked" do
+          if Discourse.plugins_by_name.key?("zlb-topic-type-selection")
+            SiteSetting.zlb_topic_type_selection_enabled = false
           end
+
+          visit "/zlb-community/c/#{category.id}/dashboard"
+
+          find(".qa-dashboard-topic-list-create-topic").click
+
+          expect(composer).to be_opened
+          expect(composer.category_chooser).to have_selected_name(category.name)
         end
 
-        context "when zlb_topic_type_selection_enabled is enabled" do
-          before { SiteSetting.zlb_topic_type_selection_enabled = true }
-
-          it "opens the topic type selection modal when the create topic button is clicked" do
-            visit "/zlb-community/c/#{category.id}/dashboard"
-
-            find(".qa-dashboard-topic-list-create-topic").click
-
-            expect(page).to have_css(".zlb-topic-type-selection-modal")
+        it "opens the topic type selection modal when the create topic button is clicked" do
+          unless Discourse.plugins_by_name.key?("zlb-topic-type-selection")
+            skip "Requires zlb-topic-type-selection"
           end
+
+          SiteSetting.zlb_topic_type_selection_enabled = true
+
+          visit "/zlb-community/c/#{category.id}/dashboard"
+
+          find(".qa-dashboard-topic-list-create-topic").click
+
+          expect(page).to have_css(".zlb-topic-type-selection-modal")
         end
       end
 

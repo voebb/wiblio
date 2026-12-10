@@ -1,10 +1,5 @@
 {
   "tests": {
-    "requiredPlugins": [
-      "discourse-events",
-      "discourse-calendar",
-      "git@github.com:voebb/zlb-topic-type-selection.git"
-    ]
+    "requiredPlugins": ["discourse-events", "discourse-calendar"]
   }
 }
-

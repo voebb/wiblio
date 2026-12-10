@@ -10,5 +10,3 @@ jobs:
     uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@1395d5a0e490629414912f6a6cec88e28b4daecc
     with:
       floating_ref: latest
-    secrets:
-      ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}

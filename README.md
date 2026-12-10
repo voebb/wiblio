@@ -132,6 +132,10 @@ Visit http://localhost:4200/tests to run JavaScript acceptance tests in the brow
 
 To run system tests in a headfull browser for debugging, set `PLAYWRIGHT_HEADLESS=0`.
 
+The standard CI checks that the dashboard opens the composer without
+`zlb-topic-type-selection`. The same dashboard spec checks the topic type modal
+when the optional plugin is installed and loaded alongside Wiblio.
+
 ### Linting & Formatting
 
 From the root of the `discourse` repo, run:
