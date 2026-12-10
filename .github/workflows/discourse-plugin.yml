@@ -5,11 +5,20 @@ on:
     branches:
       - main
       - "d-compat/*"
+      - "integration/*"
   pull_request:
   workflow_dispatch:
 
 jobs:
   ci:
     uses: voebb/discourse-workflows/.github/workflows/plugin-ci.yml@main
+    secrets:
+      ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}
+
+  latest:
+    if: ${{ !startsWith(github.base_ref || github.ref_name, 'd-compat/') }}
+    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
+    with:
+      core_ref: latest
     secrets:
       ssh_private_key: ${{ secrets.ZLB_TOPIC_TYPE_SELECTION_DEPLOY_KEY }}

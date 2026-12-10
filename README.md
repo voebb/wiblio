@@ -147,5 +147,5 @@ Then the styleguide is available at http://localhost:4200/styleguide for admin u
 ## Demo installation
 
 Install this plugin in place of `zlb-community` in the Wiblio demo checkout.
-Use matching branches of [the Wiblio theme](https://github.com/enstef/wiblio-theme)
+Use matching branches of [the Wiblio theme](https://github.com/voebb/discourse-theme-wiblio)
 and this plugin. The `demo-baseline` branches record the original tested setup.
