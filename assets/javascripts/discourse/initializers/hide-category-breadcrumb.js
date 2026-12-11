@@ -1,4 +1,3 @@
-import { computed } from "@ember/object";
 import { withPluginApi } from "discourse/lib/plugin-api";
 
 export default {
@@ -15,29 +14,27 @@ export default {
         "component:bread-crumbs",
         (Superclass) =>
           class extends Superclass {
-            @computed("category", "categories", "noSubcategories")
             get categoryBreadcrumbs() {
-              const result = super.categoryBreadcrumbs;
-
+              const breadcrumbs = super.categoryBreadcrumbs;
+              const category = this.args?.category ?? this.category;
+              if (!category) {
+                return breadcrumbs;
+              }
               const communityCategoryService = container.lookup(
                 "service:community-category-service"
               );
               const categoryId =
-                this.category &&
                 communityCategoryService.communityCategoryIdForCategory(
-                  this.category
+                  category
                 );
-
-              if (categoryId) {
-                const categoryBreadcrumb = result.filter(
-                  (breadcrumb) =>
-                    breadcrumb.isSubcategory &&
-                    breadcrumb.parentCategory.id === categoryId
-                );
-                return categoryBreadcrumb;
+              if (!categoryId) {
+                return breadcrumbs;
               }
-
-              return result;
+              return breadcrumbs.filter(
+                (breadcrumb) =>
+                  breadcrumb.isSubcategory &&
+                  breadcrumb.parentCategory.id === categoryId
+              );
             }
           }
       );

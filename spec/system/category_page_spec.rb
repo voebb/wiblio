@@ -44,7 +44,7 @@ RSpec.describe "Category Page" do
         expect(page).to have_css(".category-breadcrumb__subcategory-selector")
         find(".category-breadcrumb__subcategory-selector").click
         expect(all(".category-row.select-kit-row").map { |r| r.text }).to eq(
-          ["no subcategories", "Subcategory 1", "Subcategory 2"],
+          [I18n.t("js.categories.no_subcategories"), subcategory1.name, subcategory2.name],
         )
 
         # Change subcategory
@@ -91,7 +91,7 @@ RSpec.describe "Category Page" do
           expect(page).to have_css(".category-breadcrumb__subcategory-selector")
           find(".category-breadcrumb__subcategory-selector").click
           expect(all(".category-row.select-kit-row").map { |r| r.text }).to eq(
-            ["no subcategories", "Subcategory 1", "Subcategory 2"],
+            [I18n.t("js.categories.no_subcategories"), subcategory1.name, subcategory2.name],
           )
         end
       end
