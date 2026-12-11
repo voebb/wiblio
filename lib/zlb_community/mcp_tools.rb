@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "discourse_mcp/schema_definition"
 require "discourse_mcp/tool_helpers"
 
 module ::ZlbCommunity
@@ -11,7 +10,13 @@ module ::ZlbCommunity
     MEMBERS_WRITE_SCOPE = "mcp:wiblio:members:write"
     MODERATION_WRITE_SCOPE = "mcp:wiblio:moderation:write"
     AUDIT_READ_SCOPE = "mcp:wiblio:audit:read"
-    Schema = DiscourseMcp::SchemaDefinition
+    Schema =
+      if defined?(DiscourseMcp::SchemaDefinition)
+        DiscourseMcp::SchemaDefinition
+      else
+        require_relative "mcp_schema_compatibility"
+        McpSchemaCompatibility
+      end
 
     ID = Schema.integer(minimum: 1).freeze
     CATEGORY = { category_id: ID, name: Schema::STRING, slug: Schema::STRING }.freeze
