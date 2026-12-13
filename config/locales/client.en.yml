@@ -15,6 +15,14 @@ en:
       category_setting:
         title: "ZLB Community"
         community_group: "Community group"
+      category_box:
+        post_count: "Posts %{count}"
+        documents: "Documents"
+        document_count: "Documents %{count}"
+        documents_title: "Documents in %{name}"
+        documents_empty: "There are no documents in this category yet."
+        documents_failed: "The documents could not be loaded."
+        retry: "Try again"
       welcome:
         title: "You are in!"
         community_name: "Your community: %{name}"

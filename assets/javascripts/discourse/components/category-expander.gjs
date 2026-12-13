@@ -1,5 +1,5 @@
 import { i18n } from "discourse-i18n";
-import CategoryButton from "./category-button";
+import CategoryBox from "./category-box";
 import Expander from "./expander";
 
 const CategoryExpander = <template>
@@ -11,7 +11,7 @@ const CategoryExpander = <template>
       <:content>
         <div class="zlb-community-grid zlb-community-grid--category-expander">
           {{#each @subcategories as |subcategory|}}
-            <CategoryButton @category={{subcategory}} />
+            <CategoryBox @category={{subcategory}} />
           {{/each}}
         </div>
       </:content>

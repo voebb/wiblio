@@ -1,4 +1,4 @@
-import { click, settled, visit } from "@ember/test-helpers";
+import { click, currentURL, settled, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import sinon from "sinon";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
@@ -11,13 +11,46 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     discourse_post_event_enabled: true,
   });
   needs.site({
+    nextcloud_office_origin: "https://office.example.com",
     categories: [
       { id: 7, name: "Test Community", slug: "test-community" },
       { id: 8, name: "Second Community", slug: "second-community" },
-      { id: 10, name: "Discussion", slug: "discussion", parent_category_id: 7 },
+      {
+        id: 10,
+        name: "Discussion",
+        slug: "discussion",
+        parent_category_id: 7,
+        post_count: 4,
+      },
     ],
   });
   needs.pretender((server, helper) => {
+    server.get(
+      "/nextcloud-office/categories/10/document-links.json",
+      (request) => {
+        const agenda = {
+          reference_id: "agenda",
+          link_label: "Agenda",
+          post_url: "/t/agenda/50/1",
+        };
+        if (request.queryParams.before === "25") {
+          return helper.response({
+            documents: [
+              agenda,
+              {
+                reference_id: "notes",
+                topic_title: "Meeting notes",
+                post_url: "/t/meeting-notes/51/2",
+              },
+            ],
+            next_before: null,
+          });
+        }
+
+        return helper.response({ documents: [agenda], next_before: 25 });
+      }
+    );
+
     const emptyTopicListResponse = {
       users: [],
       primary_groups: [],
@@ -135,6 +168,44 @@ acceptance("ZLB Community | Dashboard", function (needs) {
         "About Test Community",
         "the pinned topic is in its own card"
       );
+  });
+
+  test("opens the category documents without following the category link", async function (assert) {
+    this.siteSettings.nextcloud_office_enabled = true;
+    await visit("/zlb-community/c/7/dashboard");
+
+    const box = ".qa-dashboard-forum .zlb-community-category-box";
+    const button = `${box} .zlb-community-category-box__documents`;
+    assert
+      .dom(`${box} .zlb-community-category-box__posts`)
+      .hasText("Posts 4", "the box shows the category post count");
+    assert
+      .dom(`${box} a .zlb-community-category-box__documents`)
+      .doesNotExist("the document button is outside the category link");
+
+    await click(button);
+
+    assert
+      .dom(button)
+      .hasText(
+        "Documents 2",
+        "the count includes unique documents across pages"
+      );
+    assert.strictEqual(
+      currentURL(),
+      "/zlb-community/c/7/dashboard",
+      "opening the popup keeps the dashboard route"
+    );
+    const modal = ".zlb-community-category-documents";
+    assert
+      .dom(modal)
+      .includesText("Documents in Discussion", "the title names the category");
+    assert
+      .dom(`${modal} li`)
+      .exists({ count: 2 }, "each document appears once across pages");
+    assert
+      .dom(`${modal} a[href="/t/agenda/50/1"]`)
+      .hasText("Agenda", "the document links to its published post");
   });
 
   test("shows the heading when the selected filter has topics", async function (assert) {

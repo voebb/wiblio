@@ -4,7 +4,7 @@ import getURL from "discourse/lib/get-url";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
 import Card from "./card";
-import CategoryButton from "./category-button";
+import CategoryBox from "./category-box";
 
 export default class DashboardForum extends Component {
   get forumUrl() {
@@ -35,7 +35,7 @@ export default class DashboardForum extends Component {
         <ul role="list" class="zlb-community-grid zlb-community-grid--forum">
           {{#each this.subcategories as |subcategory|}}
             <li>
-              <CategoryButton @category={{subcategory}} />
+              <CategoryBox @category={{subcategory}} />
             </li>
           {{/each}}
         </ul>

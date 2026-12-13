@@ -68,10 +68,14 @@ module(
       assert.dom(".zlb-community-category-header").exists();
       assert.dom(".zlb-community-category-button").exists({ count: 2 });
       assert
-        .dom(".zlb-community-category-button:first-child")
+        .dom(
+          ".zlb-community-category-box:first-child .zlb-community-category-button"
+        )
         .hasText(/Events/);
       assert
-        .dom(".zlb-community-category-button:nth-child(2)")
+        .dom(
+          ".zlb-community-category-box:nth-child(2) .zlb-community-category-button"
+        )
         .hasText(/Announcements/);
       assert.dom(".qa-header-title").hasText(/Forum/);
     });
@@ -118,10 +122,14 @@ module(
       assert.dom(".zlb-community-category-header").exists();
       assert.dom(".zlb-community-category-button").exists({ count: 2 });
       assert
-        .dom(".zlb-community-category-button:first-child")
+        .dom(
+          ".zlb-community-category-box:first-child .zlb-community-category-button"
+        )
         .hasText(/Events/);
       assert
-        .dom(".zlb-community-category-button:nth-child(2)")
+        .dom(
+          ".zlb-community-category-box:nth-child(2) .zlb-community-category-button"
+        )
         .hasText(/Discussions/);
       assert.dom(".qa-header-title").hasText(/Discussions/);
     });
