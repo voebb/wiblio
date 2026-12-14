@@ -7,8 +7,7 @@ module ::ZlbCommunity
     skip_before_action :check_xhr
     before_action :ensure_logged_in
     before_action :fetch_category_and_group
-    before_action :ensure_community_member
-    before_action :ensure_can_see_category!
+    before_action :ensure_community_access!
 
     private
 
@@ -19,14 +18,8 @@ module ::ZlbCommunity
       raise Discourse::NotFound if @category.blank? || @group.blank?
     end
 
-    def ensure_community_member
-      unless CommunityAccess.eligible?(guardian:, category: @category)
-        raise Discourse::InvalidAccess
-      end
-    end
-
-    def ensure_can_see_category!
-      guardian.ensure_can_see!(@category)
+    def ensure_community_access!
+      raise Discourse::InvalidAccess unless CommunityAccess.can_view?(guardian, @category)
     end
   end
 end

@@ -3,8 +3,11 @@ en:
     errors:
       models:
         category:
+          community_subcategory_limit: "Each community can have up to %{limit} subcategories, including the private moderation category."
           community_group_id_taken: "The community group %{group_name} has already been assigned to the category %{category_name}. A group can only be assigned to one community at a time."
   site_settings:
+    wiblio_hide_about_page: "Disable the About page and its JSON response, including member statistics and staff lists, for everyone."
+    wiblio_admin_assistant_enabled: "Enable the Wiblio Admin Assistant for site administrators."
     zlb_community_creation_allowed_groups: "Groups allowed to provision new Wiblio communities. Site administrators can also provision them."
   mcp:
     oauth:
@@ -16,6 +19,17 @@ en:
         mcp_wiblio_moderation_write: "Claim and resolve open Wiblio community review items"
         mcp_wiblio_audit_read: "Read site-wide MCP activity"
   zlb_community:
+    membership:
+      invite: "invited you to %{community}. Reload Wiblio to respond."
+      removed: "ended your membership in %{community}."
+      remove: "was removed from %{community}."
+      ban: "was banned from %{community}. Check community management."
+    admin_assistant:
+      not_allowed: "This feature is available to site administrators in a private conversation with the Wiblio Admin Assistant."
+      tools:
+        wiblio_list_communities: "List Wiblio communities"
+        wiblio_check_community_access: "Check community access"
+        wiblio_preview_community: "Preview community creation"
     mcp:
       not_found: "Community, topic, post, or account unavailable."
       assignment_changed: "The assignment has changed. Read the current assignment before trying again."

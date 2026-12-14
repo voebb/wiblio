@@ -10,6 +10,7 @@ RSpec.describe "Adds an age-confirmation" do
 
   before do
     Jobs.run_immediately!
+    SiteSetting.enable_local_logins_via_code = false
     SiteSetting.zlb_community_enabled = enabled
   end
 

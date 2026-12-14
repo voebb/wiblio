@@ -28,7 +28,7 @@ export default {
             ) {
               const community = document.createElement("p");
               community.setAttribute("data-zlb-show-community", "true");
-              community.classList.add("zlb-community-your-community");
+              community.classList.add("w-community-your-community");
               community.innerText = `${i18n("zlb_community.invite.your_community")}: ${communities[0].name}`;
               form.parentNode.insertBefore(community, form);
             }
@@ -37,7 +37,7 @@ export default {
             if (info && !document.querySelector("[data-zlb-show-welcome]")) {
               const p = document.createElement("p");
               p.setAttribute("data-zlb-show-welcome", "true");
-              p.classList.add("zlb-community-welcome-text");
+              p.classList.add("w-community-welcome-text");
               p.innerHTML = welcome;
               info.parentNode.insertBefore(p, info.nextSibling);
             }

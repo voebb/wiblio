@@ -14,16 +14,16 @@ export default class UserPill extends Component {
     <this.wrapperElement
       @user={{@user}}
       @action={{@action}}
-      class="zlb-community-user-pill"
+      class="w-community-user-pill"
       ...attributes
     >
       {{avatar @user imageSize="medium" hideTitle=true}}
-      <div class="zlb-community-user-pill__details">
-        <span class="zlb-community-user-pill__username">
+      <div class="w-community-user-pill__details">
+        <span class="w-community-user-pill__username">
           {{formatUsername @user.username}}
         </span>
         {{#if @user.name}}
-          <span class="zlb-community-user-pill__name">
+          <span class="w-community-user-pill__name">
             {{@user.name}}
           </span>
         {{/if}}

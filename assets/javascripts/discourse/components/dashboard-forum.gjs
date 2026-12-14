@@ -1,10 +1,10 @@
 import Component from "@glimmer/component";
-import replaceEmoji from "discourse/helpers/replace-emoji";
 import getURL from "discourse/lib/get-url";
 import Category from "discourse/models/category";
+import dReplaceEmoji from "discourse/ui-kit/helpers/d-replace-emoji";
 import { i18n } from "discourse-i18n";
-import Card from "./card";
-import CategoryButton from "./category-button";
+import Card from "./card.gjs";
+import CategoryButton from "./category-button.gjs";
 
 export default class DashboardForum extends Component {
   get forumUrl() {
@@ -25,20 +25,20 @@ export default class DashboardForum extends Component {
   <template>
     <Card
       class="qa-dashboard-forum"
-      @emoji={{replaceEmoji ":speech_balloon:"}}
-      @title={{i18n "zlb_community.dashboard.forum.title"}}
+      @emoji={{dReplaceEmoji ":speech_balloon:"}}
       @href={{this.forumUrl}}
       @linkLabel={{i18n "zlb_community.sidebar.forum"}}
+      @title={{i18n "zlb_community.dashboard.forum.title"}}
     >
       <:content>
         <p>{{i18n "zlb_community.dashboard.forum.subtitle"}}</p>
-        <ul role="list" class="zlb-community-grid zlb-community-grid--forum">
-          {{#each this.subcategories as |subcategory|}}
-            <li>
-              <CategoryButton @category={{subcategory}} />
-            </li>
-          {{/each}}
-        </ul>
+        {{#if this.subcategories.length}}
+          <ul class="w-community-grid w-community-grid--forum" role="list">
+            {{#each this.subcategories as |subcategory|}}
+              <li><CategoryButton @category={{subcategory}} /></li>
+            {{/each}}
+          </ul>
+        {{/if}}
       </:content>
     </Card>
   </template>

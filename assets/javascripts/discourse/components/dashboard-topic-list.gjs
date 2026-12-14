@@ -6,11 +6,9 @@ import { service } from "@ember/service";
 import DButton from "discourse/components/d-button";
 import TopicList from "discourse/components/topic-list/list";
 import icon from "discourse/helpers/d-icon";
+import { applyBehaviorTransformer } from "discourse/lib/transformer";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
-import SelectTopicTypeModal from "discourse/plugins/zlb-topic-type-selection/discourse/components/select-topic-type-modal" with {
-  discourseImport: "optional",
-};
 
 export const DASHBOARD_TOPIC_LIST_CONTEXT =
   "zlb-community-dashboard-topic-list";
@@ -18,8 +16,6 @@ export const DASHBOARD_TOPIC_LIST_CONTEXT =
 class DashboardTopicList extends Component {
   @service composer;
   @service currentUser;
-  @service siteSettings;
-  @service modal;
 
   @tracked selectedFilter = "latest";
 
@@ -77,40 +73,36 @@ class DashboardTopicList extends Component {
 
   @action
   createTopic() {
-    if (
-      SelectTopicTypeModal &&
-      this.siteSettings.zlb_topic_type_selection_enabled
-    ) {
-      this.modal.show(SelectTopicTypeModal, {
-        model: { category: this.args.model.category },
-      });
-    } else {
-      this.composer.openNewTopic({ category: this.args.model.category });
-    }
+    const { category } = this;
+    return applyBehaviorTransformer(
+      "create-topic-button-click",
+      () => this.composer.openNewTopic({ category }),
+      { category }
+    );
   }
 
   <template>
-    <section class="zlb-community-dashboard-topic-list zlb-community-stack">
-      <div class="zlb-community-dashboard-topic-list__filters">
+    <section class="w-community-dashboard-topic-list w-community-stack">
+      <div class="w-community-dashboard-topic-list__filters">
         <DButton
           @action={{this.showLatest}}
           @translatedLabel={{i18n
             "zlb_community.dashboard.topic_list.filters.latest"
           }}
-          class="zlb-community-dashboard-topic-list__filter qa-dashboard-topic-list-filter-latest"
+          class="w-community-dashboard-topic-list__filter qa-dashboard-topic-list-filter-latest"
         />
         <DButton
           @action={{this.showHot}}
           @translatedLabel={{i18n
             "zlb_community.dashboard.topic_list.filters.hot"
           }}
-          class="zlb-community-dashboard-topic-list__filter qa-dashboard-topic-list-filter-hot"
+          class="w-community-dashboard-topic-list__filter qa-dashboard-topic-list-filter-hot"
         />
       </div>
 
       {{#if this.hasTopics}}
         <h2
-          class="zlb-community-dashboard-topic-list__heading zlb-community-highlighted-title"
+          class="w-community-dashboard-topic-list__heading w-community-highlighted-title"
         >{{i18n "zlb_community.dashboard.topic_list.heading"}}</h2>
         <TopicList
           class="qa-dashboard-topic-list"
@@ -121,21 +113,21 @@ class DashboardTopicList extends Component {
           @listContext={{DASHBOARD_TOPIC_LIST_CONTEXT}}
         />
       {{else}}
-        <div class="zlb-community-dashboard-topic-list__empty">
+        <div class="w-community-dashboard-topic-list__empty">
           <h2
-            class="zlb-community-dashboard-topic-list__empty-heading qa-dashboard-topic-list-empty-heading"
+            class="w-community-dashboard-topic-list__empty-heading qa-dashboard-topic-list-empty-heading"
           >
             {{i18n "zlb_community.dashboard.topic_list.empty_heading"}}
           </h2>
 
           <p
-            class="zlb-community-dashboard-topic-list__empty-text qa-dashboard-topic-list-empty-text"
+            class="w-community-dashboard-topic-list__empty-text qa-dashboard-topic-list-empty-text"
           >
             {{i18n "zlb_community.dashboard.topic_list.empty"}}
           </p>
         </div>
       {{/if}}
-      <div class="zlb-community-dashboard-topic-list__actions">
+      <div class="w-community-dashboard-topic-list__actions">
         {{#if this.hasTopics}}
           <LinkTo
             @route="discovery.category"

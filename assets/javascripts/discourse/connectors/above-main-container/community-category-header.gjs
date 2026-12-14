@@ -53,7 +53,7 @@ export default class CommunityCategoryHeader extends Component {
 
   <template>
     {{#if this.communityCategoryId}}
-      <section class="zlb-community-category-header zlb-community-stack">
+      <section class="w-community-category-header w-community-stack">
         <Header>
           <:title>
             {{#if this.isParentCommunityCategory}}
@@ -65,6 +65,8 @@ export default class CommunityCategoryHeader extends Component {
           </:title>
         </Header>
         <CategoryExpander
+          @communityCategoryId={{this.communityCategoryId}}
+          @currentCategoryId={{this.category.id}}
           @subcategories={{this.communityCategorySubcategories}}
         />
       </section>

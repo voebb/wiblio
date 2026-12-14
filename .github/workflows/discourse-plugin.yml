@@ -8,13 +8,25 @@ on:
       - "integration/*"
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate_core:
+        required: true
+        type: string
 
 jobs:
+  release-candidate:
+    if: inputs.candidate_core != ''
+    uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
+    with:
+      core_ref: ${{ inputs.candidate_core }}
+
   ci:
-    uses: voebb/discourse-workflows/.github/workflows/plugin-ci.yml@1395d5a0e490629414912f6a6cec88e28b4daecc
+    if: inputs.candidate_core == ''
+    uses: voebb/discourse-workflows/.github/workflows/plugin-ci.yml@cbb89c85327ffeb8140cf7db0bbb3ca0cf32ad6d
 
   latest:
-    if: ${{ !startsWith(github.base_ref || github.ref_name, 'd-compat/') }}
+    if: ${{ inputs.candidate_core == '' && !startsWith(github.base_ref || github.ref_name, 'd-compat/') }}
     uses: discourse/.github/.github/workflows/discourse-plugin.yml@v1
     with:
       core_ref: latest

@@ -25,7 +25,7 @@ async function triggerAvatarUpload(context) {
     .trigger("upload-mixin:avatar-uploader:add-files", [
       createFile("avatar.png"),
     ]);
-  await waitFor(".zlb-community-user-pill img[src*='uploads']", {
+  await waitFor(".w-community-user-pill img[src*='uploads']", {
     timeout: 5000,
   });
 }
@@ -52,11 +52,11 @@ module("ZLB Community | Component | modal/user-profile", function (hooks) {
     );
 
     assert.dom("input[name='name']").hasValue("Jenny Block");
-    assert.dom(".zlb-community-user-pill__name").hasText("Jenny Block");
+    assert.dom(".w-community-user-pill__name").hasText("Jenny Block");
 
     await fillIn("input[name='name']", "New Name");
 
-    assert.dom(".zlb-community-user-pill__name").hasText("New Name");
+    assert.dom(".w-community-user-pill__name").hasText("New Name");
   });
 
   test("cancel closes the modal without saving", async function (assert) {
@@ -97,7 +97,7 @@ module("ZLB Community | Component | modal/user-profile", function (hooks) {
     );
 
     assert
-      .dom(".zlb-community-user-pill img")
+      .dom(".w-community-user-pill img")
       .hasAttribute("src", "/letter_avatar/j/48.png");
 
     assert.dom(".avatar-uploader__button").exists();
@@ -105,7 +105,7 @@ module("ZLB Community | Component | modal/user-profile", function (hooks) {
     await triggerAvatarUpload(this);
 
     assert
-      .dom(".zlb-community-user-pill img")
+      .dom(".w-community-user-pill img")
       .hasAttribute("src", /uploads\/avatar/);
 
     await click(".qa-cancel-profile");

@@ -201,7 +201,7 @@ import DashboardUpcomingEvents from "discourse/plugins/wiblio/discourse/componen
 import DashboardForum from "discourse/plugins/wiblio/discourse/components/dashboard-forum";
 import DashboardTopicList from "discourse/plugins/wiblio/discourse/components/dashboard-topic-list";
 
-<div class="zlb-community-grid zlb-community-grid--dashboard">
+<div class="w-community-grid w-community-grid--dashboard">
   <DashboardPinnedTopic @model={{this.pinnedModel}} />
   <DashboardUpcomingEvents @model={{this.eventsModel}} @events={{this.mockEvents}} />
   <DashboardForum @model={{this.forumModel}} />
@@ -215,7 +215,7 @@ import DashboardTopicList from "discourse/plugins/wiblio/discourse/components/da
     {{#if this.styleGuideExample}}
       <this.styleGuideExample @title="Dashboard Grid" @code={{this.code}}>
         <this.styleGuideComponent>
-          <div class="zlb-community-grid zlb-community-grid--dashboard">
+          <div class="w-community-grid w-community-grid--dashboard">
             <DashboardPinnedTopic @model={{this.pinnedModel}} />
             {{#if this.showEvents}}
               <DashboardUpcomingEvents

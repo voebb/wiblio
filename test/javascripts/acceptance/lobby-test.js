@@ -63,9 +63,9 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
 
     await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
 
-    assert.dom(".zlb-community-badge").hasText("0");
+    assert.dom(".w-community-badge").hasText("0");
     assert
-      .dom(".zlb-community-user-pill-list .zlb-community-user-pill")
+      .dom(".w-community-user-pill-list .w-community-user-pill")
       .doesNotExist();
   });
 
@@ -80,29 +80,29 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
 
     await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
 
-    assert.dom(".zlb-community-badge").hasText("1");
+    assert.dom(".w-community-badge").hasText("1");
     assert
-      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .dom(".w-community-user-pill-list .w-community-user-pill__username")
       .exists({ count: 1 });
-    assert.dom(".zlb-community-user-pill-list").includesText("alice");
+    assert.dom(".w-community-user-pill-list").includesText("alice");
 
     await joinChannel("/chat/online", BOB);
 
-    assert.dom(".zlb-community-badge").hasText("2");
+    assert.dom(".w-community-badge").hasText("2");
     assert
-      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .dom(".w-community-user-pill-list .w-community-user-pill__username")
       .exists({ count: 2 });
-    assert.dom(".zlb-community-user-pill-list").includesText("alice");
-    assert.dom(".zlb-community-user-pill-list").includesText("bob");
+    assert.dom(".w-community-user-pill-list").includesText("alice");
+    assert.dom(".w-community-user-pill-list").includesText("bob");
 
     await leaveChannel("/chat/online", ALICE);
 
-    assert.dom(".zlb-community-badge").hasText("1");
+    assert.dom(".w-community-badge").hasText("1");
     assert
-      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .dom(".w-community-user-pill-list .w-community-user-pill__username")
       .exists({ count: 1 });
-    assert.dom(".zlb-community-user-pill-list").doesNotIncludeText("alice");
-    assert.dom(".zlb-community-user-pill-list").includesText("bob");
+    assert.dom(".w-community-user-pill-list").doesNotIncludeText("alice");
+    assert.dom(".w-community-user-pill-list").includesText("bob");
   });
 
   test("refreshes the participant list when a profile is updated", async function (assert) {
@@ -124,7 +124,7 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
 
     await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
 
-    assert.dom(".zlb-community-user-pill-list").doesNotIncludeText("Alice");
+    assert.dom(".w-community-user-pill-list").doesNotIncludeText("Alice");
 
     memberData = [{ user: { ...ALICE, name: "Alice" } }];
     this.owner
@@ -132,7 +132,7 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
       .trigger("zlb-community:profile-updated");
     await settled();
 
-    assert.dom(".zlb-community-user-pill-list").includesText("Alice");
+    assert.dom(".w-community-user-pill-list").includesText("Alice");
   });
 
   test("badge does not count online users who are not channel members", async function (assert) {
@@ -147,12 +147,12 @@ acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
 
     await visit(`/zlb-community/c/${CATEGORY_ID}/event/${EVENT_ID}/lobby`);
 
-    assert.dom(".zlb-community-badge").hasText("1");
+    assert.dom(".w-community-badge").hasText("1");
     assert
-      .dom(".zlb-community-user-pill-list .zlb-community-user-pill")
+      .dom(".w-community-user-pill-list .w-community-user-pill")
       .exists({ count: 1 });
     assert
-      .dom(".zlb-community-user-pill-list .zlb-community-user-pill__username")
+      .dom(".w-community-user-pill-list .w-community-user-pill__username")
       .hasText("alice");
   });
 });

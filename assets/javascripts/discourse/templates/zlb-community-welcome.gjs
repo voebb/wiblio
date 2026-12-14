@@ -35,7 +35,7 @@ const EventList = <template>
 export default <template>
   {{hideApplicationSidebar}}
   {{hideApplicationHeaderButtons "search" "menu"}}
-  <section class="container invites-show zlb-community-stack">
+  <section class="container invites-show w-community-stack">
     <Messages />
     <EventList @events={{@model.events}} />
     <LinkTo

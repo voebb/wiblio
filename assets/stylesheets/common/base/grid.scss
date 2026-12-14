@@ -1,18 +1,18 @@
 @use "lib/viewport";
 
 :root {
-  --zlb-community-grid-gap: var(--space-4);
+  --w-community-grid-gap: var(--space-4);
 }
 
-.zlb-community-grid {
+.w-community-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--zlb-community-grid-gap);
+  gap: var(--w-community-grid-gap);
   align-items: start;
 }
 
-.zlb-community-grid--category-expander,
-.zlb-community-grid--forum {
+.w-community-grid--category-expander,
+.w-community-grid--forum {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
   @include viewport.from(lg) {
@@ -20,7 +20,7 @@
   }
 }
 
-.zlb-community-grid--dashboard {
+.w-community-grid--dashboard {
   @include viewport.from(lg) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

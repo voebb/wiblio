@@ -1,3 +1,10 @@
 body {
   background-image: none !important;
 }
+
+.w-hide-about {
+  .sidebar-section-link-wrapper[data-list-item-name="about"],
+  .body-page .nav-item-about {
+    display: none;
+  }
+}

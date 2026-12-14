@@ -17,10 +17,10 @@ export default class ZlbCommunityWelcomeRoute extends DiscourseRoute {
   }
 
   activate() {
-    document.body.classList.add("zlb-community-welcome");
+    document.body.classList.add("w-community-welcome");
   }
 
   deactivate() {
-    document.body.classList.remove("zlb-community-welcome");
+    document.body.classList.remove("w-community-welcome");
   }
 }

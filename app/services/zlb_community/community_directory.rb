@@ -26,7 +26,7 @@ module ::ZlbCommunity
           .where("categories.id > ?", after_id.to_i)
           .find_each(batch_size: 100)
           .lazy
-          .select { |category| community_access?(@guardian, category) }
+          .select { |category| CommunityAccess.can_view?(@guardian, category) }
           .first(limit + 1)
 
       page = visible.first(limit)
@@ -49,7 +49,7 @@ module ::ZlbCommunity
       {
         category_id: community.id,
         username: subject.user.username,
-        community_access: community_access?(subject, community),
+        community_access: CommunityAccess.can_view?(subject, community),
         categories:
           [community, *visible_subcategories(community)].map do |category|
             can_view = subject.can_see_category?(category)
@@ -87,12 +87,8 @@ module ::ZlbCommunity
 
     def find_community(category_id)
       category = communities.find_by(id: category_id)
-      raise Discourse::NotFound unless category && community_access?(@guardian, category)
+      raise Discourse::NotFound unless category && CommunityAccess.can_view?(@guardian, category)
       category
-    end
-
-    def community_access?(guardian, category)
-      guardian.can_see_category?(category) && CommunityAccess.eligible?(guardian:, category:)
     end
 
     def visible_subcategories(community)

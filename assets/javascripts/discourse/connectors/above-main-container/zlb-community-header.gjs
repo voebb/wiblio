@@ -51,7 +51,7 @@ export default class HeaderOutlet extends Component {
   }
 
   <template>
-    <div class="above-main-container-outlet zlb-community-margin--end">
+    <div class="above-main-container-outlet w-community-margin--end">
       <Header @title={{this.title}} @subtitle={{this.subtitle}} />
     </div>
   </template>

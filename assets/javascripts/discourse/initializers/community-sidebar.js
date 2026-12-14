@@ -75,7 +75,7 @@ export default {
           !!communityCategoryService?.communityCategoryId;
 
         document.body.classList.toggle(
-          "zlb-community-sidebar-restricted",
+          "w-community-sidebar-restricted",
           hasCommunityCategory
         );
       }
@@ -130,16 +130,16 @@ export default {
             }
           };
 
-          const CommunityMembersLink = class extends CommunityLink {
+          const CommunityMembersLink = class extends BaseCustomSidebarSectionLink {
             name = "community-members";
+            prefixType = "icon";
             route = "group.index";
             title = i18n("zlb_community.sidebar.members");
             text = i18n("zlb_community.sidebar.members");
             prefixValue = "user-group";
 
-            get model() {
-              const category = communityCategoryService.communityCategory;
-              return category?.community_group?.name;
+            get models() {
+              return [communityCategoryService.communityGroupName];
             }
 
             get currentWhen() {
@@ -156,10 +156,10 @@ export default {
             }
 
             get links() {
-              const links = [
-                new CommunityDashboardLink(),
-                new CommunityMembersLink(),
-              ];
+              const links = [new CommunityDashboardLink()];
+              if (communityCategoryService.communityGroupName) {
+                links.push(new CommunityMembersLink());
+              }
               const currentUser = api.getCurrentUser();
               if (
                 enableReview(
@@ -256,7 +256,7 @@ export default {
                   const title = `
                     <picture>
                       <source srcset="${siteSettings.logo_small_dark}" media="${media}" />
-                      <img src="${siteSettings.logo_small}" width="16" height="16" alt="Site logo" class="zlb-community-sidebar__logo" />
+                      <img src="${siteSettings.logo_small}" width="16" height="16" alt="Site logo" class="w-community-sidebar__logo" />
                     </picture>
                     ${navCategory.displayName}
                   `;

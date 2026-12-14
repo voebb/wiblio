@@ -40,20 +40,24 @@ module ::ZlbCommunity
       serialize_data(@category_definition_topic_list, TopicListSerializer, root: "topic_list")
     end
 
-    def serialize_subcategories
-      subcategories =
-        Category
-          .secured(guardian)
-          .where(parent_category: @category)
-          .order(post_count: :desc, id: :asc)
-          .limit(9)
-      serialize_data(subcategories, CategorySerializer)
+    def serialize_subcategories(counts)
+      children = Category.secured(guardian).where(parent_category: @category)
+      ids =
+        children
+          .pluck(:id)
+          .sort_by { |id| [-counts.fetch(id, 0), id] }
+          .first(CategoryExtension::SUBCATEGORY_LIMIT)
+      serialize_data(children.in_order_of(:id, ids), CategorySerializer)
     end
 
     def index_data
+      cover = "/zlb-community/c/#{@category.id}/cover.jpg" if CommunityCover.exists?(@category)
+      counts = CategoryPostCounts.for(category: @category, guardian:)
       {
         community: {
+          can_manage: CommunityAccess.can_manage_category?(guardian, @category),
           name: @group.name_full_preferred,
+          group_name: @group.name,
           description:
             PrettyText.excerpt(
               @group.bio_cooked,
@@ -67,10 +71,11 @@ module ::ZlbCommunity
             id: @category.id,
             slug: @category.slug,
           },
-          background_image_url: @category.uploaded_background&.url,
-          background_image_dark_url: @category.uploaded_background_dark&.url,
+          background_image_url: cover || @category.uploaded_background&.url,
+          background_image_dark_url: cover || @category.uploaded_background_dark&.url,
         },
-        subcategories: serialize_subcategories(),
+        subcategories: serialize_subcategories(counts),
+        post_counts: counts,
         pinned_topic_list: serialize_category_definition_topic_list(),
       }
     end

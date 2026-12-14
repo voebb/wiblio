@@ -1,9 +1,18 @@
 # frozen_string_literal: true
 
 ::ZlbCommunity::Engine.routes.draw do
+  get "/c/:category_id/management" => "management#show"
+  post "/c/:category_id/management/category" => "management#category"
+  post "/c/:category_id/management/cover" => "management#cover"
+  post "/c/:category_id/management/membership" => "management#membership"
+  get "/c/:category_id/cover" => "management#image"
+  post "/invitations/:category_id" => "community_invitations#respond"
+  get "/posts/:post_id/moderation" => "community_posts#show"
+  post "/posts/:post_id/moderation" => "community_posts#update"
   get "/new-community" => "provisioning#new"
   post "/new-community" => "provisioning#create", :defaults => { format: :json }
   get "/c/:category_id/dashboard" => "dashboard#index"
+  get "/c/:category_id/post-counts" => "category_post_counts#index", :defaults => { format: :json }
   get "/c/:category_id/welcome" => "welcome#show"
   get "/c/:category_id/calendar" => "calendar#index"
   get "/c/:category_id/event/:event_id/lobby" => "welcome#lobby"

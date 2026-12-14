@@ -134,7 +134,7 @@ export default class LobbyHeader extends Component {
 
   <template>
     <header
-      class="zlb-community-lobby-header"
+      class="w-community-lobby-header"
       {{didInsert this.setup}}
       {{willDestroy this.teardown}}
       {{didUpdate
@@ -144,19 +144,20 @@ export default class LobbyHeader extends Component {
       }}
       ...attributes
     >
-      <h1 class="zlb-community-lobby-header__title">
+      <h1 class="w-community-lobby-header__title">
         {{i18n "zlb_community.lobby_header.title"}}
       </h1>
       {{#if @title}}
         <h2
-          class="zlb-community-highlighted-title zlb-community-lobby-header__subtitle qa-lobby-header-subtitle"
+          class="w-community-highlighted-title w-community-lobby-header__subtitle qa-lobby-header-subtitle"
         >{{@title}}</h2>
       {{/if}}
       <DButton
         @action={{this.leaveLobby}}
-        @icon="door-open"
-        @translatedAriaLabel="Exit lobby"
-        class="btn-icon btn-transparent no-text btn-large qa-lobby-back-to-event zlb-community-lobby-header__button"
+        @icon="xmark"
+        @ariaLabel="zlb_community.chat.leave.title"
+        @title="zlb_community.chat.leave.title"
+        class="btn-icon btn-transparent no-text btn-large qa-lobby-back-to-event w-community-lobby-header__button"
       />
       <LobbyUserList
         @users={{this.onlineMembers}}

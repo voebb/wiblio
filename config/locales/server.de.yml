@@ -3,8 +3,11 @@ de:
     errors:
       models:
         category:
+          community_subcategory_limit: "Pro Community sind höchstens %{limit} Unterkategorien erlaubt. Die private Moderationskategorie zählt mit."
           community_group_id_taken: "Die Community Gruppe %{group_name} ist bereits der Kategorie %{category_name} zugeordnet. Eine Gruppe kann nur einer Community zugeordnet sein."
   site_settings:
+    wiblio_hide_about_page: "Deaktiviert die Seite „Über uns“ und die zugehörige JSON-Ausgabe mit Mitgliederstatistiken und Teamlisten für alle."
+    wiblio_admin_assistant_enabled: "Aktiviert den Wiblio-Admin-Assistenten für Website-Administratoren."
     zlb_community_creation_allowed_groups: "Gruppen, die neue Wiblio-Communitys anlegen dürfen. Administratoren der Website haben ebenfalls Zugriff."
   mcp:
     oauth:
@@ -16,6 +19,17 @@ de:
         mcp_wiblio_moderation_write: "Offene Prüffälle in Wiblio-Communitys übernehmen und entscheiden"
         mcp_wiblio_audit_read: "MCP-Aktivität der Website einsehen"
   zlb_community:
+    membership:
+      invite: "lädt dich in die Community „%{community}“ ein. Öffne Wiblio erneut, um zu antworten."
+      removed: "hat deine Mitgliedschaft in „%{community}“ beendet."
+      remove: "wurde aus „%{community}“ entfernt."
+      ban: "wurde für „%{community}“ gesperrt. Bitte in der Community-Verwaltung prüfen."
+    admin_assistant:
+      not_allowed: "Diese Funktion steht Website-Administratoren im privaten Gespräch mit dem Wiblio-Admin-Assistenten zur Verfügung."
+      tools:
+        wiblio_list_communities: "Wiblio-Communitys auflisten"
+        wiblio_check_community_access: "Community-Zugang prüfen"
+        wiblio_preview_community: "Community-Anlage als Vorschau anzeigen"
     mcp:
       not_found: "Diese Community, dieses Thema, dieser Beitrag oder dieses Konto ist nicht verfügbar."
       assignment_changed: "Die Zuweisung hat sich geändert. Lies die aktuelle Zuweisung und versuche es erneut."

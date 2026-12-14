@@ -2,6 +2,7 @@ import { click, settled, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import sinon from "sinon";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
+import CategoryCounts from "../discourse/components/category-counts";
 
 acceptance("ZLB Community | Dashboard", function (needs) {
   needs.user();
@@ -14,7 +15,13 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     categories: [
       { id: 7, name: "Test Community", slug: "test-community" },
       { id: 8, name: "Second Community", slug: "second-community" },
-      { id: 10, name: "Discussion", slug: "discussion", parent_category_id: 7 },
+      {
+        id: 10,
+        name: "Discussion",
+        slug: "discussion",
+        parent_category_id: 7,
+        post_count: 4,
+      },
     ],
   });
   needs.pretender((server, helper) => {
@@ -63,6 +70,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
           category: { id: 7, slug: "test-community" },
         },
         subcategories: [{ id: 10 }],
+        post_counts: { 10: 5 },
         pinned_topic_list: {
           topic_list: {
             topics: [
@@ -137,8 +145,30 @@ acceptance("ZLB Community | Dashboard", function (needs) {
       );
   });
 
+  test("links to sections without showing activity or fetching document counts", async function (assert) {
+    const counts = sinon.stub().resolves({});
+    sinon
+      .stub(CategoryCounts.prototype, "office")
+      .get(() => ({ available: true, counts }));
+
+    await visit("/zlb-community/c/7/dashboard");
+    assert
+      .dom(".qa-dashboard-forum .w-community-category-button")
+      .hasText("Discussion")
+      .hasAttribute("href", /\/discussion\/10$/);
+    const activity = ".qa-dashboard-forum .w-community-category-box__activity";
+    assert.dom(activity).doesNotExist();
+
+    this.container.lookup("service:app-events").trigger("post:created", {
+      category_id: 10,
+    });
+    await settled();
+    assert.dom(activity).doesNotExist();
+    assert.true(counts.notCalled);
+  });
+
   test("shows the heading when the selected filter has topics", async function (assert) {
-    const heading = ".zlb-community-dashboard-topic-list__heading";
+    const heading = ".w-community-dashboard-topic-list__heading";
     await visit("/zlb-community/c/7/dashboard");
 
     assert
@@ -166,11 +196,11 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     await visit("/zlb-community/c/7/dashboard");
 
     assert
-      .dom(".qa-dashboard-forum > .zlb-community-card__link")
+      .dom(".qa-dashboard-forum > .w-community-card__link")
       .hasAttribute("href", "/c/test-community/7", "the card opens the forum")
       .hasAttribute("aria-label", "Forum", "the forum link has a label");
     assert
-      .dom(".qa-dashboard-forum a.zlb-community-category-button")
+      .dom(".qa-dashboard-forum a.w-community-category-button")
       .hasAttribute(
         "href",
         "/c/test-community/discussion/10",
@@ -178,7 +208,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
       );
     assert
       .dom(
-        ".zlb-community-upcoming-events .zlb-community-card > .zlb-community-card__link"
+        ".w-community-upcoming-events .w-community-card > .w-community-card__link"
       )
       .hasAttribute(
         "href",
@@ -187,7 +217,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
       )
       .hasAttribute("aria-label", "Calendar", "the calendar link has a label");
     assert
-      .dom(".zlb-community-upcoming-events-list a")
+      .dom(".w-community-upcoming-events-list a")
       .hasAttribute(
         "href",
         "/t/game-night/44/1",
@@ -204,14 +234,12 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     fetch.onSecondCall().resolves([]);
     try {
       await visit("/zlb-community/c/7/dashboard");
-      assert.dom(".zlb-community-upcoming-events [role='alert']").exists();
-      assert.dom(".zlb-community-no-upcoming-events").doesNotExist();
+      assert.dom(".w-community-upcoming-events [role='alert']").exists();
+      assert.dom(".w-community-no-upcoming-events").doesNotExist();
 
-      await click(".zlb-community-upcoming-events .retry-events");
-      assert
-        .dom(".zlb-community-upcoming-events [role='alert']")
-        .doesNotExist();
-      assert.dom(".zlb-community-no-upcoming-events").exists();
+      await click(".w-community-upcoming-events .retry-events");
+      assert.dom(".w-community-upcoming-events [role='alert']").doesNotExist();
+      assert.dom(".w-community-no-upcoming-events").exists();
       assert.strictEqual(fetch.callCount, 2);
     } finally {
       fetch.restore();
@@ -233,10 +261,8 @@ acceptance("ZLB Community | Dashboard", function (needs) {
       await settled();
 
       assert.strictEqual(fetch.callCount, 2);
-      assert
-        .dom(".zlb-community-upcoming-events [role='alert']")
-        .doesNotExist();
-      assert.dom(".zlb-community-no-upcoming-events").exists();
+      assert.dom(".w-community-upcoming-events [role='alert']").doesNotExist();
+      assert.dom(".w-community-no-upcoming-events").exists();
     } finally {
       fetch.restore();
     }
@@ -257,8 +283,8 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     await visit("/zlb-community/c/7/dashboard");
     await visit("/zlb-community/c/8/dashboard");
 
-    assert.dom(".zlb-community-upcoming-events-list a").doesNotExist();
-    assert.dom(".zlb-community-no-upcoming-events").exists();
+    assert.dom(".w-community-upcoming-events-list a").doesNotExist();
+    assert.dom(".w-community-no-upcoming-events").exists();
     assert.strictEqual(search.searchContext?.id, 8);
     assert.strictEqual(search.searchContext?.category?.id, 8);
   });

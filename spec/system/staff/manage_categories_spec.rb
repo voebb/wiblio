@@ -12,6 +12,17 @@ describe "Manage categories" do
 
     before { SiteSetting.enable_simplified_category_creation = true }
 
+    def saved_category(name)
+      # Core redirects to the category after creation, older versions open its editor.
+      category = nil
+      try_until_success do
+        category = Category.find_by(name: name)
+        expect(category).to be_present
+        expect([category.url, "/c/#{category.slug}/edit/general"]).to include(page.current_path)
+      end
+      category
+    end
+
     it "does not show a community group setting on the category form" do
       category_page.visit_new_category
       click_button("Discussion")
@@ -26,9 +37,7 @@ describe "Manage categories" do
 
       category_page.save_settings
 
-      expect(page).to have_current_path("/c/some-category/edit/general")
-
-      category = Category.find_by(name: "Some Category")
+      category = saved_category("Some Category")
       expect(category.custom_fields).to eq({})
     end
 
@@ -58,23 +67,19 @@ describe "Manage categories" do
         form.field("slug").fill_in("knit-category") # bug in Discourse main
         category_page.save_settings
 
-        expect(page).to have_current_path("/c/knit-category/edit/general")
-
-        category = Category.find_by(name: "Knit Category")
+        category = saved_category("Knit Category")
         expect(category.custom_fields).to eq(
           { "zlb_community_community_group_id" => knitters_group.id },
         )
         expect(category.community_group).to eq(knitters_group)
 
-        # Edit the category
-
         # Field is pre-filled in the edit form
-        find(".edit-category-settings a").click
+        category_page.visit_settings(category)
         expect(community_group_chooser).to have_selected_value(knitters_group.id)
 
         # Can be unset again
         community_group_chooser.clear
-        community_group_chooser.send_keys(:escape) # to unfocus the field
+        community_group_chooser.collapse_with_escape
         expect(community_group_chooser).to have_no_selection
         category_page.save_settings
 

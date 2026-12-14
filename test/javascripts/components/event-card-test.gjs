@@ -34,7 +34,7 @@ module("ZLB Community | Component | event-card", function (hooks) {
     await render(<template><EventCard @event={{event}} /></template>);
 
     assert
-      .dom(".zlb-community-card--event__title")
+      .dom(".w-community-card--event__title")
       .hasText("My Event", "displays the title");
 
     assert
@@ -45,7 +45,7 @@ module("ZLB Community | Component | event-card", function (hooks) {
       );
 
     assert
-      .dom(".zlb-community-card__button")
+      .dom(".w-community-card__button")
       .doesNotExist("doesn't show the chat join button");
   });
 
@@ -65,7 +65,7 @@ module("ZLB Community | Component | event-card", function (hooks) {
         "displays the event datetime"
       );
     assert
-      .dom(".zlb-community-card__button")
+      .dom(".w-community-card__button")
       .doesNotExist("doesn't show the chat join button");
   });
 
@@ -87,7 +87,7 @@ module("ZLB Community | Component | event-card", function (hooks) {
     await render(<template><EventCard @event={{event}} /></template>);
 
     assert
-      .dom(".zlb-community-card__button")
+      .dom(".w-community-card__button")
       .hasText("Go to Lobby", "displays the chat join button");
     assert
       .dom(".qa-go-to-lobby")
@@ -112,7 +112,7 @@ module("ZLB Community | Component | event-card", function (hooks) {
     await render(<template><EventCard @event={{event}} /></template>);
 
     assert
-      .dom(".zlb-community-card__button")
+      .dom(".w-community-card__button")
       .doesNotExist("doesn't show the chat join button");
   });
 
@@ -144,7 +144,7 @@ module("ZLB Community | Component | event-card", function (hooks) {
     await render(<template><EventCard @event={{event}} /></template>);
 
     assert
-      .dom(".zlb-community-card__button")
+      .dom(".w-community-card__button")
       .hasText("Go to Lobby", "displays the chat join button");
     assert
       .dom(".qa-go-to-lobby")

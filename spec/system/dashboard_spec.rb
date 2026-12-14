@@ -128,7 +128,7 @@ RSpec.describe "Community Dashboard" do
       expect(page).not_to have_css(".qa-dashboard-pinned-topic .category")
 
       # Events
-      expect(page).to have_no_css(".zlb-community-upcoming-events", text: "Events")
+      expect(page).to have_no_css(".w-community-upcoming-events", text: "Events")
 
       # Topic list
       expect(page).to have_css(".qa-dashboard-topic-list-filter-latest", text: "Latest")
@@ -234,6 +234,12 @@ RSpec.describe "Community Dashboard" do
       include_examples "redirects to community dashboard"
       include_examples "sets the dashboard category as the search context"
 
+      it "hides community management from ordinary members" do
+        visit "/zlb-community/c/#{category.id}/dashboard"
+        expect(page).to have_css(".qa-header-title")
+        expect(page).to have_no_css(".w-manage-community")
+      end
+
       context "when the user is a category moderator" do
         fab!(:moderation_group, :group)
         let(:category_moderation_group) do
@@ -251,6 +257,14 @@ RSpec.describe "Community Dashboard" do
 
         context "when the site enables category moderation" do
           before { SiteSetting.enable_category_group_moderation = true }
+
+          it "opens community management from the dashboard header only" do
+            moderation_group.add(user)
+            visit "/zlb-community/c/#{category.id}/dashboard"
+            expect(page).to have_css(".w-manage-community", count: 1)
+            find(".w-community-header--dashboard .w-manage-community").click
+            expect(page).to have_css(".w-manager #zlb-category-name")
+          end
 
           it "does not show the review nav item" do
             moderation_group.add(user)
@@ -308,8 +322,8 @@ RSpec.describe "Community Dashboard" do
         end
 
         it "opens the topic composer when the create topic button is clicked" do
-          if Discourse.plugins_by_name.key?("zlb-topic-type-selection")
-            SiteSetting.zlb_topic_type_selection_enabled = false
+          if Discourse.plugins_by_name.key?("wiblio-topic-type-selection")
+            SiteSetting.wiblio_topic_type_selection_enabled = false
           end
 
           visit "/zlb-community/c/#{category.id}/dashboard"
@@ -321,17 +335,17 @@ RSpec.describe "Community Dashboard" do
         end
 
         it "opens the topic type selection modal when the create topic button is clicked" do
-          unless Discourse.plugins_by_name.key?("zlb-topic-type-selection")
-            skip "Requires zlb-topic-type-selection"
+          unless Discourse.plugins_by_name.key?("wiblio-topic-type-selection")
+            skip "Requires wiblio-topic-type-selection"
           end
 
-          SiteSetting.zlb_topic_type_selection_enabled = true
+          SiteSetting.wiblio_topic_type_selection_enabled = true
 
           visit "/zlb-community/c/#{category.id}/dashboard"
 
           find(".qa-dashboard-topic-list-create-topic").click
 
-          expect(page).to have_css(".zlb-topic-type-selection-modal")
+          expect(page).to have_css(".w-topic-type-selection-modal")
         end
       end
 
@@ -423,10 +437,10 @@ RSpec.describe "Community Dashboard" do
 
       it "renders the upcoming events card" do
         visit "/zlb-community/c/#{category.id}/dashboard"
-        expect(page).to have_css(".zlb-community-upcoming-events", text: "Events")
-        expect(page).to have_css(".zlb-community-upcoming-events[data-loaded='true']")
+        expect(page).to have_css(".w-community-upcoming-events", text: "Events")
+        expect(page).to have_css(".w-community-upcoming-events[data-loaded='true']")
         expect(page).to have_css(
-          ".zlb-community-no-upcoming-events",
+          ".w-community-no-upcoming-events",
           text: "At the moment there are no upcoming events planned.",
         )
       end
@@ -471,26 +485,26 @@ RSpec.describe "Community Dashboard" do
           create_event(other_category, "Game Night: Mensch ärgere Dich nicht")
 
           visit "/zlb-community/c/#{category.id}/dashboard"
-          expect(page).to have_css(".zlb-community-upcoming-events", text: "Events")
-          expect(page).to have_css(".zlb-community-upcoming-events[data-loaded='true']")
-          expect(page).to have_css(".zlb-community-upcoming-events-list li", count: 2)
+          expect(page).to have_css(".w-community-upcoming-events", text: "Events")
+          expect(page).to have_css(".w-community-upcoming-events[data-loaded='true']")
+          expect(page).to have_css(".w-community-upcoming-events-list li", count: 2)
           # ongoing event
           expect(page).to have_css(
-            ".zlb-community-upcoming-events-list li a",
+            ".w-community-upcoming-events-list li a",
             text: "Book Discussion for newcomers",
           )
           # upcoming event
           expect(page).to have_css(
-            ".zlb-community-upcoming-events-list li a",
+            ".w-community-upcoming-events-list li a",
             text: "Let's watch Tausendschönchen",
           )
           # non community event
           expect(page).to have_no_css(
-            ".zlb-community-upcoming-events-list li a",
+            ".w-community-upcoming-events-list li a",
             text: "Game Night: Mensch ärgere Dich nicht",
           )
 
-          within(".zlb-community-upcoming-events-list") do
+          within(".w-community-upcoming-events-list") do
             click_link "Book Discussion for newcomers", exact: true
           end
 

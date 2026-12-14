@@ -87,7 +87,7 @@ export default class DashboardUpcomingEvents extends Component {
   <template>
     {{#if this.isAvailable}}
       <section
-        class="zlb-community-upcoming-events"
+        class="w-community-upcoming-events"
         data-loaded={{unless this.eventList.loading "true"}}
         {{didInsert this.loadEvents}}
         {{didUpdate this.loadEvents this.communityCategoryId @events}}
@@ -110,7 +110,7 @@ export default class DashboardUpcomingEvents extends Component {
                   @label="zlb_community.dashboard.upcoming_events.retry"
                 />
               {{else if this.eventList.events.length}}
-                <ul role="list" class="zlb-community-upcoming-events-list">
+                <ul role="list" class="w-community-upcoming-events-list">
                   {{#each this.eventList.events as |event|}}
                     <li>
                       {{formatDate event.startsAt}}
@@ -122,7 +122,7 @@ export default class DashboardUpcomingEvents extends Component {
                   {{/each}}
                 </ul>
               {{else}}
-                <p class="zlb-community-no-upcoming-events">{{i18n
+                <p class="w-community-no-upcoming-events">{{i18n
                     "zlb_community.dashboard.upcoming_events.no_events"
                   }}</p>
               {{/if}}

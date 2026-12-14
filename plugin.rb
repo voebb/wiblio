@@ -31,12 +31,23 @@ require_relative "lib/zlb_community/engine"
 
 after_initialize do
   ZlbCommunity::McpTools.register(self) if respond_to?(:register_mcp_tool)
+  ZlbCommunity::AdminAssistant.register(self) if defined?(DiscourseAi::Agents::AdminAssistant)
 
   # Code which should run after Rails has finished booting
   register_category_custom_field_type(ZlbCommunity::COMMUNITY_GROUP_ID, :integer)
   register_preloaded_category_custom_fields(ZlbCommunity::COMMUNITY_GROUP_ID)
 
+  ZlbCommunity::CommunityManagement::LEGACY_ICONS.each { |icon| register_svg_icon icon }
+
   reloadable_patch do
+    Guardian.prepend(ZlbCommunity::CommunityPostPermissions)
+    Guardian.prepend(ZlbCommunity::CommunityGroupVisibility)
+    GroupManager.prepend(ZlbCommunity::CommunityJoinGuard)
+    GroupUser.include(ZlbCommunity::CommunityJoinValidation)
+    GroupOwnerManager.prepend(ZlbCommunity::CommunityOwnerGuard)
+    CategoryModerationGroup.include(ZlbCommunity::ModerationAssignment)
+    CategoryGroup.include(ZlbCommunity::CommunityGroupPermissions)
+    AboutController.include(ZlbCommunity::AboutControllerExtension)
     Category.include(ZlbCommunity::CategoryExtension)
     Group.include(ZlbCommunity::GroupExtension)
     User.include(ZlbCommunity::UserExtension)
@@ -47,6 +58,12 @@ after_initialize do
     UserOption.prepend(ZlbCommunity::UserOptionExtension)
   end
 
+  on_enabled_change { ZlbCommunity::ModeratorOwnership.sync_all! }
+
+  on(:site_setting_changed) do |name|
+    ZlbCommunity::ModeratorOwnership.sync_all! if name.to_s == "enable_category_group_moderation"
+  end
+
   on(:category_created) do |category|
     ZlbCommunity::SyncCommunityGroup.on_category_changed(category)
   end
@@ -55,7 +72,19 @@ after_initialize do
     ZlbCommunity::SyncCommunityGroup.on_category_changed(category)
   end
 
+  on(:group_updated) do |group|
+    if group.saved_change_to_grant_trust_level?
+      ZlbCommunity::ModeratorOwnership.sync_linked_group!(group.id)
+    end
+  end
+
   on(:group_destroyed) { |group| ZlbCommunity::SyncCommunityGroup.on_group_deleted(group) }
+
+  add_to_serializer(:post, :can_manage_community_post) { !!scope.wiblio_post_root(object) }
+
+  add_to_serializer(:current_user, :community_inbox) do
+    ZlbCommunity::CommunityMembership.inbox(object)
+  end
 
   add_to_serializer(:current_user, :default_community_category_id) do
     object.default_community_category&.id

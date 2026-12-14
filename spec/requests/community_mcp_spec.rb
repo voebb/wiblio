@@ -46,9 +46,11 @@ RSpec.describe "Wiblio community tools over MCP" do
   it "registers thirteen tools and leaves disclosure to MCP capabilities" do
     registered = DiscourseMcp.registry.all(:tool).map(&:identifier)
     expect(registered.grep(/^wiblio_/)).to match_array(tool_names)
-    expect(DiscourseMcp.registry.find(:tool, "wiblio_create_community").default_enabled?).to eq(
-      false,
-    )
+
+    token = token_for(manager, read_scope, write_scope)
+    request_mcp(token, "tools/list")
+    expect(response.status).to eq(200)
+    expect(response.parsed_body.dig("result", "tools").pluck("name").grep(/^wiblio_/)).to be_empty
   end
 
   it "previews and lists with a read-only token and denies a write even when confirmed" do
@@ -56,21 +58,18 @@ RSpec.describe "Wiblio community tools over MCP" do
     token = token_for(manager, read_scope)
     request_mcp(token, "tools/list")
     expect(response.status).to eq(200)
+    readable_tools = %w[
+      wiblio_check_community_access
+      wiblio_get_community
+      wiblio_list_communities
+      wiblio_preview_community
+    ]
+    if defined?(DiscourseAssign::McpTopicAssignments)
+      readable_tools << "wiblio_list_community_assignments"
+    end
     expect(
       response.parsed_body.dig("result", "tools").pluck("name").grep(/^wiblio_/),
-    ).to match_array(
-      tool_names -
-        %w[
-          wiblio_create_community
-          wiblio_set_community_assignment
-          wiblio_set_community_membership
-          wiblio_list_community_reviewables
-          wiblio_resolve_community_reviewable
-          wiblio_set_community_review_claim
-          wiblio_list_mcp_activity
-          wiblio_find_site_settings
-        ],
-    )
+    ).to match_array(readable_tools)
 
     expect do
       call_tool(token, "wiblio_preview_community", name: "MCP Lesekreis")
@@ -115,7 +114,8 @@ RSpec.describe "Wiblio community tools over MCP" do
     expect(manager.reload).to have_attributes(admin: false, moderator: false)
   end
 
-  it "lists active assignments with a read-only token and applies native Assign visibility" do
+  it "lists active assignments with a read-only token and applies native Assign visibility",
+     if: defined?(DiscourseAssign::McpTopicAssignments) do
     expose_tools
     SiteSetting.assigns_public = false
     SiteSetting.assign_allowed_on_groups = managers.id.to_s
@@ -158,7 +158,7 @@ RSpec.describe "Wiblio community tools over MCP" do
     expect(response.parsed_body.dig("result", "tools").pluck("name")).not_to include(name)
   end
 
-  describe "setting a community assignment" do
+  describe "setting a community assignment", if: defined?(DiscourseAssign::McpTopicAssignments) do
     let(:community) { ZlbCommunity::ProvisionCommunity.call(name: "MCP Aufgaben", user: manager) }
     let(:topic) { Fabricate(:post, topic: Fabricate(:topic, category: community)).topic }
     let(:name) { "wiblio_set_community_assignment" }

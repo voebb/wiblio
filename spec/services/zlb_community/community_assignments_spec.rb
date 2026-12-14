@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
-RSpec.describe ZlbCommunity::CommunityAssignments do
+RSpec.describe ZlbCommunity::CommunityAssignments,
+               if: defined?(DiscourseAssign::McpTopicAssignments) do
   fab!(:member, :user)
   fab!(:other, :user)
   fab!(:member_group, :group)

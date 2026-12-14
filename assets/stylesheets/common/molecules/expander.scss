@@ -1,18 +1,18 @@
-.zlb-community-expander {
+.w-community-expander {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  padding: var(--zlb-expander-padding, var(--space-4));
-  border: 1px solid var(--zlb-expander-border-color, var(--primary));
+  padding: var(--w-expander-padding, var(--space-4));
+  border: 1px solid var(--w-expander-border-color, var(--primary));
   border-radius: var(--d-border-radius);
   box-sizing: border-box;
 
   &[open] {
-    gap: var(--zlb-expander-gap, var(--space-2));
+    gap: var(--w-expander-gap, var(--space-2));
   }
 }
 
-.zlb-community-expander__summary {
+.w-community-expander__summary {
   &,
   &:first-of-type {
     display: flex;
@@ -26,24 +26,24 @@
   }
 }
 
-.zlb-community-expander__title {
-  font-size: var(--zlb-expander-title-font-size, var(--font-up-2));
-  font-weight: var(--zlb-expander-title-font-weight, 700);
+.w-community-expander__title {
+  font-size: var(--w-expander-title-font-size, var(--font-up-2));
+  font-weight: var(--w-expander-title-font-weight, 700);
   min-width: 0;
   word-break: break-all;
   hyphens: auto;
 }
 
-.zlb-community-expander__state {
+.w-community-expander__state {
   display: flex;
   align-items: center;
   flex-shrink: 0;
   gap: var(--space-2);
   margin-inline-start: auto;
-  font-weight: var(--zlb-expander-state-font-weight, 600);
+  font-weight: var(--w-expander-state-font-weight, 600);
 }
 
-.zlb-community-expander__state--expanded {
+.w-community-expander__state--expanded {
   display: none;
 
   [open] > summary > & {
@@ -51,25 +51,25 @@
   }
 }
 
-.zlb-community-expander__state--collapsed {
+.w-community-expander__state--collapsed {
   [open] > summary > & {
     display: none;
   }
 }
 
-.zlb-community-expander--user-list {
+.w-community-expander--user-list {
   background-color: var(
-    --zlb-expander-user-list-background-color,
+    --w-expander-user-list-background-color,
     var(--primary-low)
   );
   border: 0;
   border-radius: 0;
 
-  .zlb-community-expander__summary {
+  .w-community-expander__summary {
     grid-row: 2 / 3;
   }
 
-  .zlb-community-expander__content {
+  .w-community-expander__content {
     grid-row: 1 / 2;
   }
 }

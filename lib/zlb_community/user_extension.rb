@@ -9,7 +9,17 @@ module ZlbCommunity
     def default_community_category
       return if admin? || moderator?
 
-      groups.joins(:community_category).first&.community_category
+      guardian = Guardian.new(self)
+      ids = CategoryCommunityGroup.where(group_id: groups.select(:id)).select(:category_id)
+      member = Category.secured(guardian).where(id: ids).order(:id).first
+      return member if member || !SiteSetting.enable_category_group_moderation?
+
+      Category
+        .secured(guardian)
+        .where(id: guardian.moderated_category_ids.to_a)
+        .where(id: CategoryCommunityGroup.select(:category_id))
+        .order(:id)
+        .first
     end
   end
 end

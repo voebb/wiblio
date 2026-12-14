@@ -6,7 +6,7 @@ import { eq } from "discourse/truth-helpers";
 
 const CategoryIcon = <template>
   <span
-    class="zlb-community-category-icon zlb-community-category-icon--{{@category.style_type}}"
+    class="w-community-category-icon w-community-category-icon--{{@category.style_type}}"
     style={{categoryVariables @category}}
     aria-hidden="true"
     ...attributes
