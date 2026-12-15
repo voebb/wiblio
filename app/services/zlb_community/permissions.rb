@@ -15,6 +15,13 @@ module ::ZlbCommunity
       end
     end
 
+    def self.office_available?
+      Discourse.plugins_by_name["discourse-nextcloud-office"]&.enabled? &&
+        defined?(::DiscourseNextcloudOffice::CloudActionPolicy) &&
+        defined?(::DiscourseNextcloudOffice::Configuration) &&
+        ::DiscourseNextcloudOffice::Configuration.current.ready?
+    end
+
     def initialize(guardian)
       @guardian = guardian
     end
@@ -201,21 +208,16 @@ module ::ZlbCommunity
     end
 
     def modify_office_post?(post, root)
-      unless active_account? && Discourse.plugins_by_name["discourse-nextcloud-office"]&.enabled?
-        return false
-      end
-      unless defined?(::DiscourseNextcloudOffice::CloudActionPolicy) &&
-               defined?(::DiscourseNextcloudOffice::Configuration) && root.community_group &&
+      unless active_account? && self.class.office_available? && root.community_group &&
                CommunityAccess.contains_category?(root, post.topic&.category)
         return false
       end
       # A child-only moderator may edit this post without being a member
       # of the parent community. Office owns the actual edit decision.
-      ::DiscourseNextcloudOffice::Configuration.current.ready? &&
-        ::DiscourseNextcloudOffice::CloudActionPolicy.new(
-          @guardian.user,
-          guardian: @guardian,
-        ).can_modify_post?(post)
+      ::DiscourseNextcloudOffice::CloudActionPolicy.new(
+        @guardian.user,
+        guardian: @guardian,
+      ).can_modify_post?(post)
     end
 
     def edit?(category, root)

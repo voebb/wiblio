@@ -20,4 +20,10 @@
   get "/c/:category_id/event/:event_id/lobby" => "welcome#lobby"
 end
 
-Discourse::Application.routes.draw { mount ZlbCommunity::Engine, at: "zlb-community" }
+Discourse::Application.routes.draw do
+  mount ZlbCommunity::Engine, at: "zlb-community"
+  scope "/admin/plugins/wiblio", constraints: AdminConstraint.new do
+    get "/permissions" => "zlb_community/permissions#show"
+    post "/permissions" => "zlb_community/permissions#check", :defaults => { format: :json }
+  end
+end

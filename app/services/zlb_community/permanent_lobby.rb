@@ -36,11 +36,14 @@ module ::ZlbCommunity
         Discourse.plugins_by_name.key?(ZlbCommunity::EVENTS_PLUGIN)
     end
 
+    def self.available?
+      plugins_available? && Discourse.plugins_by_name[ZlbCommunity::EVENTS_PLUGIN].enabled? &&
+        SiteSetting.chat_enabled && SiteSetting.discourse_post_event_enabled
+    end
+
     def self.visible_id(category, guardian)
       id = configured_id(category)
-      return unless id && plugins_available?
-      return unless Discourse.plugins_by_name[ZlbCommunity::EVENTS_PLUGIN].enabled?
-      return unless SiteSetting.chat_enabled && SiteSetting.discourse_post_event_enabled
+      return unless id && available?
       return unless CommunityAccess.can_view?(guardian, category)
       unless guardian.is_admin? || guardian.user.in_any_groups?([category.community_group.id])
         return

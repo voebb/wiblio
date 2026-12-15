@@ -151,6 +151,23 @@ The Office check is local. It does not contact Nextcloud, verify a share,
 or grant an MCP client permission to edit files. Invitations still require
 a request from the acting account and are subject to rate limits.
 
+### Inspect permissions as an administrator
+
+Open **Admin → Plugins → Wiblio → Check permissions** at
+`/admin/plugins/wiblio/permissions`. Choose the account, community and
+action. For local checks, select the category. A post, topic or pending
+review requires its internal ID. A post number within a topic is not a
+post ID. The inspector uses the existing permission registry and the
+same visible community and post scopes as MCP.
+
+The result includes a management link and guidance on what to check.
+No memberships, settings or claims change. The inspection never opens a
+Nextcloud document or issues a QR invitation. An allowed action can
+still have additional input, quota or version checks when it runs.
+Only site admins can request this page or its data. A change to any
+selection clears the previous result.
+
+
 ### Review queues and assignments
 
 The community sidebar lists categories with a direct moderation assignment.

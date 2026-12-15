@@ -120,6 +120,27 @@ module ::ZlbCommunity
       [community, *visible_subcategories(community).reject(&:category_community_group)]
     end
 
+    def subject_guardian(username)
+      actor = @guardian.user
+      return @guardian if username.nil? || actor.username.casecmp?(username)
+
+      raise Discourse::InvalidAccess unless @guardian.is_admin?
+      subject = User.find_by(username_lower: username.downcase)
+      raise Discourse::NotFound unless subject
+
+      Guardian.new(subject)
+    end
+
+    def visible_topics(ids)
+      @guardian.visible_topic_scope(Topic.listable_topics.where(category_id: ids))
+    end
+
+    def visible_post(ids, post_id)
+      # Direct post lookup includes readable unlisted topics.
+      posts = Post.where(topic_id: visible_topics(ids).select(:id))
+      @guardian.filter_visible_posts(posts).find_by(id: post_id) || raise(Discourse::NotFound)
+    end
+
     private
 
     # Restrict lookup to the caller's visible community before evaluating the
@@ -128,11 +149,7 @@ module ::ZlbCommunity
       raise Discourse::NotFound unless post_id.is_a?(Integer) && post_id.positive?
       root = categories.first
       ids = categories.filter_map { |c| c.id if c == root || !c.category_community_group }
-      # A specific post ID is a direct lookup, including readable unlisted topics.
-      topics = @guardian.visible_topic_scope(Topic.listable_topics.where(category_id: ids))
-      posts = Post.where(topic_id: topics.select(:id))
-      post = @guardian.filter_visible_posts(posts).find_by(id: post_id)
-      raise Discourse::NotFound unless post
+      post = visible_post(ids, post_id)
 
       {
         post_id: post.id,
@@ -153,17 +170,6 @@ module ::ZlbCommunity
         .preload(:category_community_group)
         .order(:id)
         .select { |category| @guardian.can_see_category?(category) }
-    end
-
-    def subject_guardian(username)
-      actor = @guardian.user
-      return @guardian if username.nil? || actor.username.casecmp?(username)
-
-      raise Discourse::InvalidAccess unless @guardian.is_admin?
-      subject = User.find_by(username_lower: username.downcase)
-      raise Discourse::NotFound unless subject
-
-      Guardian.new(subject)
     end
 
     def category_data(category)
