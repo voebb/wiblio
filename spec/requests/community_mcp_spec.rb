@@ -619,5 +619,96 @@ RSpec.describe "Wiblio community tools over MCP" do
       member.update!(trust_level: TrustLevel[4])
       expect(check_access(member).fetch(root.id).fetch("can_moderate")).to eq(true)
     end
+
+    let(:check_tool) { "wiblio_check_community_access" }
+
+    def compare_dashboard(user, manage:)
+      call_tool(token_for(user, read_scope), check_tool, category_id: root.id)
+      report = result
+      expect(report).to include("community_access" => true, "can_manage" => manage)
+      expect(report).not_to have_key("post")
+      root_row = report.fetch("categories").find { |row| row.fetch("category_id") == root.id }
+      expect(root_row).to include("can_moderate" => true, "can_edit" => manage)
+      sign_in(user)
+      get "#{url}/dashboard.json"
+      expect(response.parsed_body.fetch("community").fetch("can_manage")).to eq(
+        report.fetch("can_manage"),
+      )
+    end
+
+    it "agrees with the dashboard for the root moderator" do
+      mods.add(member)
+      compare_dashboard(member, manage: true)
+    end
+
+    it "keeps site moderation separate from the dashboard's management right" do
+      members.add(moderator)
+      compare_dashboard(moderator, manage: false)
+    end
+
+    it "keeps TL4 moderation separate from the dashboard's management right" do
+      member.update!(trust_level: TrustLevel[4])
+      compare_dashboard(member, manage: false)
+    end
+
+    it "allows a visible local post to be moderated without granting category editing" do
+      specialists.add(member)
+      token = token_for(member, read_scope)
+      call_tool(token, check_tool, category_id: root.id, post_id: child_post.id)
+      report = result
+      expect(report.fetch("can_manage")).to eq(false)
+      expect(report.fetch("categories")).to all(include("can_edit" => false))
+      expect(report.fetch("post")).to eq(
+        "post_id" => child_post.id,
+        "can_manage_community_post" => true,
+      )
+      sign_in(member)
+      get "/posts/#{child_post.id}.json"
+      expect(response.parsed_body.fetch("can_manage_community_post")).to eq(true)
+    end
+
+    it "uses the named account's permissions rather than the requesting admin's permissions" do
+      mods.add(member)
+      token = token_for(admin, read_scope)
+      call_tool(
+        token,
+        check_tool,
+        category_id: root.id,
+        username: member.username,
+        post_id: child_post.id,
+      )
+      rows = result.fetch("categories").index_by { |row| row.fetch("category_id") }
+      expect(result.fetch("can_manage")).to eq(true)
+      expect(rows.fetch(root.id).fetch("can_edit")).to eq(true)
+      expect(rows.fetch(child.id).fetch("can_edit")).to eq(false)
+      expect(result.fetch("post").fetch("can_manage_community_post")).to eq(false)
+    end
+
+    it "does not report another account or allow a token missing the read scope" do
+      call_tool(
+        token_for(member, read_scope),
+        check_tool,
+        category_id: root.id,
+        username: admin.username,
+      )
+      expect(response.status).to eq(403)
+      call_tool(token_for(admin, write_scope), check_tool, category_id: root.id)
+      expect(response.status).to eq(403)
+    end
+
+    it "hides inaccessible communities and posts outside the visible community" do
+      token = token_for(member, read_scope)
+      call_tool(token, check_tool, category_id: other.id)
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(response.body).not_to include(other.name)
+      foreign = Fabricate(:post, topic: Fabricate(:topic, category: other))
+      private_post = Fabricate(:post, topic: Fabricate(:private_message_topic, user: member))
+      child_post.update!(hidden: true)
+      [foreign, private_post, child_post].each do |post|
+        call_tool(token, check_tool, category_id: root.id, post_id: post.id)
+        expect(response.parsed_body.dig("result", "isError")).to eq(true)
+        expect(response.parsed_body.fetch("result")).not_to have_key("structuredContent")
+      end
+    end
   end
 end

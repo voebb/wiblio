@@ -177,4 +177,16 @@ RSpec.describe ZlbCommunity::AdminAssistant do
 
     expect(current_user.call(admin)[:wiblio_admin_assistant_username]).to be_nil
   end
+
+  it "reports moderation for the requested post using the member's own permissions" do
+    community.community_group.add(member)
+    message = Fabricate(:post, topic: Fabricate(:topic, category: community))
+    answer =
+      call_tool(
+        "wiblio_check_community_access",
+        { category_id: community.id, username: member.username, post_id: message.id },
+      )
+    expect(answer.fetch(:can_manage)).to eq(false)
+    expect(answer.fetch(:post)).to eq(post_id: message.id, can_manage_community_post: false)
+  end
 end

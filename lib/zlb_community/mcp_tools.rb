@@ -27,6 +27,7 @@ module ::ZlbCommunity
         can_reply: Schema::BOOLEAN,
         can_create_topic: Schema::BOOLEAN,
         can_moderate: Schema::BOOLEAN,
+        can_edit: Schema::BOOLEAN,
       ).freeze
     PLAN_SECTION =
       Schema.object(
@@ -105,11 +106,12 @@ module ::ZlbCommunity
         "wiblio_check_community_access",
         title: "Check Wiblio community access",
         description:
-          "Checks category-level visibility, reply, topic creation and moderation rights. Omit username to check yourself. Site administrators can also check another account.",
+          "Checks community management, category editing and general moderation separately. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
         input:
           Schema.object(
             required: ["category_id"],
             category_id: ID,
+            post_id: ID,
             username: Schema.string(min_length: 1, max_length: 60),
           ),
         output:
@@ -117,6 +119,9 @@ module ::ZlbCommunity
             category_id: ID,
             username: Schema::STRING,
             community_access: Schema::BOOLEAN,
+            can_manage: Schema::BOOLEAN,
+            optional: ["post"],
+            post: Schema.object(post_id: ID, can_manage_community_post: Schema::BOOLEAN),
             categories: Schema.array(items: Schema.object(**PERMISSIONS)),
           ),
       ) do |args, context|
@@ -124,6 +129,7 @@ module ::ZlbCommunity
           guardian: context.guardian,
           category_id: args.fetch("category_id"),
           username: args["username"],
+          post_id: args["post_id"],
         )
       end
 

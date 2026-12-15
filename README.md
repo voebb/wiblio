@@ -83,6 +83,36 @@ For regression checks run the request specs in
 `spec/requests/community_management_spec.rb` with the plugin loaded in
 the Discourse test environment.
 
+## Checking community permissions
+
+The plugin evaluates each action for the current Discourse guardian and a
+specific target. Assign roles with the existing group and category settings.
+The dashboard, post menu, MCP and admin assistant use the same decisions.
+
+| Action | Target | Result in `wiblio_check_community_access` |
+| --- | --- | --- |
+| `community.view` | Community | `community_access` |
+| `community.manage` | Community | `can_manage` |
+| `category.edit` | Community and category | `categories[].can_edit` |
+| `post.moderate_local` | Visible post in this community | `post.can_manage_community_post` |
+
+Pass `category_id` for the community. Add `post_id` to check a particular
+post. The response omits `post` when no ID is supplied. Only site admins can
+supply another user's `username`. Results describe the selected account,
+and the caller's own visibility still limits the lookup.
+
+For example, someone who moderates a single subcategory can have local post
+tools there while `can_manage` and `can_edit` remain false. The existing
+`can_moderate` flag describes general moderation. Never use it to authorize
+a category edit. Each write checks its own prerequisites and MCP scope.
+
+Developers can find the action definitions in
+[PermissionRegistry](app/services/zlb_community/permission_registry.rb) and
+the checks in [Permissions](app/services/zlb_community/permissions.rb).
+Add a role or target regression case in
+[the permission tests](spec/services/zlb_community/permissions_spec.rb)
+before extending a rule.
+
 ## Community administration over MCP
 
 This plugin registers community tools on Discourse's built-in MCP server

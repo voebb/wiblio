@@ -10,12 +10,13 @@ module ::ZlbCommunity
       new(guardian).details(category_id)
     end
 
-    def self.access(guardian:, category_id:, username: nil)
-      new(guardian).access(category_id, username)
+    def self.access(guardian:, category_id:, username: nil, post_id: nil)
+      new(guardian).access(category_id, username, post_id:)
     end
 
     def initialize(guardian)
       @guardian = guardian
+      @permissions = Permissions.new(guardian)
       raise Discourse::InvalidAccess unless guardian.authenticated?
     end
 
@@ -26,7 +27,7 @@ module ::ZlbCommunity
           .where("categories.id > ?", after_id.to_i)
           .find_each(batch_size: 100)
           .lazy
-          .select { |category| CommunityAccess.can_view?(@guardian, category) }
+          .select { |category| @permissions.allowed?("community.view", target: category) }
           .first(limit + 1)
 
       page = visible.first(limit)
@@ -43,22 +44,39 @@ module ::ZlbCommunity
       )
     end
 
-    def access(category_id, username)
+    def access(category_id, username, post_id: nil)
       community = find_community(category_id)
       subject = subject_guardian(username)
-      {
+      permissions = Permissions.new(subject)
+      rights = permissions.for_target(%w[community.view community.manage], target: community)
+      categories = [community, *visible_subcategories(community)]
+      # Apply Discourse's posting scopes to the visible set in two queries.
+      ids = categories.map(&:id)
+      reply_category_ids =
+        if subject.can_create_post?(nil)
+          Category.post_create_allowed(subject).where(id: ids).pluck(:id).to_set
+        else
+          Set.new
+        end
+      topic_category_ids =
+        if subject.can_create_topic?(nil)
+          Category.topic_create_allowed(subject).where(id: ids).pluck(:id).to_set
+        else
+          Set.new
+        end
+      report = {
         category_id: community.id,
         username: subject.user.username,
-        community_access: CommunityAccess.can_view?(subject, community),
+        community_access: rights.fetch("community.view"),
+        can_manage: rights.fetch("community.manage"),
         categories:
-          [community, *visible_subcategories(community)].map do |category|
+          categories.map do |category|
             can_view = subject.can_see_category?(category)
             category_data(category).merge(
               can_view: can_view,
-              can_reply:
-                can_view && subject.can_create_post?(nil) &&
-                  subject.can_post_in_category?(category),
-              can_create_topic: can_view && subject.can_create_topic_on_category?(category),
+              can_edit: permissions.allowed?("category.edit", target: category, root: community),
+              can_reply: can_view && reply_category_ids.include?(category.id),
+              can_create_topic: can_view && topic_category_ids.include?(category.id),
               can_moderate:
                 can_view &&
                   (
@@ -68,6 +86,8 @@ module ::ZlbCommunity
             )
           end,
       }
+      report[:post] = post_access(permissions, categories, post_id) if post_id
+      report
     end
 
     def member_group(category_id)
@@ -81,18 +101,38 @@ module ::ZlbCommunity
 
     private
 
+    # Restrict lookup to the caller's visible community before evaluating the
+    # subject. A linked child has its own community and must be queried there.
+    def post_access(permissions, categories, post_id)
+      raise Discourse::NotFound unless post_id.is_a?(Integer) && post_id.positive?
+      root = categories.first
+      ids = categories.filter_map { |c| c.id if c == root || !c.category_community_group }
+      topics = @guardian.discoverable_topic_scope(Topic.listable_topics.where(category_id: ids))
+      posts = Post.where(topic_id: topics.select(:id))
+      post = @guardian.filter_visible_posts(posts).find_by(id: post_id)
+      raise Discourse::NotFound unless post
+
+      { post_id: post.id, can_manage_community_post: permissions.post_root(post) == root }
+    end
+
     def communities
       Category.joins(:community_group).includes(:community_group, :category_moderation_groups)
     end
 
     def find_community(category_id)
       category = communities.find_by(id: category_id)
-      raise Discourse::NotFound unless category && CommunityAccess.can_view?(@guardian, category)
+      unless category && @permissions.allowed?("community.view", target: category)
+        raise Discourse::NotFound
+      end
       category
     end
 
     def visible_subcategories(community)
-      community.subcategories.order(:id).select { |category| @guardian.can_see_category?(category) }
+      community
+        .subcategories
+        .preload(:category_community_group)
+        .order(:id)
+        .select { |category| @guardian.can_see_category?(category) }
     end
 
     def subject_guardian(username)
