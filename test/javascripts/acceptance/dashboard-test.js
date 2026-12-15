@@ -2,7 +2,7 @@ import { click, settled, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import sinon from "sinon";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
-import CategoryCounts from "../discourse/components/category-counts";
+import CategoryCounts from "../discourse/components/category-counts.gjs";
 
 acceptance("ZLB Community | Dashboard", function (needs) {
   let canManage;
