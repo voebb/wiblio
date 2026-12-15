@@ -42,12 +42,13 @@ module ::ZlbCommunity
           "denied"
         end
 
-      if %w[category.edit community.manage].include?(rule.key)
-        reason = management_reason(subject, root, category, decision)
-        destination = %w[child_only root_required root_hidden].include?(reason) ? root : category
-        return management_link(rule, destination).merge(decision:, reason:)
-      end
-      management_link(rule, category).merge(decision:)
+      details =
+        PermissionExplanation.new(subject, permissions, root, category).details(
+          rule,
+          target,
+          decision,
+        )
+      details.merge(decision:)
     end
 
     private
@@ -135,30 +136,6 @@ module ::ZlbCommunity
         !CommunityAssignments.available?
       else
         false
-      end
-    end
-
-    # Explain a completed decision. No explanation can grant an action.
-    def management_reason(subject, root, category, decision)
-      if decision == "allowed"
-        return "administrator" if subject.is_admin?
-        return category == root ? "root_assigned" : "both_assigned"
-      end
-      return "root_hidden" unless subject.can_see_category?(root)
-      return "silenced" if subject.is_silenced?
-      unless CommunityAccess.can_manage_category?(subject, root)
-        return "child_only" if category != root && subject.is_category_group_moderator?(category)
-        return "root_required"
-      end
-      return "child_hidden" unless subject.can_see_category?(category)
-      "child_required"
-    end
-
-    def management_link(rule, category)
-      if rule.key.start_with?("members.") || rule.key == "community.view"
-        { management: "group", path: "#{Discourse.base_path}/g/#{category.community_group.name}" }
-      else
-        { management: "category", path: "#{category.slug_url_without_id}/edit" }
       end
     end
   end

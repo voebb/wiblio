@@ -64,8 +64,9 @@ RSpec.describe "Wiblio permission inspection" do
     expect(response.headers["Cache-Control"]).to include("no-store")
     expect(response.parsed_body).to eq(
       "decision" => "denied",
-      "management" => "group",
-      "path" => "#{Discourse.base_path}/g/#{members.name}",
+      "reason" => "root_required",
+      "management" => "category",
+      "path" => "#{root.slug_url_without_id}/edit",
     )
     mods.add(member)
     check("members.invite")
@@ -185,7 +186,18 @@ RSpec.describe "Wiblio permission inspection" do
         "management",
         "path",
       )
-      expect(response.parsed_body["reason"]).to be_in([nil, "root_required"])
+      if (reason = response.parsed_body["reason"])
+        %w[en de].each do |locale|
+          translations =
+            YAML.safe_load_file(
+              Rails.root.join("plugins/wiblio/config/locales/client.#{locale}.yml"),
+            )
+          expect(
+            translations.dig(locale, "admin_js", "admin", "wiblio_permissions", "reasons", reason),
+          ).to be_present,
+          reason
+        end
+      end
       expect(response.parsed_body.fetch("decision")).to be_in(%w[allowed denied disabled])
     end
   end
@@ -221,5 +233,69 @@ RSpec.describe "Wiblio permission inspection" do
     expect(item.reload).to be_pending
     check("review.decide", username: admin.username, target_id: item.id)
     expect(response.status).to eq(404)
+  end
+
+  it "explains dashboard access through membership, moderation or site staff" do
+    sign_in(admin)
+    check("community.view")
+    expect(response.parsed_body).to include(
+      "decision" => "allowed",
+      "reason" => "member",
+      "management" => "group",
+    )
+    check("community.view", username: admin.username)
+    expect(response.parsed_body).to include("decision" => "allowed", "reason" => "staff")
+    mods.add(outsider)
+    check("community.view", username: outsider.username)
+    expect(response.parsed_body).to include(
+      "decision" => "allowed",
+      "reason" => "root_assigned",
+      "management" => "category",
+    )
+    mods.remove(outsider)
+    check("community.view", username: outsider.username)
+    expect(response.parsed_body).to include(
+      "decision" => "denied",
+      "reason" => "root_hidden",
+      "management" => "category",
+    )
+  end
+
+  it "points a moderator to the member group when the group is ineligible" do
+    sign_in(admin)
+    mods.add(member)
+    members.update!(grant_trust_level: 2)
+    %w[members.invite members.remove members.ban].each do |action|
+      check(action)
+      expect(response.parsed_body).to include(
+        "decision" => "denied",
+        "reason" => "dedicated_group_required",
+        "management" => "group",
+        "path" => "#{Discourse.base_path}/g/#{members.name}",
+      )
+    end
+  end
+
+  it "distinguishes a missing handout from a lack of access to the original" do
+    sign_in(admin)
+    check("handout.read", child_id: child.id, target_id: child_post.id)
+    expect(response.parsed_body).to include(
+      "decision" => "denied",
+      "reason" => "no_handout",
+      "management" => "post",
+      "path" => "#{Discourse.base_path}/p/#{child_post.id}",
+    )
+    check("handout.read", child_id: child.id, target_id: child_post.id, username: outsider.username)
+    expect(response.parsed_body).to include("decision" => "denied", "reason" => "root_hidden")
+    expect(response.parsed_body["path"]).to eq("#{root.slug_url_without_id}/edit")
+  end
+
+  it "distinguishes review responsibility from being able to open the review page" do
+    sign_in(admin)
+    specialists.add(member)
+    check("review.queue", child_id: child.id)
+    expect(response.parsed_body).to include("decision" => "allowed", "reason" => "queue_only")
+    check("review.queue", child_id: child.id, username: admin.username)
+    expect(response.parsed_body).to include("decision" => "allowed", "reason" => "queue_access")
   end
 end

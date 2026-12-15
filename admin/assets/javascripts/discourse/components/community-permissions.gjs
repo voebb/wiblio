@@ -82,13 +82,17 @@ export default class CommunityPermissions extends Component {
       decision === "denied"
         ? "hints." + this.permission.replace(".", "_")
         : decision + "_tip";
+    const links = { category: "edit", group: "group", post: "open_post" };
     return {
       icon: statuses[decision],
-      title: i18n(prefix + decision),
+      title: i18n(
+        prefix +
+          (this.result.reason === "no_handout" ? "missing_handout" : decision)
+      ),
       description: this.result.reason
         ? i18n(prefix + "reasons." + this.result.reason)
         : i18n(prefix + hint),
-      link: i18n(prefix + (management === "group" ? "group" : "edit")),
+      link: i18n(prefix + links[management]),
       path,
     };
   }

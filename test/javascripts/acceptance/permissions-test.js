@@ -106,6 +106,27 @@ acceptance("Wiblio | Permission inspection", function (needs) {
     assert.dom(".w-permissions__result").doesNotExist();
   });
 
+  test("links to the original when a readable post has no handout", async function (assert) {
+    pretender.post(path + ".json", () =>
+      response({
+        decision: "denied",
+        reason: "no_handout",
+        management: "post",
+        path: "/p/91",
+      })
+    );
+    await visit(path);
+    await chooseMember();
+    await choose("action", "handout.read");
+    await fillIn(panel + " input[type=number]", "91");
+    await click(check);
+    assert.dom(".w-permissions__decision").hasText("No handout attached");
+    assert
+      .dom(".w-permissions__result a")
+      .hasText("Open original post")
+      .hasAttribute("href", "/p/91");
+  });
+
   test("ignores an answer for an earlier post while editing the ID", async function (assert) {
     let delayed;
     pretender.post(
