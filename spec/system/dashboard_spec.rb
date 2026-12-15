@@ -295,6 +295,31 @@ RSpec.describe "Community Dashboard" do
             end
           end
 
+          it "switches the queue and the active link between two open categories" do
+            child = subcategories.first
+            CategoryModerationGroup.create!(group: moderation_group, category: child)
+            moderation_group.add(user)
+            first = Fabricate(:reviewable_flagged_post, category:, topic:)
+            second =
+              Fabricate(
+                :reviewable_flagged_post,
+                category: child,
+                topic: Fabricate(:topic, category: child),
+              )
+            visit "/zlb-community/c/#{category.id}/dashboard"
+            nav = "[data-section-name='community-nav']"
+            within(nav) { find("a[href='/review?category_id=#{category.id}']").click }
+            expect(page).to have_css("[data-reviewable-id='#{first.id}']")
+            expect(page).to have_no_css("[data-reviewable-id='#{second.id}']")
+            within(nav) { click_on "Review · Snares" }
+            expect(page).to have_css("[data-reviewable-id='#{second.id}']")
+            expect(page).to have_no_css("[data-reviewable-id='#{first.id}']")
+            within(nav) do
+              expect(page).to have_css("a.active[href^='/review']", count: 1)
+              expect(page).to have_css("a.active[href^='/review?category_id=#{child.id}']")
+            end
+          end
+
           it "opens the exact child filter and keeps the community sidebar" do
             child = subcategories.first
             CategoryModerationGroup.create!(group: moderation_group, category: child)

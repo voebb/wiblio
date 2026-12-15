@@ -97,7 +97,10 @@ module ::ZlbCommunity
       rows =
         pending.includes(:topic, :target, :target_created_by).offset(offset).limit(limit + 1).to_a
       page = rows.first(limit)
-      claims = ReviewableClaimedTopic.claimed_hash(page.map(&:topic_id).compact)
+      # Discourse hides manual claims when claiming is disabled. A pre-existing
+      # claim must still suppress the same actions as the locked write path.
+      claims =
+        ReviewableClaimedTopic.where(topic_id: page.filter_map(&:topic_id)).index_by(&:topic_id)
       {
         category_id: @category_id,
         claiming: SiteSetting.reviewable_claiming,
@@ -198,6 +201,7 @@ module ::ZlbCommunity
 
     def claim_data(claim)
       return unless claim
+      return if !claim.automatic? && SiteSetting.reviewable_claiming == "disabled"
 
       {
         user_id: claim.user_id,

@@ -59,6 +59,23 @@ RSpec.describe ZlbCommunity::Permissions, "#allowed?" do
     expect(item.reload).to be_pending
   end
 
+  it "continues to protect an existing foreign claim after manual claiming is turned off" do
+    SiteSetting.reviewable_claiming = "optional"
+    item = Fabricate(:reviewable_flagged_post, category: child, topic: child_post.topic)
+    claim = ReviewableClaimedTopic.create!(topic: child_post.topic, user: member)
+    SiteSetting.reviewable_claiming = "disabled"
+    queue = ZlbCommunity::CommunityReviewQueue.new(Guardian.new(admin), root.id)
+    entry = queue.list(limit: 1, offset: 0)[:reviewables].first
+    expect(entry[:action_ids]).to be_empty
+    expect(entry[:claim]).to be_nil
+    expect do
+      queue.with_reviewable(item.id, "ignore_and_do_nothing", expected_version: item.version) do
+        raise "A foreign claim reached the action"
+      end
+    end.to raise_error(ZlbCommunity::CommunityReviewQueue::ActionUnavailable)
+    expect(claim.reload.user_id).to eq(member.id)
+  end
+
   it "protects a foreign automatic claim when manual claiming is disabled" do
     SiteSetting.reviewable_claiming = "disabled"
     item = Fabricate(:reviewable_flagged_post, category: child, topic: child_post.topic)

@@ -1,4 +1,5 @@
 import { trustHTML } from "@ember/template";
+import getURL from "discourse/lib/get-url";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import DiscourseURL from "discourse/lib/url";
 import Category from "discourse/models/category";
@@ -8,6 +9,7 @@ export default {
   name: "zlb-community-sidebar",
 
   initialize(container) {
+    const router = container.lookup("service:router");
     const siteSettings = container.lookup("service:site-settings");
     const communityCategoryService = container.lookup(
       "service:community-category-service"
@@ -143,7 +145,22 @@ export default {
             }
 
             get currentWhen() {
-              return "review";
+              return (
+                router.currentRouteName === "review.index" &&
+                Number(router.currentRoute?.queryParams?.category_id) === this.queue.category_id
+              );
+            }
+
+            // The native route keeps its model on query-only transitions.
+            // Switching queues must also reset filters from the previous one.
+            get href() {
+              if (router.currentRouteName === "review.index" && !this.currentWhen) {
+                return getURL(`/review?category_id=${this.queue.category_id}`);
+              }
+            }
+
+            get classNames() {
+              return this.href ? "raw-link" : "";
             }
           };
 
