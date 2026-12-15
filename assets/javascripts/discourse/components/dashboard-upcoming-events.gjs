@@ -30,6 +30,20 @@ export default class DashboardUpcomingEvents extends Component {
     return this.args.model?.community?.category?.id;
   }
 
+  get lobbyEventId() {
+    return this.args.model?.community?.lobby_event_id;
+  }
+
+  get lobbyUrl() {
+    if (this.lobbyEventId && this.communityCategoryId) {
+      return this.router.urlFor(
+        "zlbCommunityLobby",
+        this.communityCategoryId,
+        this.lobbyEventId
+      );
+    }
+  }
+
   get calendarUrl() {
     if (this.communityCategoryId) {
       return this.router.urlFor(
@@ -57,7 +71,13 @@ export default class DashboardUpcomingEvents extends Component {
     let result;
     try {
       const events = this.args.events ?? (await this.#fetchEvents());
-      result = { events };
+      result = {
+        events: this.lobbyEventId
+          ? events
+              .filter((event) => Number(event.id) !== this.lobbyEventId)
+              .slice(0, 4)
+          : events,
+      };
     } catch {
       result = { failed: true };
     }
@@ -79,7 +99,7 @@ export default class DashboardUpcomingEvents extends Component {
       include_subcategories: true,
       include_ongoing: true,
       after: moment().startOf("day").toISOString(),
-      limit: "4",
+      limit: this.lobbyEventId ? "5" : "4",
       order: "asc",
     });
   }
@@ -121,12 +141,20 @@ export default class DashboardUpcomingEvents extends Component {
                     </li>
                   {{/each}}
                 </ul>
-              {{else}}
+              {{else unless this.lobbyUrl}}
                 <p class="w-community-no-upcoming-events">{{i18n
                     "zlb_community.dashboard.upcoming_events.no_events"
                   }}</p>
               {{/if}}
             {{/unless}}
+            {{#if this.lobbyUrl}}
+              <DButton
+                class="btn-primary w-community-card__button qa-dashboard-lobby"
+                @href={{this.lobbyUrl}}
+                @icon="comment"
+                @label="zlb_community.welcome.join_lobby"
+              />
+            {{/if}}
           </:content>
         </Card>
       </section>
