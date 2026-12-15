@@ -20,6 +20,7 @@ RSpec.shared_context "with separately moderated communities" do
     category.set_permissions(extra.merge(group.id => :full))
     category.save!
     ZlbCommunity::SyncCommunityGroup.on_category_changed(category)
+    category.reload
   end
 
   before do
