@@ -198,6 +198,8 @@ RSpec.describe ZlbCommunity::AdminAssistant do
       post_id: message.id,
       can_manage_community_post: false,
       can_assign: false,
+      can_read_handout: false,
+      can_modify_office_post: false,
     )
   end
 end

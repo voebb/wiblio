@@ -108,7 +108,7 @@ module ::ZlbCommunity
         "wiblio_check_community_access",
         title: "Check Wiblio community access",
         description:
-          "Checks community management, group ownership, membership operations, category editing and general moderation separately. can_open_creation is the account grant. can_create_community also requires category moderation. Name validation and write scope still apply. is_default_community and can_join_lobby refer only to this community. can_review includes staff access even if no cases are pending. assigned_reviewer is a local responsibility shown in the sidebar. With post_id, can_assign describes this post only. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
+          "Checks community management, group ownership, membership operations, category editing and general moderation separately. can_open_creation is the account grant. can_create_community also requires category moderation. Name validation and write scope still apply. is_default_community and can_join_lobby refer only to this community. Logo use, QR management and issuing invitations are separate. With post_id, can_read_handout checks an existing protected file and can_modify_office_post checks the Office post policy, not external share access. can_review includes staff access even if no cases are pending. assigned_reviewer is a local responsibility shown in the sidebar. With post_id, can_assign describes this post only. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
         input:
           Schema.object(
             required: ["category_id"],
@@ -125,6 +125,9 @@ module ::ZlbCommunity
             can_create_community: Schema::BOOLEAN,
             is_default_community: Schema::BOOLEAN,
             can_join_lobby: Schema::BOOLEAN,
+            can_use_logo: Schema::BOOLEAN,
+            can_generate_qr: Schema::BOOLEAN,
+            can_create_qr_invitation: Schema::BOOLEAN,
             can_manage: Schema::BOOLEAN,
             is_group_owner: Schema::BOOLEAN,
             member_operations:
@@ -134,6 +137,8 @@ module ::ZlbCommunity
               Schema.object(
                 post_id: ID,
                 can_manage_community_post: Schema::BOOLEAN,
+                can_read_handout: Schema::BOOLEAN,
+                can_modify_office_post: Schema::BOOLEAN,
                 can_assign: Schema::BOOLEAN,
               ),
             categories: Schema.array(items: Schema.object(**PERMISSIONS)),

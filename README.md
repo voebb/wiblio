@@ -129,6 +129,26 @@ registered and prevents the new location from treating it as ordinary chat.
 A separately linked child community has its own lobby. Ordinary event chats keep their
 own routes. The access report returns no lobby event or channel identifiers.
 
+### Logos and shared files
+
+The access report uses the installed plugins' own policies for the selected
+account. Unavailable integrations return `false`. No invitation links, QR
+data, file names, document contents or cloud credentials are included.
+
+| Action | Report field | What it checks |
+| --- | --- | --- |
+| `logo.use` | `can_use_logo` | Access to the named community logo editor |
+| `logo.generate_qr` | `can_generate_qr` | Permission to manage a QR invitation for this community |
+| `logo.create_invitation` | `can_create_qr_invitation` | The QR policy, a dedicated member group and a positive invitation limit |
+| `handout.read` | `post.can_read_handout` | Read access to the original post and the presence of a protected handout |
+| `office.modify_post` | `post.can_modify_office_post` | A configured Office plugin and its editing policy for the selected post |
+
+Supply `post_id` for the last two fields. A re-share does not grant access
+to the original. A separately linked child community owns its own handouts.
+The Office check is local. It does not contact Nextcloud, verify a share,
+or grant an MCP client permission to edit files. Invitations still require
+a request from the acting account and are subject to rate limits.
+
 ### Review queues and assignments
 
 The community sidebar lists categories with a direct moderation assignment.

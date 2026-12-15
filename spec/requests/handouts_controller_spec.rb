@@ -29,9 +29,7 @@ RSpec.describe ZlbCommunity::HandoutsController do
     let(:path) { "/zlb-community/c/#{root.id}/handouts/#{source.id}" }
     let(:bytes) { "%PDF-1.4\nprivate sample" }
 
-    before do
-      ZlbCommunity::CommunityHandout.store!(root, source, "Sample.pdf", bytes)
-    end
+    before { ZlbCommunity::CommunityHandout.store!(root, source, "Sample.pdf", bytes) }
 
     it "serves the attachment privately to a member who can see the post" do
       sign_in(user)
@@ -80,6 +78,16 @@ RSpec.describe ZlbCommunity::HandoutsController do
       sign_in(admin)
       get path
       expect(response.status).to eq(404)
+    end
+
+    it "keeps the original download private when its child becomes a separate community" do
+      child.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID] = restricted.id
+      child.save!
+      ZlbCommunity::SyncCommunityGroup.on_category_changed(child)
+      sign_in(admin)
+      get path
+      expect(response.status).to eq(404)
+      expect(response.body).not_to include(bytes)
     end
 
     it "removes access when the post is hidden" do

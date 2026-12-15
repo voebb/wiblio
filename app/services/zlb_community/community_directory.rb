@@ -48,7 +48,11 @@ module ::ZlbCommunity
       community = find_community(category_id)
       subject = subject_guardian(username)
       permissions = Permissions.new(subject)
-      rights = permissions.for_target(%w[community.view community.manage], target: community)
+      rights =
+        permissions.for_target(
+          %w[community.view community.manage logo.use logo.generate_qr logo.create_invitation],
+          target: community,
+        )
       categories = [community, *visible_subcategories(community)]
       # Apply Discourse's posting scopes to the visible set in two queries.
       ids = categories.map(&:id)
@@ -73,6 +77,9 @@ module ::ZlbCommunity
         can_create_community: can_open_creation && ProvisionCommunity.moderation_enabled?,
         is_default_community: permissions.default_category == community,
         can_join_lobby: permissions.allowed?("lobby.join", target: community),
+        can_use_logo: rights.fetch("logo.use"),
+        can_generate_qr: rights.fetch("logo.generate_qr"),
+        can_create_qr_invitation: rights.fetch("logo.create_invitation"),
         can_manage: rights.fetch("community.manage"),
         member_operations: permissions.member_operations(community),
         is_group_owner: ModeratorOwnership.owner?(community.community_group, subject.user),
@@ -130,6 +137,8 @@ module ::ZlbCommunity
       {
         post_id: post.id,
         can_manage_community_post: permissions.post_root(post) == root,
+        can_read_handout: CommunityHandout.available?(root, post, permissions),
+        can_modify_office_post: permissions.allowed?("office.modify_post", target: post, root:),
         can_assign: permissions.allowed?("assignments.change_post", target: post, root:),
       }
     end

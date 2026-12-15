@@ -171,6 +171,53 @@ module ::ZlbCommunity
         )
     end
 
+    def read_handout?(post, root)
+      topic = post.topic
+      active_account? && topic && !topic.trashed? && !post.trashed? && !post.hidden? &&
+        in_community?(topic.category, root) && @guardian.can_see_post?(post)
+    end
+
+    # Discourse owns the guardian. Optional plugins supply their policies at
+    # request time, so neither plugin has to be loaded when Wiblio boots.
+    def logo_community(category)
+      return unless active_account? && Discourse.plugins_by_name["wiblio-logo-generator"]&.enabled?
+      category.category_community_group
+    end
+
+    def use_logo?(category, _root)
+      community = logo_community(category)
+      community && @guardian.respond_to?(:can_use_wiblio_community_logo?) &&
+        @guardian.can_use_wiblio_community_logo?(community)
+    end
+
+    def generate_qr?(category, _root)
+      community = logo_community(category)
+      community && @guardian.respond_to?(:can_generate_wiblio_community_qr?) &&
+        @guardian.can_generate_wiblio_community_qr?(community)
+    end
+
+    def create_qr_invitation?(category, _root)
+      community = logo_community(category)
+      community && @guardian.respond_to?(:can_create_wiblio_community_invitation?) &&
+        @guardian.can_create_wiblio_community_invitation?(community)
+    end
+
+    def modify_office_post?(post, root)
+      unless active_account? && Discourse.plugins_by_name["discourse-nextcloud-office"]&.enabled?
+        return false
+      end
+      unless defined?(::DiscourseNextcloudOffice::CloudActionPolicy) &&
+               defined?(::DiscourseNextcloudOffice::Configuration) &&
+               in_community?(post.topic&.category, root)
+        return false
+      end
+      ::DiscourseNextcloudOffice::Configuration.current.ready? &&
+        ::DiscourseNextcloudOffice::CloudActionPolicy.new(
+          @guardian.user,
+          guardian: @guardian,
+        ).can_modify_post?(post)
+    end
+
     def edit?(category, root)
       return false unless manage?(root, nil)
       return true if category == root

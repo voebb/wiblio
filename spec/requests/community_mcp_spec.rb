@@ -706,6 +706,22 @@ RSpec.describe "Wiblio community tools over MCP" do
       expect(result).to include("can_create_community" => true, "is_default_community" => false)
     end
 
+    it "reports the named account's optional actions without file contents or QR tokens" do
+      ZlbCommunity::CommunityHandout.store!(root, child_post, "Internal.pdf", "test bytes")
+      token = token_for(admin, read_scope)
+      args = { category_id: root.id, username: member.username, post_id: child_post.id }
+      call_tool(token, check_tool, args)
+      expect(result).to include("can_generate_qr" => false, "can_create_qr_invitation" => false)
+      expect(result.fetch("post")).to include(
+        "can_read_handout" => true,
+        "can_modify_office_post" => false,
+      )
+      expect(result.keys).not_to include("invite_url", "qr_modules")
+      expect(result.fetch("post").keys).not_to include("filename", "body")
+      call_tool(token, check_tool, args.merge(username: outsider.username))
+      expect(result.fetch("post").fetch("can_read_handout")).to eq(false)
+    end
+
     def compare_dashboard(user, manage:)
       call_tool(token_for(user, read_scope), check_tool, category_id: root.id)
       report = result
@@ -746,6 +762,8 @@ RSpec.describe "Wiblio community tools over MCP" do
         "post_id" => child_post.id,
         "can_manage_community_post" => true,
         "can_assign" => false,
+        "can_read_handout" => false,
+        "can_modify_office_post" => false,
       )
       sign_in(member)
       get "/posts/#{child_post.id}.json"
@@ -881,6 +899,8 @@ RSpec.describe "Wiblio community tools over MCP" do
         "post_id" => child_post.id,
         "can_manage_community_post" => true,
         "can_assign" => false,
+        "can_read_handout" => false,
+        "can_modify_office_post" => false,
       )
     end
 
