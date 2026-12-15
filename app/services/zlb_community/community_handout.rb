@@ -26,8 +26,22 @@ module ::ZlbCommunity
       [filename, TYPES.fetch(File.extname(filename)), Base64.strict_decode64(data.fetch("body"))]
     end
 
-    def self.filename(root, post, guardian)
-      authorized_data(root, post, guardian).fetch("filename")
+    # Check each original first. Only the names cross the database boundary,
+    # even when an Office list contains many base64-encoded attachments.
+    def self.filenames(originals, guardian)
+      permissions = Permissions.new(guardian)
+      keys = {}
+      originals.each do |root, post|
+        next unless permissions.allowed?("handout.read", target: post, root:)
+        keys[key(root, post)] = [root.id, post.id]
+      end
+      return {} if keys.empty?
+
+      PluginStoreRow
+        .where(plugin_name: STORE, key: keys.keys, type_name: "JSON")
+        .pluck(:key, Arel.sql("value::json ->> 'filename'"))
+        .to_h
+        .transform_keys { |stored_key| keys.fetch(stored_key) }
     end
 
     def self.available?(root, post, permissions)
@@ -48,8 +62,7 @@ module ::ZlbCommunity
 
     def self.belongs_to_root?(root, post)
       category = post&.topic&.category
-      category && !post.trashed? && !post.topic.trashed? &&
-        (category.id == root.id || CommunityAccess.local_child?(category, root))
+      CommunityAccess.contains_category?(root, category) && !post.trashed? && !post.topic.trashed?
     end
     private_class_method :key, :belongs_to_root?, :authorized_data
   end

@@ -145,6 +145,8 @@ data, file names, document contents or cloud credentials are included.
 
 Supply `post_id` for the last two fields. A re-share does not grant access
 to the original. A separately linked child community owns its own handouts.
+An account that only moderates a child category can have Office edit
+rights there without access to the parent community's protected handouts.
 The Office check is local. It does not contact Nextcloud, verify a share,
 or grant an MCP client permission to edit files. Invitations still require
 a request from the acting account and are subject to rate limits.

@@ -26,6 +26,10 @@ module ::ZlbCommunity
       category.parent_category_id == root.id && !category.category_community_group
     end
 
+    def self.contains_category?(root, category)
+      category && (category.id == root.id || local_child?(category, root))
+    end
+
     def self.can_view?(guardian, root)
       unless guardian.authenticated? && root&.community_group && guardian.can_see_category?(root)
         return false

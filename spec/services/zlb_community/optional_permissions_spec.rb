@@ -59,6 +59,25 @@ RSpec.describe ZlbCommunity::Permissions do
     expect(rules_for(member).allowed?("logo.generate_qr", target: other)).to eq(false)
   end
 
+  it "reports child-only Office moderation without granting community handouts",
+     if: defined?(DiscourseNextcloudOffice::CloudActionPolicy) do
+    SiteSetting.nextcloud_office_enabled = true
+    SiteSetting.nextcloud_office_category_moderators_only = true
+    SiteSetting.nextcloud_office_base_url = "https://cloud.example.invalid"
+    SiteSetting.nextcloud_office_username = "office-test"
+    SiteSetting.nextcloud_office_app_password = "synthetic-office-value"
+    specialists.add(outsider)
+    ZlbCommunity::CommunityHandout.store!(root, child_post, "Agenda.pdf", "synthetic")
+
+    expect(
+      DiscourseNextcloudOffice::CloudActionPolicy.new(outsider).can_modify_post?(child_post),
+    ).to eq(true)
+    expect(report_for(outsider).fetch(:post)).to include(
+      can_modify_office_post: true,
+      can_read_handout: false,
+    )
+  end
+
   it "reports the Office policy only on an accessible post with a configured plugin",
      if: defined?(DiscourseNextcloudOffice::CloudActionPolicy) do
     SiteSetting.nextcloud_office_enabled = true

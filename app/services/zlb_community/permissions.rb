@@ -123,10 +123,8 @@ module ::ZlbCommunity
     end
 
     def in_community?(category, root)
-      return false unless category && view?(root, nil)
-      return true if category.id == root.id
-
-      CommunityAccess.local_child?(category, root) && @guardian.can_see_category?(category)
+      view?(root, nil) && CommunityAccess.contains_category?(root, category) &&
+        (category.id == root.id || @guardian.can_see_category?(category))
     end
 
     def assigned_reviewer?(category, root)
@@ -207,10 +205,12 @@ module ::ZlbCommunity
         return false
       end
       unless defined?(::DiscourseNextcloudOffice::CloudActionPolicy) &&
-               defined?(::DiscourseNextcloudOffice::Configuration) &&
-               in_community?(post.topic&.category, root)
+               defined?(::DiscourseNextcloudOffice::Configuration) && root.community_group &&
+               CommunityAccess.contains_category?(root, post.topic&.category)
         return false
       end
+      # A child-only moderator may edit this post without being a member
+      # of the parent community. Office owns the actual edit decision.
       ::DiscourseNextcloudOffice::Configuration.current.ready? &&
         ::DiscourseNextcloudOffice::CloudActionPolicy.new(
           @guardian.user,
