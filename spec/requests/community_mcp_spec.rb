@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../support/community_access_cases"
 require_relative "../support/mcp_request_helpers"
 
 RSpec.describe "Wiblio community tools over MCP" do
@@ -584,5 +585,39 @@ RSpec.describe "Wiblio community tools over MCP" do
       call_tool(token, "wiblio_create_community", name: "Unberechtigt", confirm_change: true)
     end.not_to change(Category, :count)
     expect(response.status).to eq(403)
+  end
+
+  context "with separate community roles" do
+    include_context "with separately moderated communities"
+
+    before { expose_tools }
+
+    def check_access(user)
+      call_tool(token_for(user, read_scope), "wiblio_check_community_access", category_id: root.id)
+      expect(response.status).to eq(200)
+      result.fetch("categories").index_by { |row| row.fetch("category_id") }
+    end
+
+    it "does not turn a group owner into a moderator" do
+      members.add_owner(member)
+      expect(check_access(member).fetch(root.id).fetch("can_moderate")).to eq(false)
+    end
+
+    it "reports moderation for the assigned child only" do
+      specialists.add(member)
+      rows = check_access(member)
+      expect(rows.fetch(root.id).fetch("can_moderate")).to eq(false)
+      expect(rows.fetch(child.id).fetch("can_moderate")).to eq(true)
+    end
+
+    it "includes website moderation in general moderation" do
+      members.add(moderator)
+      expect(check_access(moderator).fetch(root.id).fetch("can_moderate")).to eq(true)
+    end
+
+    it "includes trust level four in general moderation" do
+      member.update!(trust_level: TrustLevel[4])
+      expect(check_access(member).fetch(root.id).fetch("can_moderate")).to eq(true)
+    end
   end
 end
