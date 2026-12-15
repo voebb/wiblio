@@ -5,11 +5,12 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { service } from "@ember/service";
 import moment from "moment";
-import { or } from "discourse/truth-helpers";
+import PluginOutlet from "discourse/components/plugin-outlet";
+import lazyHash from "discourse/helpers/lazy-hash";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import { optionalRequireEventsModule } from "../lib/events-plugin";
-import Card from "./card";
+import { optionalRequireEventsModule } from "../lib/events-plugin.js";
+import Card from "./card.gjs";
 
 function formatDate(date) {
   return new Intl.DateTimeFormat(moment.locale(), {
@@ -81,11 +82,7 @@ export default class DashboardUpcomingEvents extends Component {
     } catch {
       result = { failed: true };
     }
-    if (
-      requestId === this.#requestId &&
-      !this.isDestroying &&
-      !this.isDestroyed
-    ) {
+    if (requestId === this.#requestId && !this.isDestroying) {
       this.eventList = result;
     }
   }
@@ -113,24 +110,39 @@ export default class DashboardUpcomingEvents extends Component {
         {{didUpdate this.loadEvents this.communityCategoryId @events}}
       >
         <Card
-          @title={{i18n "zlb_community.dashboard.upcoming_events.title"}}
           @emoji="🎉"
           @href={{this.calendarUrl}}
           @linkLabel={{i18n "zlb_community.sidebar.calendar"}}
+          @title={{i18n "zlb_community.dashboard.upcoming_events.title"}}
         >
           <:content>
+            <PluginOutlet
+              @name="wiblio-function-help"
+              @outletArgs={{lazyHash
+                feature="calendar"
+                categoryId=this.communityCategoryId
+              }}
+            />
             {{#unless this.eventList.loading}}
               {{#if this.eventList.failed}}
                 <p role="alert">{{i18n
                     "zlb_community.dashboard.upcoming_events.load_error"
-                  }}</p>
+                  }}
+                  <PluginOutlet
+                    @name="wiblio-function-help"
+                    @outletArgs={{lazyHash
+                      feature="calendar_error"
+                      categoryId=this.communityCategoryId
+                    }}
+                  />
+                </p>
                 <DButton
                   class="btn-default retry-events"
                   @action={{this.loadEvents}}
                   @label="zlb_community.dashboard.upcoming_events.retry"
                 />
               {{else if this.eventList.events.length}}
-                <ul role="list" class="w-community-upcoming-events-list">
+                <ul class="w-community-upcoming-events-list" role="list">
                   {{#each this.eventList.events as |event|}}
                     <li>
                       {{formatDate event.startsAt}}
@@ -141,11 +153,11 @@ export default class DashboardUpcomingEvents extends Component {
                     </li>
                   {{/each}}
                 </ul>
-              {{else unless this.lobbyUrl}}
-                <p class="w-community-no-upcoming-events">{{i18n
-                    "zlb_community.dashboard.upcoming_events.no_events"
-                  }}</p>
-              {{/if}}
+              {{else}}{{#unless this.lobbyUrl}}
+                  <p class="w-community-no-upcoming-events">{{i18n
+                      "zlb_community.dashboard.upcoming_events.no_events"
+                    }}</p>
+                {{/unless}}{{/if}}
             {{/unless}}
             {{#if this.lobbyUrl}}
               <DButton

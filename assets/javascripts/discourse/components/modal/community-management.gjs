@@ -2,6 +2,9 @@ import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { Input } from "@ember/component";
 import { action } from "@ember/object";
+import { service } from "@ember/service";
+import PluginOutlet from "discourse/components/plugin-outlet";
+import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
@@ -13,6 +16,8 @@ import CommunityCategoryStyle from "../community-category-style.gjs";
 import CommunitySelect from "../community-select.gjs";
 
 export default class CommunityManagement extends Component {
+  @service appEvents;
+
   @tracked data;
   @tracked error;
   @tracked result;
@@ -219,7 +224,7 @@ export default class CommunityManagement extends Component {
     this.busy = true;
     this.error = this.result = null;
     try {
-      await communityRequest(this.base + "/" + path, payload);
+      const saved = await communityRequest(this.base + "/" + path, payload);
       if (path === "membership") {
         this.result = i18n("zlb_manage.done", { username: this.username });
         this.username = this.reason = "";
@@ -231,6 +236,12 @@ export default class CommunityManagement extends Component {
           this.tab = "categories";
         }
       } else {
+        if (path === "category" && !payload.target_id && saved?.id) {
+          this.appEvents.trigger(
+            "wiblio:subcategory-created",
+            this.args.model.id
+          );
+        }
         window.location.reload();
       }
     } catch (error) {
@@ -266,6 +277,17 @@ export default class CommunityManagement extends Component {
             />
           {{/if}}
         </div>
+        <PluginOutlet
+          @name="wiblio-management-help"
+          @outletArgs={{lazyHash
+            tab=this.tab
+            isNew=(not this.selected)
+            named=this.name.length
+            restricted=this.privateChild
+            limited=this.subcategoryLimitReached
+            limit=this.data.subcategory_limit
+          }}
+        />
         <div class="w-manager__fields">
           {{#if (eq this.tab "categories")}}
             <CommunitySelect
@@ -412,7 +434,12 @@ export default class CommunityManagement extends Component {
           {{#if this.error}}<div
               class="alert alert-error"
               role="alert"
-            >{{this.error}}</div>{{/if}}
+            >{{this.error}}
+              <PluginOutlet
+                @name="wiblio-management-help"
+                @outletArgs={{lazyHash tab=this.tab error=true}}
+              />
+            </div>{{/if}}
           {{#if this.result}}<div
               class="alert alert-success"
               role="status"
