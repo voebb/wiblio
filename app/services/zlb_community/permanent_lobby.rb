@@ -5,13 +5,18 @@ module ::ZlbCommunity
   class PermanentLobby
     STORE = "wiblio-community-lobbies"
 
-    # Classification must not depend on the host. A copied or disabled lobby
-    # must never fall back to the ordinary event chat via its direct URL.
-    def self.permanent_event?(event)
-      location = event.post.topic.category
-      [location.id, location.parent_category_id].compact.any? do |id|
-        configuration(id)["event_id"].to_s == event.id.to_s
-      end
+    # The registration belongs to the event even after a topic move or a host
+    # change. Look up all cards at once. PluginStore also holds non-JSON values.
+    EVENT_ID = Arel.sql("CASE WHEN type_name = 'JSON' THEN value::json ->> 'event_id' END")
+
+    def self.registered_event_ids(ids)
+      return Set.new if ids.empty?
+
+      PluginStoreRow
+        .where(plugin_name: STORE)
+        .where("#{EVENT_ID} IN (?)", ids.map(&:to_s))
+        .pluck(EVENT_ID)
+        .to_set(&:to_i)
     end
 
     def self.configuration(category_id)
@@ -33,10 +38,9 @@ module ::ZlbCommunity
 
     def self.visible_id(category, guardian)
       id = configured_id(category)
-      unless id && plugins_available? && SiteSetting.chat_enabled &&
-               SiteSetting.discourse_post_event_enabled
-        return
-      end
+      return unless id && plugins_available?
+      return unless Discourse.plugins_by_name[ZlbCommunity::EVENTS_PLUGIN].enabled?
+      return unless SiteSetting.chat_enabled && SiteSetting.discourse_post_event_enabled
       return unless CommunityAccess.can_view?(guardian, category)
       unless guardian.is_admin? || guardian.user.in_any_groups?([category.community_group.id])
         return

@@ -123,8 +123,10 @@ the selected community is the landing page for that account.
 
 The permanent lobby requires a member or site administrator with access to
 the private community, private event, visible post and open chat channel.
-Both the dashboard and the direct URL check the configured host. A separately
-linked child community has its own lobby. Ordinary event chats keep their
+The dashboard, welcome page and direct URL all check the configured host
+and require the calendar plugin to be enabled. Moving a topic keeps its event
+registered and prevents the new location from treating it as ordinary chat.
+A separately linked child community has its own lobby. Ordinary event chats keep their
 own routes. The access report returns no lobby event or channel identifiers.
 
 ### Review queues and assignments
