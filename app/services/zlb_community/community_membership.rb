@@ -37,7 +37,12 @@ module ::ZlbCommunity
     end
 
     def self.respond!(user, id, answer)
-      user.with_lock do
+      User.transaction do
+        if answer == "accept"
+          target = MembershipAuthorization.lock!(category_id: id, user:)
+        else
+          user.lock!
+        end
         data = PluginStore.get(INBOX, user.id.to_s) || {}
         if answer == "dismiss"
           data.delete("removed")
@@ -47,12 +52,12 @@ module ::ZlbCommunity
           raise Discourse::NotFound unless invitation
           if answer == "accept"
             raise Discourse::InvalidAccess if invitation["expires"] < Time.now.to_i
-            root = Category.find_by(id: id)
+            root = target.link&.category
             actor = User.find_by(id: invitation["actor"], active: true)
             unless actor && !actor.suspended? && root&.community_group&.id == invitation["group"]
               raise Discourse::InvalidAccess
             end
-            new(Guardian.new(actor), root).accept!(user)
+            new(Guardian.new(actor), root).accept!(target)
             data.delete("removed")
           end
         end
@@ -90,9 +95,10 @@ module ::ZlbCommunity
       raise Discourse::InvalidParameters unless params[:username].is_a?(String)
       user = User.human_users.find_by_username(params[:username].strip)
       raise Discourse::NotFound unless user
-      user.with_lock do
+      User.transaction do
+        target = MembershipAuthorization.lock!(category_id: @root.id, user:)
         raise Discourse::InvalidAccess if user.staff? || user == @actor
-        membership = authorize_change!(operation, user)
+        membership = authorize_change!(operation, target)
         case operation
         when "block_all", "unblock_all"
           update_block!(user, GLOBAL, operation == "block_all", params[:reason])
@@ -139,8 +145,9 @@ module ::ZlbCommunity
       end
     end
 
-    def accept!(user)
-      membership = authorize_change!("invite", user)
+    def accept!(target)
+      user = target.user
+      membership = authorize_change!("invite", target)
       ensure_ordinary_member!(user, membership)
       added = GroupManager.new(@group).add([user.id])
       GroupActionLogger.new(@actor, @group).bulk_log_add_users_to_group(added) if added.any?
@@ -148,15 +155,8 @@ module ::ZlbCommunity
 
     private
 
-    def authorize_change!(operation, user)
-      access =
-        MembershipAuthorization.lock!(
-          @guardian,
-          category_id: @root.id,
-          group_id: @group.id,
-          user:,
-          operation:,
-        )
+    def authorize_change!(operation, target)
+      access = target.authorize!(@guardian, group_id: @group.id, operation:)
       @root = access.community
       @group = @root.community_group
       @actor = access.guardian.user

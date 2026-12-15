@@ -25,16 +25,10 @@ module ::ZlbCommunity
       end
 
       Group.transaction do
-        user = User.human_users.lock.find_by_username(username.strip)
+        user = User.human_users.find_by_username(username.strip)
         raise Discourse::NotFound unless user
-        access =
-          MembershipAuthorization.lock!(
-            @guardian,
-            category_id:,
-            group_id: group.id,
-            user:,
-            operation:,
-          )
+        target = MembershipAuthorization.lock!(category_id:, user:)
+        access = target.authorize!(@guardian, group_id: group.id, operation:)
         group = access.community.community_group
         membership = access.membership
         raise Failure, I18n.t("zlb_community.mcp.membership_owner") if !member && membership&.owner?

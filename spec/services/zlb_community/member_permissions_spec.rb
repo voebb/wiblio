@@ -102,4 +102,30 @@ RSpec.describe ZlbCommunity::Permissions, "#member_operations" do
     member.update_columns(suspended_till: nil, active: false)
     expect(rights(member.reload)).to be_empty
   end
+
+  it "locks the community link before the user, like moderator ownership reconciliation" do
+    check_order =
+      lambda do |&write|
+        queries = track_sql_queries(&write).grep(/FOR UPDATE/i)
+        tables = queries.filter_map { |query| query[/FROM "([^"]+)"/i, 1] }
+        expect(tables & [ZlbCommunity::CategoryCommunityGroup.table_name, "users"]).to eq(
+          [ZlbCommunity::CategoryCommunityGroup.table_name, "users"],
+        )
+      end
+    guardian = Guardian.new(admin)
+    service = ZlbCommunity::CommunityMembership.new(guardian, root)
+    check_order.call do
+      service.change!(
+        ActionController::Parameters.new(operation: "invite", username: outsider.username),
+      )
+    end
+    check_order.call { ZlbCommunity::CommunityMembership.respond!(outsider, root.id, "accept") }
+    check_order.call do
+      ZlbCommunity::ChangeCommunityMembership.new(guardian).call(
+        category_id: root.id,
+        username: outsider.username,
+        member: false,
+      )
+    end
+  end
 end
