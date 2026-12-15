@@ -258,6 +258,21 @@ RSpec.describe "Community Dashboard" do
         context "when the site enables category moderation" do
           before { SiteSetting.enable_category_group_moderation = true }
 
+          it "refuses to rename the category from an already open dialog after revocation" do
+            moderation_group.add(user)
+            visit "/zlb-community/c/#{category.id}/dashboard"
+            find(".w-manage-community").click
+            fill_in "zlb-category-name", with: "Changed after revocation"
+            original = category.name
+            moderation_group.remove(user)
+            find(".w-manager__fields .btn-primary").click
+            expect(page).to have_css(".w-manager .alert-error")
+            expect(category.reload.name).to eq(original)
+            page.refresh
+            expect(page).to have_css(".qa-header-title")
+            expect(page).to have_no_css(".w-manage-community")
+          end
+
           it "opens community management from the dashboard header only" do
             moderation_group.add(user)
             visit "/zlb-community/c/#{category.id}/dashboard"

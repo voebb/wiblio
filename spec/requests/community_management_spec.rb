@@ -52,6 +52,60 @@ RSpec.describe ZlbCommunity::ManagementController do
     expect(response.status).to eq(403)
   end
 
+  it "rejects a stale save after the management dialog has opened" do
+    members.add(manager)
+    get "#{path}.json"
+    expect(response.status).to eq(200)
+    original = root.name
+    mods.remove(manager)
+    category(target_id: root.id)
+    expect(response.status).to eq(403)
+    expect(root.reload.name).to eq(original)
+  end
+
+  it "does not reuse a read guardian after moderation is withdrawn within the same request" do
+    members.add(manager)
+    service = ZlbCommunity::CommunityManagement.new(Guardian.new(manager), root.reload)
+    original = root.name
+    mods.remove(manager)
+    params = ActionController::Parameters.new(target_id: root.id, name: "Revoked", color: "606abc")
+    expect { service.save_category!(params) }.to raise_error(Discourse::InvalidAccess)
+    expect(root.reload.name).to eq(original)
+  end
+
+  it "does not add per-child permission queries to the management list" do
+    children = []
+    add_child =
+      lambda do
+        item = Fabricate.build(:category, parent_category: root, user: Discourse.system_user)
+        item.set_permissions(mods.id => :full, members.id => :full)
+        item.save!
+        CategoryModerationGroup.create!(group: mods, category: item)
+        children << item
+      end
+    query_count =
+      lambda do
+        ActiveRecord::Base.uncached do
+          track_sql_queries do
+            service =
+              ZlbCommunity::CommunityManagement.new(
+                Guardian.new(User.find(manager.id)),
+                Category.find(root.id),
+              )
+            expect(service.settings.fetch(:categories).pluck(:id)).to match_array(
+              [root.id, *children.map(&:id)],
+            )
+          end.length
+        end
+      end
+    add_child.call
+    query_count.call
+    one = query_count.call
+    8.times { add_child.call }
+    nine = query_count.call
+    expect(nine).to be <= one
+  end
+
   it "updates presentation only and retains the community's identity and ACL" do
     get "#{path}.json"
     expect(response.status).to eq(200)

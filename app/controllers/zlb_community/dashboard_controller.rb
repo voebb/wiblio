@@ -56,7 +56,7 @@ module ::ZlbCommunity
       {
         community: {
           lobby_event_id: PermanentLobby.visible_id(@category, guardian),
-          can_manage: CommunityAccess.can_manage_category?(guardian, @category),
+          can_manage: community_permissions.allowed?("community.manage", target: @category),
           name: @group.name_full_preferred,
           group_name: @group.name,
           description:

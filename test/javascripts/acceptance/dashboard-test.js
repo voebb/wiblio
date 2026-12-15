@@ -5,7 +5,11 @@ import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 import CategoryCounts from "../discourse/components/category-counts";
 
 acceptance("ZLB Community | Dashboard", function (needs) {
+  let canManage;
   needs.user();
+  needs.hooks.beforeEach(() => {
+    canManage = undefined;
+  });
   needs.settings({
     zlb_community_enabled: true,
     discourse_events_enabled: true,
@@ -66,6 +70,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     server.get("/zlb-community/c/7/dashboard.json", () => {
       return helper.response({
         community: {
+          can_manage: canManage,
           name: "Test Community",
           category: { id: 7, slug: "test-community" },
         },
@@ -128,6 +133,20 @@ acceptance("ZLB Community | Dashboard", function (needs) {
         ],
       });
     });
+  });
+
+  test("only offers management while the current dashboard grants it", async function (assert) {
+    await visit("/zlb-community/c/7/dashboard");
+    assert.dom(".w-manage-community").doesNotExist();
+    canManage = true;
+    await visit("/zlb-community/c/8/dashboard");
+    assert.dom(".w-manage-community").doesNotExist();
+    await visit("/zlb-community/c/7/dashboard");
+    assert.dom(".w-manage-community").exists({ count: 1 });
+    canManage = false;
+    await visit("/zlb-community/c/8/dashboard");
+    await visit("/zlb-community/c/7/dashboard");
+    assert.dom(".w-manage-community").doesNotExist();
   });
 
   test("renders the dashboard header with community name", async function (assert) {

@@ -15,7 +15,7 @@ module ::ZlbCommunity
       Post.transaction do
         @topic = Topic.lock.find_by(id: params.require(:topic_id))
         @post = Post.lock.find_by(id: params[:post_id], topic_id: @topic.id) if @topic
-        @root = guardian.wiblio_post_root(@post)
+        @root = Permissions.new(guardian).post_root(@post)
         raise Discourse::InvalidAccess unless @root
         @logger = StaffActionLogger.new(current_user)
         operation = params.require(:operation)
@@ -68,7 +68,7 @@ module ::ZlbCommunity
       if !@post.user || @post.user.staff? ||
            @post.user_id.to_s != params.require(:author_id).to_s || target.staff? ||
            !target.active? || target.suspended? || target.id == @post.user_id ||
-           !CommunityAccess.can_view?(target_guardian, @root) ||
+           !Permissions.new(target_guardian).allowed?("community.view", target: @root) ||
            !target_guardian.can_see_post?(@post)
         raise Discourse::InvalidAccess
       end

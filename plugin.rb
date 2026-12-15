@@ -80,7 +80,9 @@ after_initialize do
 
   on(:group_destroyed) { |group| ZlbCommunity::SyncCommunityGroup.on_group_deleted(group) }
 
-  add_to_serializer(:post, :can_manage_community_post) { !!scope.wiblio_post_root(object) }
+  add_to_serializer(:post, :can_manage_community_post) do
+    ZlbCommunity::Permissions.new(scope).allowed?("post.moderate_local", target: object)
+  end
 
   add_to_serializer(:current_user, :community_inbox) do
     ZlbCommunity::CommunityMembership.inbox(object)
