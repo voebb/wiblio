@@ -64,10 +64,15 @@ module ::ZlbCommunity
         else
           Set.new
         end
+      can_open_creation = permissions.allowed?("community.create", target: subject.user)
       report = {
         category_id: community.id,
         username: subject.user.username,
         community_access: rights.fetch("community.view"),
+        can_open_creation: can_open_creation,
+        can_create_community: can_open_creation && ProvisionCommunity.moderation_enabled?,
+        is_default_community: permissions.default_category == community,
+        can_join_lobby: permissions.allowed?("lobby.join", target: community),
         can_manage: rights.fetch("community.manage"),
         member_operations: permissions.member_operations(community),
         is_group_owner: ModeratorOwnership.owner?(community.community_group, subject.user),

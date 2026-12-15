@@ -41,6 +41,16 @@ module ::ZlbCommunity
       names.select { |name| rights["members.#{name}"] }
     end
 
+    # Resolve the selected target once, using the same check as the boolean report.
+    def default_category
+      user = @guardian.user
+      evaluate(rule_for("community.default", user, nil), user, nil)
+    end
+
+    def lobby_event_id(category)
+      evaluate(rule_for("lobby.join", category, nil), category, nil)
+    end
+
     # Post updates need the verified community itself, not just a boolean.
     def post_root(post)
       evaluate(rule_for("post.moderate_local", post, nil), post, nil)
@@ -58,6 +68,24 @@ module ::ZlbCommunity
     def evaluate(rule, target, root)
       return unless rule && SiteSetting.zlb_community_enabled? && @guardian.authenticated?
       send(rule.check, target, root)
+    end
+
+    def create_community?(user, _root)
+      user == @guardian.user && active_account? &&
+        (
+          @guardian.is_admin? ||
+            @guardian.user.in_any_groups?(SiteSetting.zlb_community_creation_allowed_groups_map)
+        )
+    end
+
+    def entry_category(user, _root)
+      return unless user == @guardian.user && active_account? && !@guardian.is_staff?
+
+      CommunityAccess.default_category(@guardian)
+    end
+
+    def permanent_lobby(category, _root)
+      PermanentLobby.visible_id(category, @guardian) if active_account?
     end
 
     def view?(category, _root)
@@ -98,8 +126,7 @@ module ::ZlbCommunity
       return false unless category && view?(root, nil)
       return true if category.id == root.id
 
-      category.parent_category_id == root.id && !category.category_community_group &&
-        @guardian.can_see_category?(category)
+      CommunityAccess.local_child?(category, root) && @guardian.can_see_category?(category)
     end
 
     def assigned_reviewer?(category, root)
@@ -148,7 +175,7 @@ module ::ZlbCommunity
       return false unless manage?(root, nil)
       return true if category == root
 
-      category.parent_category_id == root.id && !category.category_community_group &&
+      CommunityAccess.local_child?(category, root) &&
         CommunityAccess.can_manage_category?(@guardian, category)
     end
 

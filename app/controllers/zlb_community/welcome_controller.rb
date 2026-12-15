@@ -32,9 +32,10 @@ module ::ZlbCommunity
     end
 
     def lobby_data
+      raise Discourse::NotFound unless PermanentLobby.plugins_available?
       guardian.ensure_can_see!(event.post)
-      if PermanentLobby.configured_id(@category) == event.id &&
-           PermanentLobby.visible_id(@category, guardian) != event.id
+      if PermanentLobby.permanent_event?(event) &&
+           community_permissions.lobby_event_id(@category) != event.id
         raise Discourse::NotFound
       end
       channel = Chat::Channel.find(event.chat_channel_id)

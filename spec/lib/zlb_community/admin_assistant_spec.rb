@@ -151,7 +151,14 @@ RSpec.describe ZlbCommunity::AdminAssistant do
         { category_id: community.id, username: member.username.upcase },
       )
 
-    expect(result).to include(username: member.username, community_access: true)
+    expect(result).to include(
+      username: member.username,
+      community_access: true,
+      is_default_community: true,
+      can_open_creation: false,
+      can_create_community: false,
+      can_join_lobby: false,
+    )
     expect(result[:categories].pluck(:can_view)).to eq([true, true, true, true, false])
   end
 

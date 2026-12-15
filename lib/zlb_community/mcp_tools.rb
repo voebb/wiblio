@@ -108,7 +108,7 @@ module ::ZlbCommunity
         "wiblio_check_community_access",
         title: "Check Wiblio community access",
         description:
-          "Checks community management, group ownership, membership operations, category editing and general moderation separately. can_review includes staff access even if no cases are pending. assigned_reviewer is a local responsibility shown in the sidebar. With post_id, can_assign describes this post only. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
+          "Checks community management, group ownership, membership operations, category editing and general moderation separately. can_open_creation is the account grant. can_create_community also requires category moderation. Name validation and write scope still apply. is_default_community and can_join_lobby refer only to this community. can_review includes staff access even if no cases are pending. assigned_reviewer is a local responsibility shown in the sidebar. With post_id, can_assign describes this post only. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
         input:
           Schema.object(
             required: ["category_id"],
@@ -121,6 +121,10 @@ module ::ZlbCommunity
             category_id: ID,
             username: Schema::STRING,
             community_access: Schema::BOOLEAN,
+            can_open_creation: Schema::BOOLEAN,
+            can_create_community: Schema::BOOLEAN,
+            is_default_community: Schema::BOOLEAN,
+            can_join_lobby: Schema::BOOLEAN,
             can_manage: Schema::BOOLEAN,
             is_group_owner: Schema::BOOLEAN,
             member_operations:

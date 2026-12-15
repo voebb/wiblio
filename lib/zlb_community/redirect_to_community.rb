@@ -13,9 +13,8 @@ module ZlbCommunity
       return unless SiteSetting.zlb_community_enabled
       return unless current_user
 
-      if current_user.default_community_category.present?
-        redirect_to "/zlb-community/c/#{current_user.default_community_category.id}/dashboard"
-      end
+      category = current_user.default_community_category
+      redirect_to "/zlb-community/c/#{category.id}/dashboard" if category
     end
   end
 end

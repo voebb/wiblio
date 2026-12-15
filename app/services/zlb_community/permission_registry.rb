@@ -24,7 +24,28 @@ module ::ZlbCommunity
     RULES =
       build(
         [
+          Rule.new(
+            "community.create",
+            User,
+            false,
+            :create_community?,
+            "Open the community creation form",
+          ),
+          Rule.new(
+            "community.default",
+            User,
+            false,
+            :entry_category,
+            "Enter a community from the forum home page",
+          ),
           Rule.new("community.view", Category, false, :view?, "Open the community dashboard"),
+          Rule.new(
+            "lobby.join",
+            Category,
+            false,
+            :permanent_lobby,
+            "Join the permanent community lobby",
+          ),
           Rule.new("community.manage", Category, false, :manage?, "Open community management"),
           Rule.new("members.invite", Category, false, :manage_members?, "Send an invitation"),
           Rule.new(

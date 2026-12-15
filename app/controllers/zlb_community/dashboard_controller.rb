@@ -59,7 +59,7 @@ module ::ZlbCommunity
       counts = CategoryPostCounts.for(category: @category, guardian:)
       {
         community: {
-          lobby_event_id: PermanentLobby.visible_id(@category, guardian),
+          lobby_event_id: community_permissions.lobby_event_id(@category),
           review: CommunityReviewQueue.sidebar(guardian, @category.id),
           can_manage: community_permissions.allowed?("community.manage", target: @category),
           name: @group.name_full_preferred,

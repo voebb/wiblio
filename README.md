@@ -91,6 +91,9 @@ The dashboard, post menu, MCP and admin assistant use the same decisions.
 
 | Action | Target | Result in `wiblio_check_community_access` |
 | --- | --- | --- |
+| `community.create` | Account | `can_open_creation` and, with category moderation enabled, `can_create_community` |
+| `community.default` | Account | `is_default_community` for the selected community |
+| `lobby.join` | Community | `can_join_lobby` for its permanent event |
 | `community.view` | Community | `community_access` |
 | `community.manage` | Community | `can_manage` |
 | `category.edit` | Community and category | `categories[].can_edit` |
@@ -105,6 +108,24 @@ For example, someone who moderates a single subcategory can have local post
 tools there while `can_manage` and `can_edit` remain false. The existing
 `can_moderate` flag describes general moderation. Never use it to authorize
 a category edit. Each write checks its own prerequisites and MCP scope.
+
+### Creation, landing page and lobby
+
+The creation grant comes from the configured groups or site administration.
+Preview and creation also require category moderation. A valid name is still
+required. After waiting for the name lock, Wiblio checks the current account
+and settings again before creating either group.
+
+The landing page selects the first visible membership by category ID.
+A moderated community is a fallback when category moderation is enabled.
+Site staff keep the forum home page. The access report only says whether
+the selected community is the landing page for that account.
+
+The permanent lobby requires a member or site administrator with access to
+the private community, private event, visible post and open chat channel.
+Both the dashboard and the direct URL check the configured host. A separately
+linked child community has its own lobby. Ordinary event chats keep their
+own routes. The access report returns no lobby event or channel identifiers.
 
 ### Review queues and assignments
 

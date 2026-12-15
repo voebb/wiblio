@@ -685,6 +685,27 @@ RSpec.describe "Wiblio community tools over MCP" do
 
     let(:check_tool) { "wiblio_check_community_access" }
 
+    it "reports the subject's entry and creation prerequisites independently" do
+      token = token_for(admin, read_scope)
+      args = { category_id: root.id, username: member.username }
+      call_tool(token, check_tool, args)
+      expect(result).to include(
+        "is_default_community" => true,
+        "can_open_creation" => false,
+        "can_create_community" => false,
+        "can_join_lobby" => false,
+      )
+      managers.add(member)
+      SiteSetting.enable_category_group_moderation = false
+      call_tool(token, check_tool, args)
+      expect(result).to include("can_open_creation" => true, "can_create_community" => false)
+      SiteSetting.enable_category_group_moderation = true
+      call_tool(token, check_tool, args)
+      expect(result).to include("can_open_creation" => true, "can_create_community" => true)
+      call_tool(token, check_tool, category_id: root.id)
+      expect(result).to include("can_create_community" => true, "is_default_community" => false)
+    end
+
     def compare_dashboard(user, manage:)
       call_tool(token_for(user, read_scope), check_tool, category_id: root.id)
       report = result
