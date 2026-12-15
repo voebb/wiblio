@@ -16,6 +16,7 @@ RSpec.describe "Invite redemption" do
     let(:invite) { Invite.generate(inviter, group_ids: [group.id]) }
 
     it "does not forward the user to a welcome page" do
+      SiteSetting.enable_local_logins_via_code = false
       invite_form.open(invite.invite_key)
       invite_form.fill_email("user@example.com")
       invite_form.fill_username("newuser")
@@ -33,6 +34,7 @@ RSpec.describe "Invite redemption" do
     let(:invite) { Invite.generate(inviter, group_ids: [group.id], email: "user@example.com") }
 
     it "forwards the user to the community welcome page" do
+      SiteSetting.enable_local_logins_via_code = false
       invite_form.open("#{invite.invite_key}?t=#{invite.email_token}")
       invite_form.fill_username("newuser")
       invite_form.fill_password("supersecurepassword")
