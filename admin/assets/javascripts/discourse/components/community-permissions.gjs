@@ -85,7 +85,9 @@ export default class CommunityPermissions extends Component {
     return {
       icon: statuses[decision],
       title: i18n(prefix + decision),
-      description: i18n(prefix + hint),
+      description: this.result.reason
+        ? i18n(prefix + "reasons." + this.result.reason)
+        : i18n(prefix + hint),
       link: i18n(prefix + (management === "group" ? "group" : "edit")),
       path,
     };

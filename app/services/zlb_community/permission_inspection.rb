@@ -42,6 +42,11 @@ module ::ZlbCommunity
           "denied"
         end
 
+      if %w[category.edit community.manage].include?(rule.key)
+        reason = management_reason(subject, root, category, decision)
+        destination = %w[child_only root_required root_hidden].include?(reason) ? root : category
+        return management_link(rule, destination).merge(decision:, reason:)
+      end
       management_link(rule, category).merge(decision:)
     end
 
@@ -131,6 +136,22 @@ module ::ZlbCommunity
       else
         false
       end
+    end
+
+    # Explain a completed decision. No explanation can grant an action.
+    def management_reason(subject, root, category, decision)
+      if decision == "allowed"
+        return "administrator" if subject.is_admin?
+        return category == root ? "root_assigned" : "both_assigned"
+      end
+      return "root_hidden" unless subject.can_see_category?(root)
+      return "silenced" if subject.is_silenced?
+      unless CommunityAccess.can_manage_category?(subject, root)
+        return "child_only" if category != root && subject.is_category_group_moderator?(category)
+        return "root_required"
+      end
+      return "child_hidden" unless subject.can_see_category?(category)
+      "child_required"
     end
 
     def management_link(rule, category)

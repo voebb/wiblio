@@ -80,6 +80,7 @@ RSpec.describe "Wiblio permission inspection" do
     check("category.edit", child_id: child.id)
     expect(response.parsed_body).to eq(
       "decision" => "denied",
+      "reason" => "child_required",
       "management" => "category",
       "path" => "#{child.slug_url_without_id}/edit",
     )
@@ -179,9 +180,33 @@ RSpec.describe "Wiblio permission inspection" do
       end
       check(action["id"], **params)
       expect(response.status).to eq(200), action["id"]
-      expect(response.parsed_body.keys).to contain_exactly("decision", "management", "path")
+      expect(response.parsed_body.except("reason").keys).to contain_exactly(
+        "decision",
+        "management",
+        "path",
+      )
+      expect(response.parsed_body["reason"]).to be_in([nil, "root_required"])
       expect(response.parsed_body.fetch("decision")).to be_in(%w[allowed denied disabled])
     end
+  end
+
+  it "points a child-only moderator to the missing root assignment, then explains the grant" do
+    sign_in(admin)
+    specialists.add(member)
+    check("category.edit", child_id: child.id)
+    expect(response.parsed_body).to eq(
+      "decision" => "denied",
+      "reason" => "child_only",
+      "management" => "category",
+      "path" => "#{root.slug_url_without_id}/edit",
+    )
+    mods.add(member)
+    check("category.edit", child_id: child.id)
+    expect(response.parsed_body).to include("decision" => "allowed", "reason" => "both_assigned")
+    check("category.edit", child_id: child.id, username: admin.username)
+    expect(response.parsed_body).to include("decision" => "allowed", "reason" => "administrator")
+    check("category.edit", child_id: child.id, username: outsider.username)
+    expect(response.parsed_body).to include("decision" => "denied", "reason" => "root_hidden")
   end
 
   it "does not leak review content or accept another category's review" do

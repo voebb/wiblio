@@ -16,6 +16,7 @@ RSpec.describe "Community permission inspector" do
       find(".select-kit-row", text: member.username).click
       find("button.btn-primary").click
       expect(page).to have_css(".w-permissions__decision", text: "Missing responsibility")
+      expect(page).to have_css(".w-permissions__result", text: "main category")
     end
   end
 end

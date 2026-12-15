@@ -27,6 +27,16 @@ en:
         disabled_tip: "A required feature is unavailable, disabled or not configured. Check the plugin settings."
         group: "Open group"
         edit: "Manage category"
+        reasons:
+          administrator: "This account has site administrator access."
+          root_assigned: "This account moderates the main category."
+          both_assigned: "This account moderates both the main and the selected child category."
+          root_hidden: "This account cannot see the main category. Check its security settings."
+          child_hidden: "This account cannot see the child category. Check its security settings."
+          silenced: "This account is silenced. Category management is unavailable while silenced."
+          child_only: "This account moderates the child category. Management also requires moderation of the main category."
+          root_required: "This account does not moderate the main category. Check the moderation group assigned there."
+          child_required: "This account moderates the main category. This change also requires moderation of the child category."
         actions:
           community_create: "Open the community creation form"
           community_default: "Land in this community on sign-in"

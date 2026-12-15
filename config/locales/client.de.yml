@@ -27,6 +27,16 @@ de:
         disabled_tip: "Die benötigte Funktion fehlt, ist ausgeschaltet oder noch nicht eingerichtet. Prüfe die Plugin-Einstellungen."
         group: "Gruppe öffnen"
         edit: "Kategorie verwalten"
+        reasons:
+          administrator: "Das Konto hat als Website-Administration Zugriff."
+          root_assigned: "Das Konto moderiert die Hauptkategorie."
+          both_assigned: "Das Konto moderiert die Hauptkategorie und die gewählte Unterkategorie."
+          root_hidden: "Das Konto kann die Hauptkategorie nicht sehen. Prüfe deren Sicherheitseinstellungen."
+          child_hidden: "Das Konto kann die Unterkategorie nicht sehen. Prüfe deren Sicherheitseinstellungen."
+          silenced: "Das Konto ist stummgeschaltet. Wiblio erlaubt in diesem Zustand keine Kategorieverwaltung."
+          child_only: "Das Konto moderiert die Unterkategorie. Für die Verwaltung fehlt die Moderation der Hauptkategorie."
+          root_required: "Das Konto moderiert die Hauptkategorie nicht. Prüfe dort die zugeordnete Moderationsgruppe."
+          child_required: "Das Konto moderiert die Hauptkategorie. Für diese Änderung fehlt die Moderation der Unterkategorie."
         actions:
           community_create: "Community-Formular öffnen"
           community_default: "Beim Start in diese Community gelangen"
