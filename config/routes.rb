@@ -12,6 +12,7 @@
   post "/posts/:post_id/moderation" => "community_posts#update"
   get "/new-community" => "provisioning#new"
   post "/new-community" => "provisioning#create", :defaults => { format: :json }
+  get "/c/:category_id/review-status" => "dashboard#review_status", :defaults => { format: :json }
   get "/c/:category_id/dashboard" => "dashboard#index"
   get "/c/:category_id/post-counts" => "category_post_counts#index", :defaults => { format: :json }
   get "/c/:category_id/welcome" => "welcome#show"

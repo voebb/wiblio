@@ -7,10 +7,17 @@ import {
 
 acceptance("ZLB Community | Calendar", function (needs) {
   needs.user();
+  needs.settings({ zlb_community_enabled: true });
 
   let lastEventsParams;
 
   needs.pretender((server, helper) => {
+    server.get("/zlb-community/c/7/review-status.json", () =>
+      helper.response({
+        review: { can_open: true, queues: [{ category_id: 7, pending_count: 3 }] },
+      })
+    );
+
     server.get("/zlb-community/c/7/calendar.json", () =>
       helper.response({ category: { id: 7, name: "Test Community" } })
     );
@@ -19,6 +26,12 @@ acceptance("ZLB Community | Calendar", function (needs) {
       lastEventsParams = request.queryParams;
       return helper.response({ events: [] });
     });
+  });
+
+  test("loads the current community review count outside the dashboard", async function (assert) {
+    await visit("/zlb-community/c/7/calendar");
+    const service = this.container.lookup("service:community-category-service");
+    assert.deepEqual(service.reviewQueues, [{ category_id: 7, pending_count: 3 }]);
   });
 
   test("fetches events with correct params", async function (assert) {

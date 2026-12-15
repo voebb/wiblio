@@ -17,7 +17,7 @@ module ::ZlbCommunity
     def list(category_id:, limit:, after_topic_id:)
       categories = CommunityDirectory.new(@guardian).visible_categories(category_id)
       limit = limit.to_i.clamp(1, 100)
-      visible = assigned_topics(categories.map(&:id), after_topic_id).first(limit + 1)
+      visible = assigned_topics(categories, after_topic_id).first(limit + 1)
       page = visible.first(limit)
 
       {
@@ -29,9 +29,11 @@ module ::ZlbCommunity
 
     private
 
-    def assigned_topics(category_ids, after_topic_id)
-      return [] unless self.class.available?
-      return [] unless SiteSetting.assigns_public || @guardian.can_assign?
+    def assigned_topics(categories, after_topic_id)
+      unless Permissions.new(@guardian).allowed?("assignments.list", target: categories.first)
+        return []
+      end
+      category_ids = categories.map(&:id)
 
       topics =
         Topic

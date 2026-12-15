@@ -281,11 +281,43 @@ RSpec.describe "Community Dashboard" do
             expect(page).to have_css(".w-manager #zlb-category-name")
           end
 
-          it "does not show the review nav item" do
+          it "shows a zero for assigned reviewers before Discourse opens its first queue" do
             moderation_group.add(user)
-
             visit "/zlb-community/c/#{category.id}/dashboard"
-            expect(page).not_to have_link("Review")
+            within "[data-section-name='community-nav']" do
+              expect(page).to have_text("Review · 0")
+              expect(page).to have_no_css('a[href^="/review"]')
+            end
+            moderation_group.remove(user)
+            page.refresh
+            within "[data-section-name='community-nav']" do
+              expect(page).to have_no_text("Review · 0")
+            end
+          end
+
+          it "opens the exact child filter and keeps the community sidebar" do
+            child = subcategories.first
+            CategoryModerationGroup.create!(group: moderation_group, category: child)
+            moderation_group.add(user)
+            Fabricate(
+              :reviewable_flagged_post,
+              category: child,
+              topic: Fabricate(:topic, category: child),
+            )
+            visit "/zlb-community/c/#{category.id}/dashboard"
+            within "[data-section-name='community-nav']" do
+              expect(page).to have_link("Review · Snares", href: "/review?category_id=#{child.id}")
+              expect(page).to have_no_css("a[href='/review?category_id=#{category.id}']")
+              click_on "Review · Snares"
+            end
+            expect(page).to have_text("Post flagged as")
+            within "[data-section-name='community-nav']" do
+              expect(page).to have_link(
+                "Dashboard/Home",
+                href: "/zlb-community/c/#{category.id}/dashboard",
+              )
+              expect(page).to have_link("Review · Snares")
+            end
           end
 
           context "when there is something to review" do
@@ -299,6 +331,10 @@ RSpec.describe "Community Dashboard" do
               visit "/zlb-community/c/#{category.id}/dashboard"
               within "[data-section-name='community-nav']" do |nav|
                 expect(nav).to have_link("Review", href: "/review?category_id=#{category.id}")
+                expect(nav).to have_css(
+                  'a[href^="/review"] .sidebar-section-link-content-badge',
+                  text: "1",
+                )
               end
 
               click_on "Review"

@@ -76,6 +76,7 @@ module ::ZlbCommunity
             can_view = subject.can_see_category?(category)
             category_data(category).merge(
               can_view: can_view,
+              can_review: permissions.allowed?("review.queue", target: category, root: community),
               can_edit: permissions.allowed?("category.edit", target: category, root: community),
               can_reply: can_view && reply_category_ids.include?(category.id),
               can_create_topic: can_view && topic_category_ids.include?(category.id),
@@ -102,7 +103,7 @@ module ::ZlbCommunity
 
     def visible_categories(category_id)
       community = find_community(category_id)
-      [community, *visible_subcategories(community)]
+      [community, *visible_subcategories(community).reject(&:category_community_group)]
     end
 
     private
@@ -119,7 +120,11 @@ module ::ZlbCommunity
       post = @guardian.filter_visible_posts(posts).find_by(id: post_id)
       raise Discourse::NotFound unless post
 
-      { post_id: post.id, can_manage_community_post: permissions.post_root(post) == root }
+      {
+        post_id: post.id,
+        can_manage_community_post: permissions.post_root(post) == root,
+        can_assign: permissions.allowed?("assignments.change_post", target: post, root:),
+      }
     end
 
     def communities

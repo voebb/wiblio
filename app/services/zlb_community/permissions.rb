@@ -4,6 +4,17 @@ module ::ZlbCommunity
   # Scoped to one guardian. A decision about a rendered button is never reused
   # when handling a write. Specific operations still validate their own inputs.
   class Permissions
+    # Role and visibility lookups can be cached on both Guardian and the SQL
+    # connection. A grant checked before a lock wait is insufficient for writes.
+    def self.with_current_actor(guardian)
+      User.uncached do
+        user = User.find_by(id: guardian.user&.id, active: true)
+        raise Discourse::InvalidAccess unless user && !user.suspended?
+        current = Guardian.new(user, guardian.request)
+        yield current, new(current)
+      end
+    end
+
     def initialize(guardian)
       @guardian = guardian
     end
@@ -81,6 +92,52 @@ module ::ZlbCommunity
 
     def directory_grant?(group, _root)
       CommunityAccess.can_read_directory?(@guardian, group)
+    end
+
+    def in_community?(category, root)
+      return false unless category && view?(root, nil)
+      return true if category.id == root.id
+
+      category.parent_category_id == root.id && !category.category_community_group &&
+        @guardian.can_see_category?(category)
+    end
+
+    def review_queue?(category, root)
+      in_community?(category, root) &&
+        (@guardian.is_staff? || @guardian.is_category_group_moderator?(category))
+    end
+
+    def claim_topic?(topic, root)
+      active_account? && !topic.private_message? && review_queue?(topic.category, root) &&
+        @guardian.can_claim_reviewable_topic?(topic)
+    end
+
+    def review_case?(reviewable, root)
+      active_account? && reviewable.pending? && review_queue?(reviewable.category, root) &&
+        @guardian.can_see_review_queue? &&
+        CommunityReviewQueue.pending_for(@guardian, [reviewable.category_id]).exists?(
+          id: reviewable.id,
+        )
+    end
+
+    def list_assignments?(community, root)
+      CommunityAssignments.available? && view?(community, root) &&
+        (SiteSetting.assigns_public || @guardian.can_assign?)
+    end
+
+    def assign_topic?(topic, root)
+      active_account? && CommunityAssignments.available? && topic &&
+        in_community?(topic.category, root) && @guardian.can_assign?(topic) &&
+        @guardian.discoverable_topic_scope(Topic.listable_topics.where(deleted_at: nil)).exists?(
+          id: topic.id,
+        )
+    end
+
+    def assign_post?(post, root)
+      assign_topic?(post.topic, root) && @guardian.can_assign?(post) &&
+        @guardian.filter_visible_posts(Post.where(deleted_at: nil), topic: post.topic).exists?(
+          id: post.id,
+        )
     end
 
     def edit?(category, root)

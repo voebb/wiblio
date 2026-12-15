@@ -2,7 +2,11 @@
 
 module ::ZlbCommunity
   class DashboardController < ZlbCommunity::BaseController
-    before_action :fetch_category_definition_topic_list
+    before_action :fetch_category_definition_topic_list, only: :index
+
+    def review_status
+      render json: { review: CommunityReviewQueue.sidebar(guardian, @category.id) }
+    end
 
     def index
       # As this will be used as the main landing page for users, where users might
@@ -56,6 +60,7 @@ module ::ZlbCommunity
       {
         community: {
           lobby_event_id: PermanentLobby.visible_id(@category, guardian),
+          review: CommunityReviewQueue.sidebar(guardian, @category.id),
           can_manage: community_permissions.allowed?("community.manage", target: @category),
           name: @group.name_full_preferred,
           group_name: @group.name,

@@ -398,7 +398,7 @@ RSpec.describe "Wiblio community tools over MCP" do
 
     it "allows an empty queue for a category moderator and denies an ordinary member" do
       call_tool(token_for(manager, moderation_read_scope), list_tool, category_id: community.id)
-      expect(result).to include("reviewables" => [], "next_offset" => nil)
+      expect(result).to include("pending_count" => 0, "reviewables" => [], "next_offset" => nil)
 
       community.community_group.add(reader)
       call_tool(token_for(reader, moderation_read_scope), list_tool, category_id: community.id)
@@ -423,6 +423,7 @@ RSpec.describe "Wiblio community tools over MCP" do
       call_tool(token, list_tool, category_id: community.id, limit: 1)
       expect(response.body).not_to include("private reviewer note")
       expect(result.fetch("next_offset")).to eq(1)
+      expect(result.fetch("pending_count")).to eq(2)
       found = result.fetch("reviewables").pluck("reviewable_id")
       call_tool(token, list_tool, category_id: community.id, limit: 1, offset: 1)
       expect(result.fetch("next_offset")).to be_nil
@@ -529,6 +530,17 @@ RSpec.describe "Wiblio community tools over MCP" do
       expect(ReviewableClaimedTopic.exists?(topic_id: outside.topic_id)).to eq(false)
     end
 
+    it "does not offer or execute an action on a topic claimed by someone else" do
+      SiteSetting.reviewable_claiming = "optional"
+      ReviewableClaimedTopic.create!(topic: flag.topic, user: reader)
+      token = token_for(manager, moderation_read_scope, moderation_write_scope)
+      call_tool(token, list_tool, category_id: community.id)
+      expect(result.fetch("reviewables").first.fetch("action_ids")).to be_empty
+      call_tool(token, resolve_tool, resolve_args(flag, "ignore_and_do_nothing"))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(flag.reload).to be_pending
+    end
+
     it "respects the native setting when manual claiming is disabled" do
       SiteSetting.reviewable_claiming = "disabled"
       token = token_for(manager, moderation_read_scope, moderation_write_scope)
@@ -601,6 +613,38 @@ RSpec.describe "Wiblio community tools over MCP" do
       result.fetch("categories").index_by { |row| row.fetch("category_id") }
     end
 
+    it "reports review responsibility without disclosing cases under the ordinary read scope" do
+      specialists.add(member)
+      rows = check_access(member)
+      expect(rows.fetch(root.id).fetch("can_review")).to eq(false)
+      expect(rows.fetch(child.id).fetch("can_review")).to eq(true)
+      expect(rows.fetch(child.id)).not_to have_key("pending_count")
+      member.update!(trust_level: TrustLevel[4])
+      expect(check_access(member).fetch(root.id)).to include(
+        "can_moderate" => true,
+        "can_review" => false,
+      )
+    end
+
+    it "reports assignment rights for the named account on the exact post",
+       if: defined?(DiscourseAssign::McpTopicAssignments) do
+      SiteSetting.assign_enabled = true
+      SiteSetting.assign_allowed_on_groups = ""
+      token = token_for(admin, read_scope)
+      args = { category_id: root.id, post_id: child_post.id, username: member.username }
+      call_tool(token, "wiblio_check_community_access", args)
+      expect(result.fetch("post").fetch("can_assign")).to eq(false)
+      child.custom_fields[
+        DiscourseAssign::AssignmentPermissions::CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS
+      ] = members.id.to_s
+      child.save_custom_fields
+      call_tool(token, "wiblio_check_community_access", args)
+      expect(result.fetch("post").fetch("can_assign")).to eq(true)
+      SiteSetting.assign_enabled = false
+      call_tool(token, "wiblio_check_community_access", args)
+      expect(result.fetch("post").fetch("can_assign")).to eq(false)
+    end
+
     it "does not turn a group owner into a moderator" do
       members.add_owner(member)
       expect(check_access(member).fetch(root.id).fetch("can_moderate")).to eq(false)
@@ -664,6 +708,7 @@ RSpec.describe "Wiblio community tools over MCP" do
       expect(report.fetch("post")).to eq(
         "post_id" => child_post.id,
         "can_manage_community_post" => true,
+        "can_assign" => false,
       )
       sign_in(member)
       get "/posts/#{child_post.id}.json"
@@ -795,7 +840,11 @@ RSpec.describe "Wiblio community tools over MCP" do
       sign_in(member)
       get "/posts/#{child_post.id}.json"
       expect(response.parsed_body.fetch("can_manage_community_post")).to eq(true)
-      expect(report).to eq("post_id" => child_post.id, "can_manage_community_post" => true)
+      expect(report).to eq(
+        "post_id" => child_post.id,
+        "can_manage_community_post" => true,
+        "can_assign" => false,
+      )
     end
 
     it "hides inaccessible communities and posts outside the visible community" do

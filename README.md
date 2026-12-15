@@ -106,6 +106,26 @@ tools there while `can_manage` and `can_edit` remain false. The existing
 `can_moderate` flag describes general moderation. Never use it to authorize
 a category edit. Each write checks its own prerequisites and MCP scope.
 
+### Review queues and assignments
+
+The sidebar shows a zero beside the dashboard when a reviewer is responsible
+for a category and Discourse has no review page available yet. Once the page
+is available, each category with pending cases links to its own Discourse
+filter. If all queues are empty, a single link with a zero remains.
+
+| Question | Check |
+| --- | --- |
+| Who is responsible for a category? | `review.queue` gives `categories[].can_review` in the access report. This works even before the first case arrives. |
+| Can I claim a topic or decide a case? | `review.claim` and `review.decide` check the specific target. The server verifies the claim, available action and case version when acting. |
+| Which assignments are visible? | `assignments.list` checks access to the community. Discourse Assign filters individual topics and posts. |
+| Can I change this assignment? | `assignments.change_topic` and `assignments.change_post` require a discoverable topic, a visible target and permission from Assign. Supply `post_id` for `post.can_assign` in the access report. |
+
+The sidebar counts pending items in Discourse's native category view.
+`wiblio_list_community_reviewables` reports `pending_count` across all
+pages of its own supported flags and queued posts. These numbers can differ.
+The ordinary access report contains no counts or case data. A separately
+linked child community has its own queue and assignments.
+
 ### Who can change membership?
 
 `is_group_owner` reports the actual owner flag on the linked group. An

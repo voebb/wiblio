@@ -21,14 +21,76 @@ module ::ZlbCommunity
       FLAGGED_POST => "ignore_and_do_nothing",
     }.freeze
 
+    def self.moderated_ids(guardian, category_id)
+      categories = CommunityDirectory.new(guardian).visible_categories(category_id)
+      permissions = Permissions.new(guardian)
+      categories.filter_map do |category|
+        if permissions.allowed?("review.queue", target: category, root: categories.first)
+          category.id
+        end
+      end
+    end
+
+    # The sidebar opens Discourse's category filter, including its native
+    # review types. MCP handles a narrower set of queued posts and flags.
+    def self.sidebar(guardian, category_id)
+      return unless guardian.is_staff? || guardian.moderated_category_ids.any?
+      ids = moderated_ids(guardian, category_id)
+      return if ids.empty?
+
+      counts =
+        Reviewable.with_deleted_content do
+          Reviewable
+            .list_for(guardian.user, preload: false)
+            .where(category_id: ids)
+            .reorder(nil)
+            .group(:category_id)
+            .count
+        end
+      {
+        can_open: guardian.can_see_review_queue?,
+        queues: ids.map { |id| { category_id: id, pending_count: counts.fetch(id, 0) } },
+      }
+    end
+
+    def self.pending_for(guardian, category_ids)
+      scope =
+        Reviewable
+          .list_for(guardian.user, preload: false)
+          .where(category_id: category_ids)
+          .order("reviewables.id DESC")
+      matching_topic =
+        Topic.unscoped.listable_topics.where(
+          "topics.id = reviewables.topic_id AND topics.category_id = reviewables.category_id",
+        )
+      matching_post =
+        Post.with_deleted.where(
+          "posts.id = reviewables.target_id AND posts.topic_id = reviewables.topic_id",
+        )
+      queued =
+        scope
+          .where(type: QUEUED_POST)
+          .where(
+            "COALESCE(reviewables.payload ->> 'archetype', ?) = ?",
+            Archetype.default,
+            Archetype.default,
+          )
+          .where(
+            "reviewables.payload ->> 'topic_id' IS NULL OR reviewables.payload ->> 'topic_id' = reviewables.topic_id::text",
+          )
+          .where("reviewables.payload ->> 'shared_draft' IS NULL")
+      flagged =
+        scope
+          .where(type: FLAGGED_POST, target_type: "Post")
+          .where(matching_topic.arel.exists)
+          .where(matching_post.arel.exists)
+      queued.where(topic_id: nil).or(queued.where(matching_topic.arel.exists)).or(flagged)
+    end
+
     def initialize(guardian, category_id)
       @guardian = guardian
-      categories = CommunityDirectory.new(guardian).visible_categories(category_id)
-      @category_id = categories.first.id
-      @moderated_ids =
-        categories.filter_map do |category|
-          category.id if guardian.is_staff? || guardian.is_category_group_moderator?(category)
-        end
+      @category_id = category_id
+      @moderated_ids = self.class.moderated_ids(guardian, category_id)
       raise Discourse::InvalidAccess if @moderated_ids.empty?
     end
 
@@ -40,10 +102,11 @@ module ::ZlbCommunity
       {
         category_id: @category_id,
         claiming: SiteSetting.reviewable_claiming,
+        pending_count: pending.reorder(nil).count,
         reviewables:
           page.map do |reviewable|
             summary(reviewable).merge(
-              action_ids: supported_actions(reviewable),
+              action_ids: supported_actions(reviewable, claims[reviewable.topic_id], @guardian),
               claim: claim_data(claims[reviewable.topic_id]),
             )
           end,
@@ -51,9 +114,13 @@ module ::ZlbCommunity
       }
     end
 
-    def with_reviewable(reviewable_id, action_id)
-      with_pending_reviewable(reviewable_id) do |reviewable|
-        raise ActionUnavailable if supported_actions(reviewable).exclude?(action_id)
+    def with_reviewable(reviewable_id, action_id, expected_version:)
+      with_pending_reviewable(reviewable_id) do |reviewable, claim, actor, permissions, root|
+        raise Conflict if expected_version != reviewable.version
+        unless permissions.allowed?("review.decide", target: reviewable, root:) &&
+                 supported_actions(reviewable, claim, actor).include?(action_id)
+          raise ActionUnavailable
+        end
 
         yield reviewable
         summary(reviewable.reload)
@@ -61,22 +128,23 @@ module ::ZlbCommunity
     end
 
     def set_claim(reviewable_id:, claimed:)
-      with_pending_reviewable(reviewable_id) do |reviewable|
+      with_pending_reviewable(reviewable_id) do |reviewable, claim, actor, permissions, root|
         raise ActionUnavailable unless reviewable.topic_id
 
         topic = Topic.with_deleted.find_by(id: reviewable.topic_id)
-        @guardian.ensure_can_claim_reviewable_topic!(topic)
-        claim = ReviewableClaimedTopic.lock.find_by(topic_id: topic.id)
-        raise ClaimUnavailable if claim && (claim.automatic? || claim.user_id != @guardian.user.id)
+        unless permissions.allowed?("review.claim", target: topic, root:)
+          raise Discourse::InvalidAccess
+        end
+        raise ClaimUnavailable if claim && (claim.automatic? || claim.user_id != actor.user.id)
 
         changed = claim.present? != claimed
         if changed
           if claimed
-            claim = ReviewableClaimedTopic.create!(topic:, user: @guardian.user)
-            claim.log_topic_history(:claimed, @guardian.user)
-            claim.publish_change(@guardian.user, claimed: true)
+            claim = ReviewableClaimedTopic.create!(topic:, user: actor.user)
+            claim.log_topic_history(:claimed, actor.user)
+            claim.publish_change(actor.user, claimed: true)
           else
-            claim.release(@guardian.user)
+            claim.release(actor.user)
             claim = nil
           end
         end
@@ -119,7 +187,11 @@ module ::ZlbCommunity
         raise TargetUnavailable unless reviewable
 
         verify_target!(reviewable)
-        yield reviewable
+        claim = ReviewableClaimedTopic.lock.find_by(topic_id:) if topic_id
+        Permissions.with_current_actor(@guardian) do |actor, permissions|
+          root = Category.find_by(id: @category_id)
+          yield reviewable, claim, actor, permissions, root
+        end
       end
     rescue ActiveRecord::Deadlocked
       raise Conflict
@@ -136,37 +208,7 @@ module ::ZlbCommunity
     end
 
     def pending
-      scope =
-        Reviewable
-          .list_for(@guardian.user, preload: false)
-          .where(category_id: @moderated_ids)
-          .order("reviewables.id DESC")
-      matching_topic =
-        Topic.unscoped.listable_topics.where(
-          "topics.id = reviewables.topic_id AND topics.category_id = reviewables.category_id",
-        )
-      matching_post =
-        Post.with_deleted.where(
-          "posts.id = reviewables.target_id AND posts.topic_id = reviewables.topic_id",
-        )
-      queued =
-        scope
-          .where(type: QUEUED_POST)
-          .where(
-            "COALESCE(reviewables.payload ->> 'archetype', ?) = ?",
-            Archetype.default,
-            Archetype.default,
-          )
-          .where(
-            "reviewables.payload ->> 'topic_id' IS NULL OR reviewables.payload ->> 'topic_id' = reviewables.topic_id::text",
-          )
-          .where("reviewables.payload ->> 'shared_draft' IS NULL")
-      flagged =
-        scope
-          .where(type: FLAGGED_POST, target_type: "Post")
-          .where(matching_topic.arel.exists)
-          .where(matching_post.arel.exists)
-      queued.where(topic_id: nil).or(queued.where(matching_topic.arel.exists)).or(flagged)
+      self.class.pending_for(@guardian, @moderated_ids)
     end
 
     def verify_target!(reviewable)
@@ -190,11 +232,13 @@ module ::ZlbCommunity
       raise TargetUnavailable unless post
     end
 
-    def supported_actions(reviewable)
+    def supported_actions(reviewable, claim, actor)
+      return [] if claim && claim.user_id != actor.user.id
+      return [] if reviewable.topic_id && !claim && SiteSetting.reviewable_claiming == "required"
       action_id = SUPPORTED_ACTIONS.fetch(reviewable.type)
       offered =
         reviewable
-          .actions_for(@guardian)
+          .actions_for(actor)
           .bundles
           .any? do |bundle|
             bundle.actions.any? do |action|

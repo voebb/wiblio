@@ -187,6 +187,10 @@ RSpec.describe ZlbCommunity::AdminAssistant do
         { category_id: community.id, username: member.username, post_id: message.id },
       )
     expect(answer.fetch(:can_manage)).to eq(false)
-    expect(answer.fetch(:post)).to eq(post_id: message.id, can_manage_community_post: false)
+    expect(answer.fetch(:post)).to eq(
+      post_id: message.id,
+      can_manage_community_post: false,
+      can_assign: false,
+    )
   end
 end

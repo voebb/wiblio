@@ -7,10 +7,12 @@ import CategoryCounts from "../discourse/components/category-counts.gjs";
 acceptance("ZLB Community | Dashboard", function (needs) {
   let canManage;
   let memberOperations;
+  let review;
   needs.user();
   needs.hooks.beforeEach(() => {
     canManage = undefined;
     memberOperations = undefined;
+    review = undefined;
   });
   needs.settings({
     zlb_community_enabled: true,
@@ -83,6 +85,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
       return helper.response({
         community: {
           can_manage: canManage,
+          review,
           name: "Test Community",
           category: { id: 7, slug: "test-community" },
         },
@@ -145,6 +148,36 @@ acceptance("ZLB Community | Dashboard", function (needs) {
         ],
       });
     });
+  });
+
+  test("keeps the active child queue scoped to its own dashboard", async function (assert) {
+    review = {
+      can_open: true,
+      queues: [
+        { category_id: 7, pending_count: 0 },
+        { category_id: 10, pending_count: 2 },
+      ],
+    };
+    const service = this.container.lookup("service:community-category-service");
+    await visit("/zlb-community/c/7/dashboard");
+    assert.deepEqual(service.reviewQueues, [review.queues[1]]);
+    await visit("/zlb-community/c/8/dashboard");
+    assert.deepEqual(service.reviewQueues, []);
+    assert.false(service.showEmptyReview);
+  });
+
+  test("distinguishes an empty review role from a link to a native empty queue", async function (assert) {
+    const service = this.container.lookup("service:community-category-service");
+    const queue = { category_id: 7, pending_count: 0 };
+    review = { can_open: false, queues: [queue] };
+    await visit("/zlb-community/c/7/dashboard");
+    assert.true(service.showEmptyReview);
+    assert.deepEqual(service.reviewQueues, []);
+    await visit("/zlb-community/c/8/dashboard");
+    review = { can_open: true, queues: [queue] };
+    await visit("/zlb-community/c/7/dashboard");
+    assert.false(service.showEmptyReview);
+    assert.deepEqual(service.reviewQueues, [queue]);
   });
 
   test("only offers management while the current dashboard grants it", async function (assert) {

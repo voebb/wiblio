@@ -27,6 +27,7 @@ module ::ZlbCommunity
         can_reply: Schema::BOOLEAN,
         can_create_topic: Schema::BOOLEAN,
         can_moderate: Schema::BOOLEAN,
+        can_review: Schema::BOOLEAN,
         can_edit: Schema::BOOLEAN,
       ).freeze
     PLAN_SECTION =
@@ -106,7 +107,7 @@ module ::ZlbCommunity
         "wiblio_check_community_access",
         title: "Check Wiblio community access",
         description:
-          "Checks community management, group ownership, membership operations, category editing and general moderation separately. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
+          "Checks community management, group ownership, membership operations, category editing and general moderation separately. can_review means category responsibility even if no cases are pending. With post_id, can_assign describes this post only. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
         input:
           Schema.object(
             required: ["category_id"],
@@ -124,7 +125,12 @@ module ::ZlbCommunity
             member_operations:
               Schema.array(items: Schema.string(enum: PermissionRegistry::MEMBER_OPERATIONS)),
             optional: ["post"],
-            post: Schema.object(post_id: ID, can_manage_community_post: Schema::BOOLEAN),
+            post:
+              Schema.object(
+                post_id: ID,
+                can_manage_community_post: Schema::BOOLEAN,
+                can_assign: Schema::BOOLEAN,
+              ),
             categories: Schema.array(items: Schema.object(**PERMISSIONS)),
           ),
       ) do |args, context|
@@ -367,7 +373,7 @@ module ::ZlbCommunity
         "wiblio_list_community_reviewables",
         title: "List open Wiblio community review items",
         description:
-          "Lists pending flagged or queued posts in a community and its immediate subcategories that you moderate. Returns the current version, topic claim and action IDs supported by the Wiblio review tool. Open the review link or use discourse_get_reviewable to read the case before deciding.",
+          "Lists pending flagged or queued posts in a community and its immediate subcategories that you moderate. Returns the total pending_count across all pages, current version, topic claim and available actions. Open the review link or use discourse_get_reviewable to read the case before deciding.",
         input:
           Schema.object(
             optional: %w[limit offset],
@@ -378,6 +384,7 @@ module ::ZlbCommunity
         output:
           Schema.object(
             category_id: ID,
+            pending_count: Schema.integer(minimum: 0),
             claiming: Schema.string(enum: %w[disabled optional required]),
             reviewables:
               Schema.array(
@@ -421,6 +428,7 @@ module ::ZlbCommunity
           .with_reviewable(
             args.fetch("reviewable_id"),
             args.fetch("action_id"),
+            expected_version: args.fetch("expected_version"),
           ) do |reviewable_record|
             DiscourseMcp::Tools::PerformReviewableAction.call(
               arguments: {
