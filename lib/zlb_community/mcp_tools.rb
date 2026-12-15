@@ -28,6 +28,7 @@ module ::ZlbCommunity
         can_create_topic: Schema::BOOLEAN,
         can_moderate: Schema::BOOLEAN,
         can_review: Schema::BOOLEAN,
+        assigned_reviewer: Schema::BOOLEAN,
         can_edit: Schema::BOOLEAN,
       ).freeze
     PLAN_SECTION =
@@ -107,7 +108,7 @@ module ::ZlbCommunity
         "wiblio_check_community_access",
         title: "Check Wiblio community access",
         description:
-          "Checks community management, group ownership, membership operations, category editing and general moderation separately. can_review means category responsibility even if no cases are pending. With post_id, can_assign describes this post only. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
+          "Checks community management, group ownership, membership operations, category editing and general moderation separately. can_review includes staff access even if no cases are pending. assigned_reviewer is a local responsibility shown in the sidebar. With post_id, can_assign describes this post only. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
         input:
           Schema.object(
             required: ["category_id"],

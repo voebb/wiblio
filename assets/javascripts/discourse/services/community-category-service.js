@@ -88,8 +88,7 @@ export default class CommunityCategoryService extends Service {
       !categoryId ||
       !this.siteSettings.zlb_community_enabled ||
       this.router.currentRouteName === "zlbCommunityDashboard" ||
-      (!this.currentUser?.staff &&
-        !this.currentUser?.category_moderation_category_ids?.length)
+      !this.currentUser?.category_moderation_category_ids?.length
     ) {
       return;
     }

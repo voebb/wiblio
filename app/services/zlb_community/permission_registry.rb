@@ -85,6 +85,13 @@ module ::ZlbCommunity
             "Supplement Discourse group directory access",
           ),
           Rule.new(
+            "review.sidebar",
+            Category,
+            true,
+            :assigned_reviewer?,
+            "Show an assigned category in the community sidebar",
+          ),
+          Rule.new(
             "review.queue",
             Category,
             true,

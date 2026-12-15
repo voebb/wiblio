@@ -108,14 +108,16 @@ a category edit. Each write checks its own prerequisites and MCP scope.
 
 ### Review queues and assignments
 
-The sidebar shows a zero beside the dashboard when a reviewer is responsible
-for a category and Discourse has no review page available yet. Once the page
+The community sidebar lists categories with a direct moderation assignment.
+Staff retain their general Discourse queue. A zero appears beside the
+dashboard when Discourse has no review page available yet. Once the page
 is available, each category with pending cases links to its own Discourse
 filter. If all queues are empty, a single link with a zero remains.
 
 | Question | Check |
 | --- | --- |
-| Who is responsible for a category? | `review.queue` gives `categories[].can_review` in the access report. This works even before the first case arrives. |
+| Who is responsible for a category? | `review.sidebar` gives `categories[].assigned_reviewer` for local moderation assignments. |
+| Who has review access? | `review.queue` gives `categories[].can_review` including staff. This works even before the first case arrives. |
 | Can I claim a topic or decide a case? | `review.claim` and `review.decide` check the specific target. The server verifies the claim, available action and case version when acting. |
 | Which assignments are visible? | `assignments.list` checks access to the community. Discourse Assign filters individual topics and posts. |
 | Can I change this assignment? | `assignments.change_topic` and `assignments.change_post` require a discoverable topic, a visible target and permission from Assign. Supply `post_id` for `post.can_assign` in the access report. |

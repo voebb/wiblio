@@ -102,6 +102,10 @@ module ::ZlbCommunity
         @guardian.can_see_category?(category)
     end
 
+    def assigned_reviewer?(category, root)
+      in_community?(category, root) && @guardian.is_category_group_moderator?(category)
+    end
+
     def review_queue?(category, root)
       in_community?(category, root) &&
         (@guardian.is_staff? || @guardian.is_category_group_moderator?(category))

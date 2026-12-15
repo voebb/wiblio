@@ -31,7 +31,6 @@ acceptance(
     });
 
     needs.pretender((server, helper) => {
-      server.get(`/zlb-community/c/${COMMUNITY_CATEGORY_ID}/review-status.json`, () => helper.response({ review: null }));
       server.get(
         `/zlb-community/c/${COMMUNITY_CATEGORY_ID}/dashboard.json`,
         () => helper.response(minimalDashboardJson())

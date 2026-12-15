@@ -76,6 +76,8 @@ module ::ZlbCommunity
             can_view = subject.can_see_category?(category)
             category_data(category).merge(
               can_view: can_view,
+              assigned_reviewer:
+                permissions.allowed?("review.sidebar", target: category, root: community),
               can_review: permissions.allowed?("review.queue", target: category, root: community),
               can_edit: permissions.allowed?("category.edit", target: category, root: community),
               can_reply: can_view && reply_category_ids.include?(category.id),

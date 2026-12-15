@@ -44,6 +44,9 @@ RSpec.describe "Community review status" do
     expect(status.fetch("queues").pluck("category_id")).to eq([child.id])
     link_community(child, specialists, members.id => :full)
     sign_in(admin)
+    expect(status).to be_nil
+    mods.add(admin)
+    specialists.add(admin)
     expect(status.fetch("queues").pluck("category_id")).to match_array([root.id, secret.id])
     sign_in(outsider)
     get "#{url}/review-status.json"

@@ -613,6 +613,22 @@ RSpec.describe "Wiblio community tools over MCP" do
       result.fetch("categories").index_by { |row| row.fetch("category_id") }
     end
 
+    it "distinguishes general staff access from a local sidebar assignment" do
+      expect(check_access(admin).fetch(root.id)).to include(
+        "can_review" => true,
+        "assigned_reviewer" => false,
+      )
+      mods.add(admin)
+      expect(check_access(admin).fetch(root.id)).to include(
+        "can_review" => true,
+        "assigned_reviewer" => true,
+      )
+      expect(check_access(admin).fetch(child.id)).to include(
+        "can_review" => true,
+        "assigned_reviewer" => false,
+      )
+    end
+
     it "reports review responsibility without disclosing cases under the ordinary read scope" do
       specialists.add(member)
       rows = check_access(member)

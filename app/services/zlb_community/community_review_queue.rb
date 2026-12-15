@@ -21,21 +21,20 @@ module ::ZlbCommunity
       FLAGGED_POST => "ignore_and_do_nothing",
     }.freeze
 
-    def self.moderated_ids(guardian, category_id)
+    def self.moderated_ids(guardian, category_id, action: "review.queue")
       categories = CommunityDirectory.new(guardian).visible_categories(category_id)
       permissions = Permissions.new(guardian)
       categories.filter_map do |category|
-        if permissions.allowed?("review.queue", target: category, root: categories.first)
-          category.id
-        end
+        category.id if permissions.allowed?(action, target: category, root: categories.first)
       end
     end
 
     # The sidebar opens Discourse's category filter, including its native
     # review types. MCP handles a narrower set of queued posts and flags.
     def self.sidebar(guardian, category_id)
-      return unless guardian.is_staff? || guardian.moderated_category_ids.any?
-      ids = moderated_ids(guardian, category_id)
+      # Global staff have the native queue. This section lists only local assignments.
+      return if guardian.moderated_category_ids.empty?
+      ids = moderated_ids(guardian, category_id, action: "review.sidebar")
       return if ids.empty?
 
       counts =

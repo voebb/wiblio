@@ -6,7 +6,7 @@ import {
 } from "discourse/tests/helpers/qunit-helpers";
 
 acceptance("ZLB Community | Calendar", function (needs) {
-  needs.user();
+  needs.user({ category_moderation_category_ids: [7] });
   needs.settings({ zlb_community_enabled: true });
 
   let lastEventsParams;
