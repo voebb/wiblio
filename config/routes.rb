@@ -6,6 +6,7 @@
   post "/c/:category_id/management/cover" => "management#cover"
   post "/c/:category_id/management/membership" => "management#membership"
   get "/c/:category_id/cover" => "management#image"
+  get "/c/:category_id/handouts/:post_id" => "handouts#show", :constraints => { post_id: /[0-9]+/ }
   post "/invitations/:category_id" => "community_invitations#respond"
   get "/posts/:post_id/moderation" => "community_posts#show"
   post "/posts/:post_id/moderation" => "community_posts#update"
