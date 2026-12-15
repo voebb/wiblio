@@ -53,6 +53,7 @@ module ::ZlbCommunity
             }
           end,
         custom_cover: CommunityCover.exists?(@root),
+        member_operations: @permissions.member_operations(@root, web_only: true),
         blocks: CommunityMembership.new(@guardian, @root).blocks,
       }
     end

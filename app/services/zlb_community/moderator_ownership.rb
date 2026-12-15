@@ -6,6 +6,12 @@ module ::ZlbCommunity
   class ModeratorOwnership
     STORE = "wiblio-moderator-ownership"
 
+    # The effective owner flag includes independent owners. The store below
+    # tracks only the extra grants for which Wiblio is responsible.
+    def self.owner?(group, user)
+      group.group_users.exists?(user_id: user.id, owner: true)
+    end
+
     def self.sync_all!
       CategoryCommunityGroup.order(:group_id).pluck(:group_id).each { |id| sync!(id) }
     end

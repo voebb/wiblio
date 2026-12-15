@@ -106,7 +106,7 @@ module ::ZlbCommunity
         "wiblio_check_community_access",
         title: "Check Wiblio community access",
         description:
-          "Checks community management, category editing and general moderation separately. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
+          "Checks community management, group ownership, membership operations, category editing and general moderation separately. Member operations describe the account at this community. A particular change still requires an eligible target, scope and confirmation. Supply post_id for local moderation of one visible post. Omit username to check yourself. Site administrators can also check another account.",
         input:
           Schema.object(
             required: ["category_id"],
@@ -120,6 +120,9 @@ module ::ZlbCommunity
             username: Schema::STRING,
             community_access: Schema::BOOLEAN,
             can_manage: Schema::BOOLEAN,
+            is_group_owner: Schema::BOOLEAN,
+            member_operations:
+              Schema.array(items: Schema.string(enum: PermissionRegistry::MEMBER_OPERATIONS)),
             optional: ["post"],
             post: Schema.object(post_id: ID, can_manage_community_post: Schema::BOOLEAN),
             categories: Schema.array(items: Schema.object(**PERMISSIONS)),

@@ -1,13 +1,9 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { Input } from "@ember/component";
-import { fn } from "@ember/helper";
-import { on } from "@ember/modifier";
 import { action } from "@ember/object";
-import { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
-import { eq, not, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DModal from "discourse/ui-kit/d-modal";
 import DPickFilesButton from "discourse/ui-kit/d-pick-files-button";
@@ -17,8 +13,6 @@ import CommunityCategoryStyle from "../community-category-style.gjs";
 import CommunitySelect from "../community-select.gjs";
 
 export default class CommunityManagement extends Component {
-  @service currentUser;
-
   @tracked data;
   @tracked error;
   @tracked result;
@@ -31,7 +25,7 @@ export default class CommunityManagement extends Component {
   @tracked symbol;
   @tracked privateChild = false;
   @tracked username = "";
-  @tracked operation = "invite";
+  @tracked operation;
   @tracked reason = "";
   @tracked preview;
   @tracked confirmed = false;
@@ -39,6 +33,7 @@ export default class CommunityManagement extends Component {
   constructor() {
     super(...arguments);
     this.data = this.args.model.settings;
+    this.operation = this.memberOperations[0]?.id;
     this.selectCategory(this.data.categories[0]);
   }
 
@@ -75,11 +70,10 @@ export default class CommunityManagement extends Component {
   }
 
   get memberOperations() {
-    const choices = ["invite", "remove", "ban", "unblock"];
-    if (this.currentUser.admin) {
-      choices.push("block_all", "unblock_all");
-    }
-    return choices.map((id) => ({ id, name: i18n("zlb_manage." + id) }));
+    return (this.data.member_operations ?? []).map((id) => ({
+      id,
+      name: i18n("zlb_manage." + id),
+    }));
   }
 
   get needsReason() {
@@ -89,6 +83,7 @@ export default class CommunityManagement extends Component {
   get canSubmitMember() {
     return (
       !this.busy &&
+      this.memberOperations.some(({ id }) => id === this.operation) &&
       this.username.trim() &&
       (!this.needsReason || this.reason.trim()) &&
       (this.operation === "invite" || this.confirmed)
@@ -229,8 +224,12 @@ export default class CommunityManagement extends Component {
         this.result = i18n("zlb_manage.done", { username: this.username });
         this.username = this.reason = "";
         this.confirmed = false;
-        this.operation = "invite";
+        this.operation = undefined;
         this.data = await ajax("/zlb-community/" + this.base + ".json");
+        this.operation = this.memberOperations[0]?.id;
+        if (!this.operation) {
+          this.tab = "categories";
+        }
       } else {
         window.location.reload();
       }
@@ -259,11 +258,13 @@ export default class CommunityManagement extends Component {
             @action={{fn this.switchTab "cover"}}
             @label="zlb_manage.cover"
           />
-          <DButton
-            class={{if (eq this.tab "members") "btn-primary" "btn-flat"}}
-            @action={{fn this.switchTab "members"}}
-            @label="zlb_manage.members"
-          />
+          {{#if this.memberOperations.length}}
+            <DButton
+              class={{if (eq this.tab "members") "btn-primary" "btn-flat"}}
+              @action={{fn this.switchTab "members"}}
+              @label="zlb_manage.members"
+            />
+          {{/if}}
         </div>
         <div class="w-manager__fields">
           {{#if (eq this.tab "categories")}}

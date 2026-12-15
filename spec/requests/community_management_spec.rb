@@ -230,6 +230,28 @@ RSpec.describe ZlbCommunity::ManagementController do
     expect(response.status).to be_in([403, 404])
   end
 
+  it "only offers member operations that the server permits in this management dialog" do
+    get "#{path}.json"
+    expect(response.parsed_body.fetch("member_operations")).to eq(%w[invite remove ban unblock])
+    sign_in(admin)
+    get "#{path}.json"
+    expect(response.parsed_body.fetch("member_operations")).to eq(
+      %w[invite remove ban unblock block_all unblock_all],
+    )
+    CategoryModerationGroup.create!(group: members, category: other)
+    get "#{path}.json"
+    expect(response.parsed_body.fetch("member_operations")).to eq(%w[unblock block_all unblock_all])
+  end
+
+  it "does not turn direct group changes into web form operations" do
+    membership("add_direct", candidate)
+    expect(response.status).to eq(400)
+    expect(members.users.exists?(candidate.id)).to eq(false)
+    membership("remove_direct")
+    expect(response.status).to eq(400)
+    expect(members.users.exists?(member.id)).to eq(true)
+  end
+
   it "requires a personal invitation and admits only the invited account" do
     membership("invite", candidate)
     expect(response.status).to eq(200)

@@ -106,6 +106,31 @@ tools there while `can_manage` and `can_edit` remain false. The existing
 `can_moderate` flag describes general moderation. Never use it to authorize
 a category edit. Each write checks its own prerequisites and MCP scope.
 
+### Who can change membership?
+
+`is_group_owner` reports the actual owner flag on the linked group. An
+owner can manage regular group membership through Discourse. Community
+management and site-wide blocks require separate permissions. Manually
+granted ownership survives removal from the community moderator group.
+
+`member_operations` lists the actions available to the selected account
+in this community. The management dialog receives only the web actions.
+
+| Where | Operations | Required access |
+| --- | --- | --- |
+| Management dialog | `invite`, `remove`, `ban` | Community management and a dedicated member group |
+| Management dialog | `unblock` | Community management for that community |
+| Management dialog | `block_all`, `unblock_all` | Site administrator with community management access |
+| MCP membership tool | `add_direct`, `remove_direct` | Community visibility and Discourse group editing rights. The group must not grant category moderation. |
+
+An invitation requires acceptance. A confirmed direct change uses
+`mcp:wiblio:members:write` and takes effect immediately. The server
+rechecks permissions when processing a change and when accepting an
+invitation. A listed action can still fail for a specific person, for
+example if they have a join block or are a protected group owner.
+
+### Extending the checks
+
 Developers can find the action definitions in
 [PermissionRegistry](app/services/zlb_community/permission_registry.rb) and
 the checks in [Permissions](app/services/zlb_community/permissions.rb).

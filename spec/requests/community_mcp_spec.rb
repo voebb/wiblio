@@ -363,6 +363,9 @@ RSpec.describe "Wiblio community tools over MCP" do
       CategoryModerationGroup.create!(category: community, group:)
       call_tool(token, name, membership_args)
       expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      protected_result = response.parsed_body.fetch("result")
+      call_tool(token, name, membership_args.merge(username: "unknown_person_42"))
+      expect(response.parsed_body["result"]).to eq(protected_result)
       expect(group.users.exists?(reader.id)).to eq(false)
     end
   end
@@ -694,6 +697,68 @@ RSpec.describe "Wiblio community tools over MCP" do
       expect(response.status).to eq(403)
       call_tool(token_for(admin, write_scope), check_tool, category_id: root.id)
       expect(response.status).to eq(403)
+    end
+
+    it "distinguishes manual owners from category moderators across MCP and the dashboard" do
+      members.add_owner(member)
+      token = token_for(member, read_scope, members_write_scope)
+      call_tool(token, check_tool, category_id: root.id)
+      expect(result.fetch("is_group_owner")).to eq(true)
+      expect(result.fetch("member_operations")).to contain_exactly("add_direct", "remove_direct")
+      expect(result.fetch("can_manage")).to eq(false)
+      call_tool(
+        token,
+        "wiblio_set_community_membership",
+        category_id: root.id,
+        username: outsider.username,
+        member: true,
+        confirm_change: true,
+      )
+      expect(result).to include("member" => true, "changed" => true)
+      sign_in(member)
+      get "#{url}/management.json"
+      expect(response.status).to eq(403)
+    end
+
+    it "reports the named moderator's operations and does not transfer admin privileges" do
+      mods.add(member)
+      call_tool(
+        token_for(admin, read_scope),
+        check_tool,
+        category_id: root.id,
+        username: member.username,
+      )
+      expect(result.fetch("is_group_owner")).to eq(true)
+      operations = result.fetch("member_operations")
+      expect(operations).to match_array(%w[invite remove ban unblock add_direct remove_direct])
+      sign_in(member)
+      get "#{url}/management.json"
+      expect(response.parsed_body.fetch("member_operations")).to match_array(
+        operations - %w[add_direct remove_direct],
+      )
+    end
+
+    it "honors a local block even when a group owner has the write scope" do
+      members.add_owner(member)
+      members.add(reader)
+      mods.add(outsider)
+      ZlbCommunity::CommunityMembership.new(Guardian.new(outsider), root).change!(
+        ActionController::Parameters.new(
+          operation: "ban",
+          username: reader.username,
+          reason: "Test",
+        ),
+      )
+      call_tool(
+        token_for(member, members_write_scope),
+        "wiblio_set_community_membership",
+        category_id: root.id,
+        username: reader.username,
+        member: true,
+        confirm_change: true,
+      )
+      expect(response.status).to eq(403)
+      expect(members.users.exists?(reader.id)).to eq(false)
     end
 
     it "does not report reply rights for an account in anonymous mode" do

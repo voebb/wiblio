@@ -69,6 +69,8 @@ module ::ZlbCommunity
         username: subject.user.username,
         community_access: rights.fetch("community.view"),
         can_manage: rights.fetch("community.manage"),
+        member_operations: permissions.member_operations(community),
+        is_group_owner: ModeratorOwnership.owner?(community.community_group, subject.user),
         categories:
           categories.map do |category|
             can_view = subject.can_see_category?(category)
@@ -90,8 +92,12 @@ module ::ZlbCommunity
       report
     end
 
-    def member_group(category_id)
-      find_community(category_id).community_group
+    def find_community(category_id)
+      category = communities.find_by(id: category_id)
+      unless category && @permissions.allowed?("community.view", target: category)
+        raise Discourse::NotFound
+      end
+      category
     end
 
     def visible_categories(category_id)
@@ -118,14 +124,6 @@ module ::ZlbCommunity
 
     def communities
       Category.joins(:community_group).includes(:community_group, :category_moderation_groups)
-    end
-
-    def find_community(category_id)
-      category = communities.find_by(id: category_id)
-      unless category && @permissions.allowed?("community.view", target: category)
-        raise Discourse::NotFound
-      end
-      category
     end
 
     def visible_subcategories(community)

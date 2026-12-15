@@ -6,6 +6,12 @@ module ::ZlbCommunity
   module PermissionRegistry
     Rule = Data.define(:key, :target_type, :needs_root, :check, :description)
 
+    # Only the management dialog may submit the first set of names. The MCP
+    # mutation accepts a boolean and has a separate authorization scope.
+    WEB_MEMBER_OPERATIONS = %w[invite remove ban unblock block_all unblock_all].freeze
+    DIRECT_MEMBER_OPERATIONS = { true => "add_direct", false => "remove_direct" }.freeze
+    MEMBER_OPERATIONS = (WEB_MEMBER_OPERATIONS + DIRECT_MEMBER_OPERATIONS.values).freeze
+
     def self.build(rules)
       rules
         .each_with_object({}) do |rule, index|
@@ -20,6 +26,64 @@ module ::ZlbCommunity
         [
           Rule.new("community.view", Category, false, :view?, "Open the community dashboard"),
           Rule.new("community.manage", Category, false, :manage?, "Open community management"),
+          Rule.new("members.invite", Category, false, :manage_members?, "Send an invitation"),
+          Rule.new(
+            "members.remove",
+            Category,
+            false,
+            :manage_members?,
+            "Remove a community member",
+          ),
+          Rule.new(
+            "members.ban",
+            Category,
+            false,
+            :manage_members?,
+            "Remove and prevent rejoining",
+          ),
+          Rule.new("members.unblock", Category, false, :member_manager?, "Lift the local block"),
+          Rule.new(
+            "members.block_all",
+            Category,
+            false,
+            :manage_global_blocks?,
+            "Block future joins across communities",
+          ),
+          Rule.new(
+            "members.unblock_all",
+            Category,
+            false,
+            :manage_global_blocks?,
+            "Lift a global block",
+          ),
+          Rule.new(
+            "members.read_all_blocks",
+            Category,
+            false,
+            :manage_global_blocks?,
+            "Read blocks across communities",
+          ),
+          Rule.new(
+            "members.add_direct",
+            Category,
+            false,
+            :edit_member_group?,
+            "Add a regular group member directly",
+          ),
+          Rule.new(
+            "members.remove_direct",
+            Category,
+            false,
+            :edit_member_group?,
+            "Remove a regular group member directly",
+          ),
+          Rule.new(
+            "members.read_directory",
+            Group,
+            false,
+            :directory_grant?,
+            "Supplement Discourse group directory access",
+          ),
           Rule.new("category.edit", Category, true, :edit?, "Edit this category in its community"),
           Rule.new(
             "post.moderate_local",

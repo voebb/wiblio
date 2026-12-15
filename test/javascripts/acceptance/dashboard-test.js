@@ -6,9 +6,11 @@ import CategoryCounts from "../discourse/components/category-counts.gjs";
 
 acceptance("ZLB Community | Dashboard", function (needs) {
   let canManage;
+  let memberOperations;
   needs.user();
   needs.hooks.beforeEach(() => {
     canManage = undefined;
+    memberOperations = undefined;
   });
   needs.settings({
     zlb_community_enabled: true,
@@ -66,6 +68,16 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     server.get(`/c/second-community/8/l/hot.json`, () => {
       return helper.response(emptyTopicListResponse);
     });
+
+    server.get("/zlb-community/c/7/management.json", () =>
+      helper.response({
+        categories: [{ id: 7, name: "Test Community", color: "009999", style_type: "square" }],
+        subcategory_limit: 9,
+        subcategory_count: 0,
+        member_operations: memberOperations,
+        blocks: [],
+      })
+    );
 
     server.get("/zlb-community/c/7/dashboard.json", () => {
       return helper.response({
@@ -147,6 +159,28 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     await visit("/zlb-community/c/8/dashboard");
     await visit("/zlb-community/c/7/dashboard");
     assert.dom(".w-manage-community").doesNotExist();
+  });
+
+  test("uses the current community's member operations, including the first permitted action", async function (assert) {
+    canManage = true;
+    memberOperations = ["unblock", "block_all"];
+    await visit("/zlb-community/c/7/dashboard");
+    await click(".w-manage-community");
+    await click(".w-manager__tabs button:nth-child(3)");
+    const select = ".w-manager__fields .select-kit";
+    assert.dom(select + " .select-kit-header").includesText("Lift community block");
+    await click(select + " .select-kit-header");
+    assert.dom('.select-kit-row[data-value="block_all"]').exists();
+    assert.dom('.select-kit-row[data-value="invite"]').doesNotExist();
+    assert.dom('.select-kit-row[data-value="ban"]').doesNotExist();
+  });
+
+  test("does not infer member operations from an older response", async function (assert) {
+    canManage = true;
+    await visit("/zlb-community/c/7/dashboard");
+    await click(".w-manage-community");
+    assert.dom(".w-manager__tabs button").exists({ count: 2 });
+    assert.dom("#zlb-category-name").exists();
   });
 
   test("renders the dashboard header with community name", async function (assert) {
