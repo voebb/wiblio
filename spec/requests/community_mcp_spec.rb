@@ -696,6 +696,43 @@ RSpec.describe "Wiblio community tools over MCP" do
       expect(response.status).to eq(403)
     end
 
+    it "does not report reply rights for an account in anonymous mode" do
+      SiteSetting.allow_anonymous_mode = true
+      shadow = Fabricate(:anonymous)
+      members.add(shadow)
+      guardian = Guardian.new(User.find(shadow.id))
+      expect(guardian.is_anonymous?).to eq(true)
+      expect(guardian.can_see_category?(root)).to eq(true)
+      expect(guardian.can_post_in_category?(root)).to eq(false)
+
+      call_tool(
+        token_for(admin, read_scope),
+        check_tool,
+        category_id: root.id,
+        username: shadow.username,
+      )
+      expect(result.fetch("categories")).to all(include("can_view" => true, "can_reply" => false))
+    end
+
+    it "matches direct post access for an unlisted topic in the moderator's own child" do
+      specialists.add(member)
+      child_post.topic.update!(visible: false)
+      expect(child_post.topic.user_id).not_to eq(member.id)
+      expect(Guardian.new(member).can_see_unlisted_topics?).to eq(false)
+
+      call_tool(
+        token_for(member, read_scope),
+        check_tool,
+        category_id: root.id,
+        post_id: child_post.id,
+      )
+      report = response.parsed_body.dig("result", "structuredContent", "post")
+      sign_in(member)
+      get "/posts/#{child_post.id}.json"
+      expect(response.parsed_body.fetch("can_manage_community_post")).to eq(true)
+      expect(report).to eq("post_id" => child_post.id, "can_manage_community_post" => true)
+    end
+
     it "hides inaccessible communities and posts outside the visible community" do
       token = token_for(member, read_scope)
       call_tool(token, check_tool, category_id: other.id)

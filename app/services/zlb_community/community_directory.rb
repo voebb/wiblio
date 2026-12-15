@@ -53,7 +53,7 @@ module ::ZlbCommunity
       # Apply Discourse's posting scopes to the visible set in two queries.
       ids = categories.map(&:id)
       reply_category_ids =
-        if subject.can_create_post?(nil)
+        if !subject.is_anonymous? && subject.can_create_post?(nil)
           Category.post_create_allowed(subject).where(id: ids).pluck(:id).to_set
         else
           Set.new
@@ -107,7 +107,8 @@ module ::ZlbCommunity
       raise Discourse::NotFound unless post_id.is_a?(Integer) && post_id.positive?
       root = categories.first
       ids = categories.filter_map { |c| c.id if c == root || !c.category_community_group }
-      topics = @guardian.discoverable_topic_scope(Topic.listable_topics.where(category_id: ids))
+      # A specific post ID is a direct lookup, including readable unlisted topics.
+      topics = @guardian.visible_topic_scope(Topic.listable_topics.where(category_id: ids))
       posts = Post.where(topic_id: topics.select(:id))
       post = @guardian.filter_visible_posts(posts).find_by(id: post_id)
       raise Discourse::NotFound unless post
