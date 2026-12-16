@@ -44,6 +44,7 @@ after_initialize do
   ZlbCommunity::CommunityManagement::LEGACY_ICONS.each { |icon| register_svg_icon icon }
 
   reloadable_patch do
+    SiteSetting.singleton_class.prepend(ZlbCommunity::SiteSettingLabels)
     Guardian.prepend(ZlbCommunity::CommunityPostPermissions)
     Guardian.prepend(ZlbCommunity::CommunityGroupVisibility)
     GroupManager.prepend(ZlbCommunity::CommunityJoinGuard)
