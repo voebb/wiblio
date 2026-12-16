@@ -27,6 +27,10 @@ acceptance("ZLB Community | Create a community", function (needs) {
     const redirect = sinon.stub(DiscourseURL, "redirectAbsolute");
     try {
       await visit("/latest");
+      assert.dom(".w-community-create-link").exists({ count: 1 });
+      assert
+        .dom(".sidebar-footer-actions .w-community-create-link")
+        .doesNotExist();
       await click(".w-community-create-link");
       assert.strictEqual(currentURL(), path);
 
