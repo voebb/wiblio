@@ -22,6 +22,8 @@ jobs:
       core_ref: ${{ inputs.candidate_core }}
 
   ci:
+    # The daily workflow can target this same commit and Core ref.
+    concurrency: wiblio-release-${{ github.ref }}-${{ github.sha }}
     if: inputs.candidate_core == ''
     uses: voebb/discourse-workflows/.github/workflows/plugin-ci.yml@cbb89c85327ffeb8140cf7db0bbb3ca0cf32ad6d
 

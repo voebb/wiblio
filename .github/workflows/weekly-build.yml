@@ -1,6 +1,9 @@
 name: Weekly build
 
 on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/weekly-build.yml"]
   workflow_dispatch:
   schedule:
     - cron: "0 3 * * 0" # Sunday, 03:00 UTC
