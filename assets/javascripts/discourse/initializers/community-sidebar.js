@@ -1,6 +1,7 @@
 import { trustHTML } from "@ember/template";
 import getURL from "discourse/lib/get-url";
 import { withPluginApi } from "discourse/lib/plugin-api";
+import { applyValueTransformer } from "discourse/lib/transformer";
 import DiscourseURL from "discourse/lib/url";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
@@ -125,7 +126,10 @@ export default {
 
             get text() {
               const label = i18n("zlb_community.sidebar.review");
-              if (this.queue.category_id === communityCategoryService.communityCategoryId) {
+              if (
+                this.queue.category_id ===
+                communityCategoryService.communityCategoryId
+              ) {
                 return label;
               }
               const category = Category.findById(this.queue.category_id);
@@ -147,14 +151,18 @@ export default {
             get currentWhen() {
               return (
                 router.currentRouteName === "review.index" &&
-                Number(router.currentRoute?.queryParams?.category_id) === this.queue.category_id
+                Number(router.currentRoute?.queryParams?.category_id) ===
+                  this.queue.category_id
               );
             }
 
             // The native route keeps its model on query-only transitions.
             // Switching queues must also reset filters from the previous one.
             get href() {
-              if (router.currentRouteName === "review.index" && !this.currentWhen) {
+              if (
+                router.currentRouteName === "review.index" &&
+                !this.currentWhen
+              ) {
                 return getURL(`/review?category_id=${this.queue.category_id}`);
               }
             }
@@ -200,7 +208,10 @@ export default {
               if (siteSettings.discourse_post_event_enabled) {
                 links.push(new CommunityCalendarLink());
               }
-              return links;
+              return applyValueTransformer(
+                "wiblio-community-sidebar-links",
+                links
+              );
             }
           };
         }
