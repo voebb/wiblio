@@ -4,9 +4,11 @@
 # about: Enhances Discourse with community group features.
 # meta_topic_id: TODO
 # version: 0.0.1
-# authors: bitcrowd
+# authors: Wiblio
 # url: https://github.com/voebb/wiblio
 # required_version: 2.7.0
+
+# Original by bitcrowd. Further development by enstef.
 
 enabled_site_setting :zlb_community_enabled
 
