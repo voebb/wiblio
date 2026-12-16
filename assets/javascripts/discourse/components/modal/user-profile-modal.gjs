@@ -99,9 +99,9 @@ export default class UserProfileModal extends Component {
       @closeModal={{@closeModal}}
       @dismissable={{false}}
       @title={{i18n "zlb_community.user_profile.title"}}
-      @bodyClass="zlb-community-stack"
+      @bodyClass="w-community-stack"
       @inline={{@inline}}
-      class="zlb-community-user-profile-modal"
+      class="w-community-user-profile-modal"
     >
       <:body>
         <div class="rich-text">
@@ -110,14 +110,14 @@ export default class UserProfileModal extends Component {
         <div>
           <UserPill
             @user={{this.previewUser}}
-            class="zlb-community-modal__user-pill"
+            class="w-community-modal__user-pill"
           />
         </div>
         <Form
           @data={{this.data}}
           @onSubmit={{this.save}}
           @onRegisterApi={{this.registerApi}}
-          class="zlb-community-modal__form"
+          class="w-community-modal__form"
           as |form|
         >
           <form.Field

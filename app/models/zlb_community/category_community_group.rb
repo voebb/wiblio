@@ -4,6 +4,15 @@ module ::ZlbCommunity
   class CategoryCommunityGroup < ActiveRecord::Base
     belongs_to :category
     belongs_to :group
+
+    after_save do
+      if saved_change_to_group_id? && group_id_before_last_save
+        ModeratorOwnership.sync!(group_id_before_last_save)
+      end
+      ModeratorOwnership.sync!(group_id) if SiteSetting.zlb_community_enabled?
+    end
+
+    after_destroy { ModeratorOwnership.sync!(group_id) }
   end
 end
 

@@ -1,6 +1,6 @@
 @use "lib/viewport";
 
-.zlb-community-header {
+.w-community-header {
   box-sizing: border-box;
   overflow: hidden;
   overflow-wrap: anywhere;
@@ -8,13 +8,33 @@
   isolation: isolate;
 }
 
-.zlb-community-header--dashboard {
-  padding: var(--zlb-dashboard-header-padding, var(--space-4));
+.w-community-header--dashboard {
+  padding: var(--w-dashboard-header-padding, var(--space-4));
+
+  .w-manage-community {
+    align-self: flex-start;
+    margin-block-start: var(--space-2);
+  }
+
+  @include viewport.from(md) {
+    .w-community-header__titles:has(> .w-manage-community) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-4);
+    }
+
+    .w-manage-community {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      place-self: end;
+      margin-block-start: 0;
+    }
+  }
 }
 
-.zlb-community-header__background-image {
+.w-community-header__background-image {
   background: var(
-    --zlb-header-background-image-gradient,
+    --w-header-background-image-gradient,
     linear-gradient(135deg, var(--tertiary-200), var(--primary-low))
   );
   inset: 0;
@@ -31,25 +51,22 @@
   }
 }
 
-.zlb-community-header__title {
-  font-size: var(--zlb-header-title-font-size, var(--font-up-5));
-  line-height: var(--zlb-header-title-line-height, var(--line-height-medium));
+.w-community-header__title {
+  font-size: var(--w-header-title-font-size, var(--font-up-5));
+  line-height: var(--w-header-title-line-height, var(--line-height-medium));
   margin: 0;
 
   @include viewport.from(sm) {
-    font-size: var(--zlb-header-title-font-size-lg, var(--font-up-6));
+    font-size: var(--w-header-title-font-size-lg, var(--font-up-6));
   }
 }
 
-.zlb-community-header__subtitle {
-  font-size: var(--zlb-header-subtitle-font-size, var(--font-up-1));
-  font-weight: var(
-    --zlb-header-subtitle-font-weight,
-    var(--heading-font-weight)
-  );
+.w-community-header__subtitle {
+  font-size: var(--w-header-subtitle-font-size, var(--font-up-1));
+  font-weight: var(--w-header-subtitle-font-weight, var(--heading-font-weight));
   margin: 0;
 
   @include viewport.from(sm) {
-    font-size: var(--zlb-header-subtitle-font-size-lg, var(--font-up-3));
+    font-size: var(--w-header-subtitle-font-size-lg, var(--font-up-3));
   }
 }

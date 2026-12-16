@@ -10,8 +10,8 @@ export default class ZlbCommunityLobbyJoin extends Component {
   }
 
   <template>
-    <div class="zlb-community-lobby-join qa-lobby-join">
-      <h2 class="zlb-community-lobby-join__title qa-lobby-join-title">
+    <div class="w-community-lobby-join qa-lobby-join">
+      <h2 class="w-community-lobby-join__title qa-lobby-join-title">
         {{i18n "zlb_community.chat.join.title"}}
       </h2>
       <p>
@@ -22,7 +22,7 @@ export default class ZlbCommunityLobbyJoin extends Component {
         @action={{@outletArgs.onJoinChannel}}
         @translatedLabel={{i18n "zlb_community.chat.join.enter"}}
         @disabled={{@outletArgs.disabled}}
-        class="btn-primary btn-large zlb-community-lobby-join__button qa-lobby-join-enter"
+        class="btn-primary btn-large w-community-lobby-join__button qa-lobby-join-enter"
       />
     </div>
   </template>

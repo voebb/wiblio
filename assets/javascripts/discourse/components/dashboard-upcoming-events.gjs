@@ -5,7 +5,7 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { service } from "@ember/service";
 import moment from "moment";
-import { or } from "discourse/truth-helpers";
+import { not, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import { optionalRequireEventsModule } from "../lib/events-plugin";
@@ -28,6 +28,20 @@ export default class DashboardUpcomingEvents extends Component {
 
   get communityCategoryId() {
     return this.args.model?.community?.category?.id;
+  }
+
+  get lobbyEventId() {
+    return this.args.model?.community?.lobby_event_id;
+  }
+
+  get lobbyUrl() {
+    if (this.lobbyEventId && this.communityCategoryId) {
+      return this.router.urlFor(
+        "zlbCommunityLobby",
+        this.communityCategoryId,
+        this.lobbyEventId
+      );
+    }
   }
 
   get calendarUrl() {
@@ -57,7 +71,13 @@ export default class DashboardUpcomingEvents extends Component {
     let result;
     try {
       const events = this.args.events ?? (await this.#fetchEvents());
-      result = { events };
+      result = {
+        events: this.lobbyEventId
+          ? events
+              .filter((event) => Number(event.id) !== this.lobbyEventId)
+              .slice(0, 4)
+          : events,
+      };
     } catch {
       result = { failed: true };
     }
@@ -79,7 +99,7 @@ export default class DashboardUpcomingEvents extends Component {
       include_subcategories: true,
       include_ongoing: true,
       after: moment().startOf("day").toISOString(),
-      limit: "4",
+      limit: this.lobbyEventId ? "5" : "4",
       order: "asc",
     });
   }
@@ -87,7 +107,7 @@ export default class DashboardUpcomingEvents extends Component {
   <template>
     {{#if this.isAvailable}}
       <section
-        class="zlb-community-upcoming-events"
+        class="w-community-upcoming-events"
         data-loaded={{unless this.eventList.loading "true"}}
         {{didInsert this.loadEvents}}
         {{didUpdate this.loadEvents this.communityCategoryId @events}}
@@ -110,7 +130,7 @@ export default class DashboardUpcomingEvents extends Component {
                   @label="zlb_community.dashboard.upcoming_events.retry"
                 />
               {{else if this.eventList.events.length}}
-                <ul role="list" class="zlb-community-upcoming-events-list">
+                <ul role="list" class="w-community-upcoming-events-list">
                   {{#each this.eventList.events as |event|}}
                     <li>
                       {{formatDate event.startsAt}}
@@ -121,12 +141,20 @@ export default class DashboardUpcomingEvents extends Component {
                     </li>
                   {{/each}}
                 </ul>
-              {{else}}
-                <p class="zlb-community-no-upcoming-events">{{i18n
+              {{else if (not this.lobbyUrl)}}
+                <p class="w-community-no-upcoming-events">{{i18n
                     "zlb_community.dashboard.upcoming_events.no_events"
                   }}</p>
               {{/if}}
             {{/unless}}
+            {{#if this.lobbyUrl}}
+              <DButton
+                class="btn-primary w-community-card__button qa-dashboard-lobby"
+                @href={{this.lobbyUrl}}
+                @icon="comment"
+                @label="zlb_community.welcome.join_lobby"
+              />
+            {{/if}}
           </:content>
         </Card>
       </section>

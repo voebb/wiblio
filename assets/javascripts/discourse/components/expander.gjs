@@ -3,12 +3,12 @@ import { i18n } from "discourse-i18n";
 
 const Expander = <template>
   <details
-    class="zlb-community-expander
-      {{if @userList 'zlb-community-expander--user-list'}}"
+    class="w-community-expander
+      {{if @userList 'w-community-expander--user-list'}}"
     ...attributes
   >
-    <summary class="zlb-community-expander__summary">
-      <span class="zlb-community-expander__title">
+    <summary class="w-community-expander__summary">
+      <span class="w-community-expander__title">
         {{yield to="title"}}
       </span>
       {{#if @accessibleTitle}}
@@ -17,7 +17,7 @@ const Expander = <template>
         >{{@accessibleTitle}}</span>
       {{/if}}
       <span
-        class="zlb-community-expander__state zlb-community-expander__state--expanded"
+        class="w-community-expander__state w-community-expander__state--expanded"
       >
         {{yield to="extra"}}
         <span class={{if @userList "sr-only"}}>{{i18n
@@ -26,7 +26,7 @@ const Expander = <template>
         {{icon "d-drop-expanded"}}
       </span>
       <span
-        class="zlb-community-expander__state zlb-community-expander__state--collapsed"
+        class="w-community-expander__state w-community-expander__state--collapsed"
       >
         {{yield to="extra"}}
         <span class={{if @userList "sr-only"}}>{{i18n
@@ -35,7 +35,7 @@ const Expander = <template>
         {{icon "d-drop-collapsed"}}
       </span>
     </summary>
-    <div class="zlb-community-expander__content">
+    <div class="w-community-expander__content">
       {{yield to="content"}}
     </div>
   </details>

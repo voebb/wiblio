@@ -29,6 +29,54 @@ RSpec.describe Category do
     end
   end
 
+  describe "Wiblio community subcategory limit" do
+    fab!(:community, :category)
+    fab!(:group)
+    fab!(:outside, :category)
+
+    before do
+      SiteSetting.zlb_community_enabled = true
+      community.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID] = group.id
+      community.save!
+      ZlbCommunity::SyncCommunityGroup.on_category_changed(community)
+      9.times { Fabricate(:category, parent_category: community) }
+    end
+
+    it "rejects a move into a full community and frees a slot when another category leaves" do
+      expect(outside.update(parent_category_id: community.id)).to be(false)
+      expect(outside.errors[:base]).to include(
+        I18n.t("activerecord.errors.models.category.community_subcategory_limit", limit: 9),
+      )
+      expect(outside.reload.parent_category_id).to be_nil
+      community.subcategories.first.update!(parent_category_id: nil)
+      outside.update!(parent_category_id: community.id)
+      expect(community.subcategories.count).to eq(9)
+    end
+
+    it "also applies to native Discourse category creation by admins" do
+      admin = Fabricate(:admin)
+      category =
+        CategoryCreator.create(
+          admin.guardian,
+          { name: "Another child", color: "0088CC", parent_category_id: community.id },
+        )
+      expect(category).not_to be_persisted
+      expect(category.errors[:base]).to include(
+        I18n.t("activerecord.errors.models.category.community_subcategory_limit", limit: 9),
+      )
+    end
+
+    it "keeps ordinary categories unrestricted but rejects conversion above the limit" do
+      10.times { Fabricate(:category, parent_category: outside) }
+      expect(outside.subcategories.count).to eq(10)
+      outside.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID] = Fabricate(:group).id
+      expect(outside.save).to be(false)
+      expect(outside.errors[:base]).to include(
+        I18n.t("activerecord.errors.models.category.community_subcategory_limit", limit: 9),
+      )
+    end
+  end
+
   describe "validations" do
     fab!(:user)
     fab!(:group) { Fabricate(:group, full_name: "Drum Lovers Group") }

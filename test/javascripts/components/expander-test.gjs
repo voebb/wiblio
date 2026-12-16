@@ -13,7 +13,7 @@ module("ZLB Community | Component | expander", function (hooks) {
       </template>
     );
 
-    assert.dom(".zlb-community-expander__title").hasText("My Title");
+    assert.dom(".w-community-expander__title").hasText("My Title");
   });
 
   test("renders an accessible title from the @accessibleTitle attribute", async function (assert) {
@@ -27,7 +27,7 @@ module("ZLB Community | Component | expander", function (hooks) {
       .dom(".qa-expander-accessible-title")
       .hasText("Accessible title text")
       .hasClass("sr-only");
-    assert.dom(".zlb-community-expander__title").hasText("My Title");
+    assert.dom(".w-community-expander__title").hasText("My Title");
   });
 
   test("renders content in the content block", async function (assert) {
@@ -39,8 +39,6 @@ module("ZLB Community | Component | expander", function (hooks) {
       </template>
     );
 
-    assert
-      .dom(".zlb-community-expander__content .test-content")
-      .hasText("Hello");
+    assert.dom(".w-community-expander__content .test-content").hasText("Hello");
   });
 });

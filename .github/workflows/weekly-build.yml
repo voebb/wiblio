@@ -3,10 +3,10 @@ name: Weekly build
 on:
   workflow_dispatch:
   schedule:
-    - cron: "0 3 1,15 * *" # 03:00 UTC, 1st and 15th of the month
+    - cron: "0 3 * * 0" # Sunday, 03:00 UTC
 
 jobs:
   ci:
-    uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@1395d5a0e490629414912f6a6cec88e28b4daecc
+    uses: voebb/discourse-workflows/.github/workflows/scheduled-build.yml@cbb89c85327ffeb8140cf7db0bbb3ca0cf32ad6d
     with:
       floating_ref: latest

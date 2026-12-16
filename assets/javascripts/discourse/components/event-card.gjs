@@ -36,8 +36,8 @@ export default class EventCard extends Component {
   }
 
   <template>
-    <article class="zlb-community-card zlb-community-card--event">
-      <h2 class="zlb-community-card--event__title">{{@event.name}}</h2>
+    <article class="w-community-card w-community-card--event">
+      <h2 class="w-community-card--event__title">{{@event.name}}</h2>
       <dl class="icon-info">
         <dt>
           {{icon "clock"}}
@@ -54,7 +54,7 @@ export default class EventCard extends Component {
           @href={{this.lobbyUrl}}
           @icon="comment"
           @label="zlb_community.welcome.join_lobby"
-          class="btn-primary zlb-community-card__button qa-go-to-lobby"
+          class="btn-primary w-community-card__button qa-go-to-lobby"
         />
       {{/if}}
     </article>

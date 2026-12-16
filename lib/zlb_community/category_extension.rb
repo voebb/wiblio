@@ -4,6 +4,8 @@ module ::ZlbCommunity
   module CategoryExtension
     extend ActiveSupport::Concern
 
+    SUBCATEGORY_LIMIT = 9
+
     included do
       has_one :category_community_group,
               class_name: "ZlbCommunity::CategoryCommunityGroup",
@@ -11,8 +13,42 @@ module ::ZlbCommunity
       has_one :community_group, through: :category_community_group, source: :group
 
       validate :validate_group_id_uniqueness
+      validate :validate_community_subcategory_limit, if: :will_save_change_to_parent_category_id?
+      validate :validate_new_community_capacity, on: :update
 
       private
+
+      def validate_community_subcategory_limit
+        return unless parent_category_id && SiteSetting.zlb_community_enabled?
+
+        # Serialize creates and moves on the same parent, including native Discourse writes.
+        root =
+          Category
+            .where(id: CategoryCommunityGroup.select(:category_id))
+            .lock
+            .find_by(id: parent_category_id)
+        return unless root && Category.uncached { root.subcategories.count >= SUBCATEGORY_LIMIT }
+
+        add_subcategory_limit_error
+      end
+
+      def validate_new_community_capacity
+        unless SiteSetting.zlb_community_enabled? && custom_fields[COMMUNITY_GROUP_ID].present?
+          return
+        end
+        return if CategoryCommunityGroup.exists?(category_id: id)
+        add_subcategory_limit_error if subcategories.count > SUBCATEGORY_LIMIT
+      end
+
+      def add_subcategory_limit_error
+        errors.add(
+          :base,
+          I18n.t(
+            "activerecord.errors.models.category.community_subcategory_limit",
+            limit: SUBCATEGORY_LIMIT,
+          ),
+        )
+      end
 
       def validate_group_id_uniqueness
         group_id = custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID]

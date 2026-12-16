@@ -1,11 +1,8 @@
-.zlb-community-highlighted-title {
+.w-community-highlighted-title {
   display: inline-block;
-  padding: var(--zlb-highlighted-title-padding, var(--space-1));
-  border-radius: var(--zlb-highlighted-title-border-radius, var(--space-1));
-  background-color: var(
-    --zlb-highlighted-title-background-color,
-    var(--primary)
-  );
-  color: var(--zlb-highlighted-title-color, var(--secondary));
-  text-transform: var(--zlb-highlighted-title-text-transform, uppercase);
+  padding: var(--w-highlighted-title-padding, var(--space-1));
+  border-radius: var(--w-highlighted-title-border-radius, var(--space-1));
+  background-color: var(--w-highlighted-title-background-color, var(--primary));
+  color: var(--w-highlighted-title-color, var(--secondary));
+  text-transform: var(--w-highlighted-title-text-transform, uppercase);
 }

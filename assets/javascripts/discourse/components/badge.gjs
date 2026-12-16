@@ -1,5 +1,5 @@
 const Badge = <template>
-  <span class="zlb-community-badge">{{yield to="content"}}</span>
+  <span class="w-community-badge">{{yield to="content"}}</span>
 </template>;
 
 export default Badge;

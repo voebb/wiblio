@@ -23,6 +23,66 @@ moderates the parent and its four sections. The creator owns both groups.
 Add regular members to the member group and moderators to the moderation
 group in the normal Discourse group interface.
 
+Moderators of the community root become Discourse owners of its member
+group. They can manage its members and get the normal group inbox access.
+This assignment is one-way. Owning the member group does not make someone
+a moderator, and moderating only a child does not confer ownership.
+
+Remove the person's last root moderation assignment first to end this role.
+Wiblio then restores their prior membership. Existing manual owners keep
+their roles. Discourse records changes in the group's history.
+
+Use dedicated manual groups and give the moderator group read access to
+the root. Keep the member group separate from moderation, trust grants
+and category permissions outside the community. On first installation
+over an older version, reconcile existing assignments once with
+`bin/rails runner 'ZlbCommunity::ModeratorOwnership.sync_all!'`.
+
+A community can have up to nine direct subcategories, including the private
+moderation section. A new community starts with four, leaving five slots.
+Moving a category into a community uses one slot. Editing a category keeps
+the count unchanged.
+
+Each section starts with a published welcome topic. Dashboard tiles link
+directly to sections, ordered by visible post count. Expand the category
+list in the forum to see post counts and access shared documents. Counts
+refresh on opening and after a new topic or reply. They include the welcome
+post but exclude category descriptions and posts in the parent forum.
+
+## Manage an existing community
+
+Open **Manage community** in the dashboard header. The button appears at
+the bottom right on desktop and below the title on mobile. Site
+admins and moderators of that community's root category have access. Enable
+category group moderation and keep separate manual member and moderator
+groups. Use a dedicated member group with no elevated site permissions.
+
+| Area | Scope |
+| --- | --- |
+| Categories | Edit name, color, icon and emoji of the root and directly moderated children. On creation choose community members and moderators, or moderators only. The server derives groups from the root. Existing permissions stay intact. |
+| Cover image | Select JPEG, PNG or WebP up to 10 MB. Preview the centered 3∶1 crop. The server re-encodes the JPEG and checks dashboard access on each read. Reset restores the site default. |
+| Members | Invite an existing Wiblio username. The account receives a 14-day invitation on its next page load. Acceptance rechecks the inviter, group mapping and entry blocks. Site sign-in stays separate. |
+| Remove | End the membership or also block future entry. The account and other memberships stay active. Website admins receive an in-app notification. People without another community get guidance and a link to the forum. |
+| Block new joins | Only site admins can set or lift a central block. A central block preserves existing memberships and applies independently of local blocks. Lifting a block does not enroll anyone. |
+
+Use **Wrench → Community moderation** on an ordinary post to lock editing,
+rebuild HTML, reset a bump or schedule automatic closure. A change of author
+affects a single post and requires another eligible member who can see it.
+Site staff accounts are excluded from transfers. The first post also offers
+a topic timestamp change. This moves all replies with the topic and caps
+their dates at the current time. These actions appear in the staff log.
+
+Expand **Moderation history** to see the last 20 Wiblio actions on the post.
+When reviews exist, follow the links to the review queue for the selected
+topic. Discourse handles flag review, dismissal, claims, wiki mode, notices
+and translations. Localizing requires content localization to be enabled.
+The same category check applies to each additional posting right. Private
+messages, system posts and unrelated forums are outside the extension.
+
+For regression checks run the request specs in
+`spec/requests/community_management_spec.rb` with the plugin loaded in
+the Discourse test environment.
+
 ## Community administration over MCP
 
 This plugin registers community tools on Discourse's built-in MCP server
@@ -119,6 +179,13 @@ The plugin requires the Discourse app around it for local development.
 3. Migrate the database including migrations from plugins: `LOAD_PLUGINS=1 bin/rake db:migrate`
 4. Make sure the plugin is enabled in `admin/plugins`
 
+### Optional admin assistant
+
+The Wiblio admin assistant requires Discourse AI with the native `AdminAssistant`
+and its tool groups. The integration stays inactive on Discourse 2026.11,
+which provides the earlier assistant API. The community and Office features
+work independently of the assistant.
+
 ### Tests
 
 From the root of the `discourse` repo, run:
@@ -133,7 +200,7 @@ Visit http://localhost:4200/tests to run JavaScript acceptance tests in the brow
 To run system tests in a headfull browser for debugging, set `PLAYWRIGHT_HEADLESS=0`.
 
 The standard CI checks that the dashboard opens the composer without
-`zlb-topic-type-selection`. The same dashboard spec checks the topic type modal
+`wiblio-topic-type-selection`. The same dashboard spec checks the topic type modal
 when the optional plugin is installed and loaded alongside Wiblio.
 
 ### Linting & Formatting

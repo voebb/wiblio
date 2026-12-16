@@ -47,17 +47,23 @@ RSpec.describe ZlbCommunity::DashboardController do
         )
       end
 
-      it "returns the nine most popular subcategories visible to the community member" do
+      it "returns the nine most popular visible subcategories of an oversized legacy community" do
+        # Simulate a pre-limit community without bypassing the validation on new writes.
+        SiteSetting.zlb_community_enabled = false
         subcategories =
-          Array.new(11) { Fabricate(:category, parent_category: category, post_count: _1) }
-        Fabricate(
-          :private_category,
-          parent_category: category,
-          group: Fabricate(:group),
-          post_count: 100,
-        )
+          Array.new(10) do |index|
+            Fabricate(:category, parent_category: category, post_count: 100 - index)
+          end
+        hidden = Fabricate(:private_category, parent_category: category, group: Fabricate(:group))
         visible_child =
-          Fabricate(:private_category, parent_category: category, group:, post_count: 99)
+          Fabricate(:private_category, parent_category: category, group:, post_count: 0)
+        SiteSetting.zlb_community_enabled = true
+        subcategories.last.update!(color: "0088CC")
+        expect(category.subcategories.count).to eq(12)
+        Fabricate(:post, topic: Fabricate(:topic, category: hidden))
+        Fabricate(:post, topic: Fabricate(:topic, category: subcategories.last))
+        topic = Fabricate(:topic, category: visible_child)
+        2.times { Fabricate(:post, topic:) }
 
         group.add(user)
         sign_in(user)
@@ -66,8 +72,14 @@ RSpec.describe ZlbCommunity::DashboardController do
 
         expect(response.status).to eq(200)
         subcategory_ids = response.parsed_body["subcategories"].map { _1["id"] }
+        expect(response.parsed_body.fetch("post_counts")).to eq(
+          visible_child.id.to_s => 2,
+          subcategories.last.id.to_s => 1,
+        )
         expect(subcategory_ids.length).to eq(9)
-        expect(subcategory_ids).to eq([visible_child.id, *subcategories.reverse.first(8).map(&:id)])
+        expect(subcategory_ids).to eq(
+          [visible_child.id, subcategories.last.id, *subcategories.first(7).map(&:id)],
+        )
       end
 
       context "when the group has a full name" do

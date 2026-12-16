@@ -7,16 +7,16 @@ import ChatChannel from "discourse/plugins/chat/discourse/components/chat-channe
 import LobbyHeader from "../components/lobby-header";
 
 export default <template>
-  {{bodyClass "zlb-community-lobby"}}
+  {{bodyClass "w-community-lobby"}}
   {{hideApplicationSidebar}}
   {{hideApplicationFooter}}
   <LobbyHeader
     @title={{@model.community.name}}
     @channel={{@model.channel}}
     @topic={{@model.topic}}
-    class="zlb-community-lobby__header"
+    class="w-community-lobby__header"
   />
-  <div class="zlb-community-lobby__chat">
+  <div class="w-community-lobby__chat">
     {{#if ChatChannel}}
       <ChatChannel
         @channel={{@model.channel}}

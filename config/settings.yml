@@ -10,3 +10,8 @@ plugins:
     type: group_list
     default: ""
     allow_any: false
+  wiblio_admin_assistant_enabled:
+    default: false
+  wiblio_hide_about_page:
+    default: false
+    client: true

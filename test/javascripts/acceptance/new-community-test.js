@@ -27,13 +27,13 @@ acceptance("ZLB Community | Create a community", function (needs) {
     const redirect = sinon.stub(DiscourseURL, "redirectAbsolute");
     try {
       await visit("/latest");
-      await click(".zlb-community-create-link");
+      await click(".w-community-create-link");
       assert.strictEqual(currentURL(), path);
 
       assert.dom("label[for=zlb-community-name]").exists();
-      assert.dom(".zlb-community-create form button").isDisabled();
+      assert.dom(".w-community-create form button").isDisabled();
       await fillIn("#zlb-community-name", "  Reading room  ");
-      await click(".zlb-community-create form button");
+      await click(".w-community-create form button");
       assert.true(redirect.calledOnce);
       assert.true(
         redirect.firstCall.args[0].endsWith("/zlb-community/c/42/dashboard")
@@ -46,13 +46,13 @@ acceptance("ZLB Community | Create a community", function (needs) {
   test("shows the server error inline and preserves the name for correction", async function (assert) {
     await visit(path);
     await fillIn("#zlb-community-name", "Existing community");
-    await click(".zlb-community-create form button");
+    await click(".w-community-create form button");
     assert.strictEqual(currentURL(), path);
     assert
-      .dom(".zlb-community-create [role=alert]")
+      .dom(".w-community-create [role=alert]")
       .includesText("A community with that name already exists.");
     assert.dom("#zlb-community-name").hasValue("Existing community");
-    assert.dom(".zlb-community-create form button").isNotDisabled();
+    assert.dom(".w-community-create form button").isNotDisabled();
   });
 });
 
@@ -62,9 +62,9 @@ acceptance("ZLB Community | Creation access", function (needs) {
 
   test("hides the sidebar action and prevents an unauthorized client route visit", async function (assert) {
     await visit("/latest");
-    assert.dom(".zlb-community-create-link").doesNotExist();
+    assert.dom(".w-community-create-link").doesNotExist();
     await visit(path);
     assert.strictEqual(currentURL(), "/404");
-    assert.dom(".zlb-community-create").doesNotExist();
+    assert.dom(".w-community-create").doesNotExist();
   });
 });

@@ -24,7 +24,7 @@ module(
         <template><PluginOutlet @name="above-main-container" /></template>
       );
 
-      assert.dom(".zlb-community-category-header").doesNotExist();
+      assert.dom(".w-community-category-header").doesNotExist();
     });
 
     test("renders subcategory buttons and forum title when category is a community category", async function (assert) {
@@ -65,13 +65,17 @@ module(
         <template><PluginOutlet @name="above-main-container" /></template>
       );
 
-      assert.dom(".zlb-community-category-header").exists();
-      assert.dom(".zlb-community-category-button").exists({ count: 2 });
+      assert.dom(".w-community-category-header").exists();
+      assert.dom(".w-community-category-button").exists({ count: 2 });
       assert
-        .dom(".zlb-community-category-button:first-child")
+        .dom(
+          ".w-community-category-box:first-child .w-community-category-button"
+        )
         .hasText(/Events/);
       assert
-        .dom(".zlb-community-category-button:nth-child(2)")
+        .dom(
+          ".w-community-category-box:nth-child(2) .w-community-category-button"
+        )
         .hasText(/Announcements/);
       assert.dom(".qa-header-title").hasText(/Forum/);
     });
@@ -115,13 +119,17 @@ module(
         <template><PluginOutlet @name="above-main-container" /></template>
       );
 
-      assert.dom(".zlb-community-category-header").exists();
-      assert.dom(".zlb-community-category-button").exists({ count: 2 });
+      assert.dom(".w-community-category-header").exists();
+      assert.dom(".w-community-category-button").exists({ count: 2 });
       assert
-        .dom(".zlb-community-category-button:first-child")
+        .dom(
+          ".w-community-category-box:first-child .w-community-category-button"
+        )
         .hasText(/Events/);
       assert
-        .dom(".zlb-community-category-button:nth-child(2)")
+        .dom(
+          ".w-community-category-box:nth-child(2) .w-community-category-button"
+        )
         .hasText(/Discussions/);
       assert.dom(".qa-header-title").hasText(/Discussions/);
     });
@@ -144,8 +152,8 @@ module(
         <template><PluginOutlet @name="above-main-container" /></template>
       );
 
-      assert.dom(".zlb-community-category-header").exists();
-      assert.dom(".zlb-community-category-button").doesNotExist();
+      assert.dom(".w-community-category-header").exists();
+      assert.dom(".w-community-category-button").doesNotExist();
       assert.dom(".qa-header-title").hasText(/Forum/);
     });
 
@@ -167,7 +175,7 @@ module(
         <template><PluginOutlet @name="above-main-container" /></template>
       );
 
-      assert.dom(".zlb-community-category-header").doesNotExist();
+      assert.dom(".w-community-category-header").doesNotExist();
     });
 
     test("renders nothing when zlb_community_enabled is false", async function (assert) {
@@ -210,7 +218,7 @@ module(
         <template><PluginOutlet @name="above-main-container" /></template>
       );
 
-      assert.dom(".zlb-community-category-header").doesNotExist();
+      assert.dom(".w-community-category-header").doesNotExist();
     });
   }
 );

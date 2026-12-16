@@ -96,6 +96,8 @@ RSpec.describe "Community Lobby" do
       expect(lobby).to have_no_join_overlay
       expect(lobby).to have_chat_composer
       expect(lobby).to have_leave_button
+      label = I18n.t("js.zlb_community.chat.leave.title")
+      expect(page).to have_css(".qa-lobby-back-to-event[aria-label='#{label}'] .d-icon-xmark")
       expect(lobby).to have_participant_badge
     end
   end

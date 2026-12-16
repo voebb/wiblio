@@ -25,102 +25,97 @@ export default {
     withPluginApi((api) => {
       api.addStyleguideSection?.({
         component: badge,
-        id: "zlb-community-badge",
+        id: "w-community-badge",
         category: "atoms",
       });
       api.addStyleguideSection?.({
         component: categoryButton,
-        id: "zlb-community-category-button",
+        id: "w-community-category-button",
         category: "atoms",
       });
       api.addStyleguideSection?.({
         component: categoryIcon,
-        id: "zlb-community-category-icon",
+        id: "w-community-category-icon",
         category: "atoms",
       });
       api.addStyleguideSection?.({
         component: userPill,
-        id: "zlb-community-user-pill",
+        id: "w-community-user-pill",
         category: "atoms",
       });
       api.addStyleguideSection?.({
         component: eventCard,
-        id: "zlb-community-event-card",
+        id: "w-community-event-card",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: card,
-        id: "zlb-community-card",
-        category: "molecules",
-      });
-      api.addStyleguideSection?.({
-        component: eventCard,
-        id: "zlb-community-event-card",
+        id: "w-community-card",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: dashboardForum,
-        id: "zlb-community-dashboard-forum",
+        id: "w-community-dashboard-forum",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: dashboardHeader,
-        id: "zlb-community-dashboard-header",
+        id: "w-community-dashboard-header",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: dashboardPinnedTopic,
-        id: "zlb-community-dashboard-pinned-topic",
+        id: "w-community-dashboard-pinned-topic",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: expander,
-        id: "zlb-community-expander",
+        id: "w-community-expander",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: header,
-        id: "zlb-community-header",
+        id: "w-community-header",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: lobbyHeader,
-        id: "zlb-community-lobby-header",
+        id: "w-community-lobby-header",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: dashboardUpcomingEvents,
-        id: "zlb-community-dashboard-upcoming-events",
+        id: "w-community-dashboard-upcoming-events",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: userPillList,
-        id: "zlb-community-user-pill-list",
+        id: "w-community-user-pill-list",
         category: "molecules",
       });
       api.addStyleguideSection?.({
         component: lobbyUserList,
-        id: "zlb-community-lobby-user-list",
+        id: "w-community-lobby-user-list",
         category: "organisms",
       });
       api.addStyleguideSection?.({
         component: dashboardTopicList,
-        id: "zlb-community-dashboard-topic-list",
+        id: "w-community-dashboard-topic-list",
         category: "organisms",
       });
       api.addStyleguideSection?.({
         component: categoryExpander,
-        id: "zlb-community-category-expander",
+        id: "w-community-category-expander",
         category: "organisms",
       });
       api.addStyleguideSection?.({
         component: dashboardGrid,
-        id: "zlb-community-dashboard-grid",
+        id: "w-community-dashboard-grid",
         category: "organisms",
       });
       api.addStyleguideSection?.({
         component: userProfileModal,
-        id: "zlb-community-user-profile-modal",
+        id: "w-community-user-profile-modal",
         category: "organisms",
       });
     });

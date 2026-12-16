@@ -68,13 +68,13 @@ export default class NewCommunity extends Component {
   }
 
   <template>
-    <section class="zlb-community-create">
+    <section class="w-community-create">
       <h1>{{i18n "zlb_community.new_community.title"}}</h1>
       {{#if this.error}}
         <div class="alert alert-error" role="alert">{{this.error}}</div>
       {{/if}}
       <form {{on "submit" this.submit}} aria-busy={{this.pending}}>
-        <div class="zlb-community-create__field">
+        <div class="w-community-create__field">
           <label for="zlb-community-name">
             {{i18n "zlb_community.new_community.name"}}
           </label>

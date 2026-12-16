@@ -1,10 +1,74 @@
 en:
   admin_js:
     admin:
+      wiblio_admin_assistant:
+        title: "Wiblio Admin Assistant"
       site_settings:
         categories:
           zlb_community: "ZLB Community"
   js:
+    zlb_manage:
+      title: "Manage community"
+      categories: "Categories"
+      category: "Select a category"
+      subcategories_used: "%{used} of %{limit} subcategories"
+      subcategories_full: "Limit reached (%{used} of %{limit})"
+      create: "New subcategory"
+      color: "Color"
+      private: "Moderators only"
+      private_hint: "Only moderators and site admins can see the new category."
+      shared_hint: "Members and moderators can see the new category."
+      save: "Save"
+      cover: "Cover image"
+      use_square: "Use colored square"
+      pick_file: "Choose image"
+      replace_file: "Change image"
+      file: "JPEG, PNG or WebP up to 10 MB · cropped to 3∶1"
+      preview: "Cover preview"
+      restore: "Reset cover"
+      invalid_image: "Choose a valid JPEG, PNG or WebP up to 10 MB."
+      members: "Members"
+      username: "Wiblio username"
+      operation: "Action"
+      invite: "Invite to this community"
+      invite_hint: "Existing Wiblio users see a personal invitation on their next page load. It expires in 14 days."
+      remove: "Remove member"
+      ban: "Remove and block rejoining"
+      unblock: "Lift community block"
+      block_all: "Block new joins across communities"
+      unblock_all: "Lift central join block"
+      reason: "Reason for moderators and site admins"
+      impact: "Other memberships are preserved. Removing a member notifies site admins."
+      confirm: "I confirm this change."
+      apply: "Apply"
+      blocks: "Active join blocks"
+      global: "All communities"
+      done: "Saved changes for %{username}."
+      invited: "You have been invited to %{community}."
+      accept: "Accept"
+      decline: "Decline"
+      fallback: "You are currently outside all communities. Your account is still active. Ask a community moderator for a new invitation."
+      latest: "Go to forum"
+      dismiss: "Got it"
+      post: "Community moderation"
+      empty_history: "No Wiblio moderation actions for this post yet."
+      reviews: "View all topic reviews"
+      unhide: "Show hidden post again"
+      history: "Moderation history"
+      flags: "Review pending flags"
+      author: "Post #%{number} by %{username}"
+      lock: "Lock editing"
+      unlock: "Unlock editing"
+      owner: "Change author"
+      new_owner: "New author’s username for this post"
+      owner_hint: "This post will be attributed to the selected member. The change is logged. Site staff accounts are excluded."
+      rebake: "Rebuild HTML"
+      reset: "Reset topic bump"
+      timer: "Schedule topic closure"
+      cancel_timer: "Cancel closing timer"
+      timestamp: "Change topic date and time"
+      date: "Date and time on your device"
+      date_hint: "Choose a past time. Discourse also shifts all replies, capping them at the current time."
     zlb_community:
       invite:
         your_community: Your Community
@@ -15,6 +79,10 @@ en:
       category_setting:
         title: "ZLB Community"
         community_group: "Community group"
+      category_box:
+        post_count: "Posts %{count}"
+        documents: "Documents"
+        document_count: "Documents %{count}"
       welcome:
         title: "You are in!"
         community_name: "Your community: %{name}"
@@ -93,43 +161,41 @@ en:
           forum_link: "Go to Forum"
     styleguide:
       sections:
-        zlb_community_badge:
-          title: "[ZLB Community] Badge"
-        zlb_community_category_icon:
-          title: "[ZLB Community] Category Icon"
-        zlb_community_dashboard_forum:
-          title: "[ZLB Community] Dashboard Forum"
-        zlb_community_dashboard_header:
-          title: "[ZLB Community] Dashboard Header"
-        zlb_community_dashboard_topic_list:
-          title: "[ZLB Community] Dashboard Topic List"
-        zlb_community_dashboard_pinned_topic:
-          title: "[ZLB Community] Dashboard Pinned Topic"
-        zlb_community_card:
-          title: "[ZLB Community] Card"
-        zlb_community_category_button:
-          title: "[ZLB Community] Category Button"
-        zlb_community_event_card:
-          title: "[ZLB Community] Event Card"
-        zlb_community_expander:
-          title: "[ZLB Community] Expander"
-        zlb_community_category_expander:
-          title: "[ZLB Community] Category Expander"
-        zlb_community_header:
-          title: "[ZLB Community] Header"
-        zlb_community_lobby_header:
-          title: "[ZLB Community] Lobby Header"
-        zlb_community_lobby_user_list:
-          title: "[ZLB Community] Lobby User List"
-        zlb_community_user_pill:
-          title: "[ZLB Community] User Pill"
-        zlb_community_user_pill_list:
-          title: "[ZLB Community] User Pill List"
-        zlb_community_lobby_user_list:
-          title: "[ZLB Community] Lobby User List"
-        zlb_community_dashboard_upcoming_events:
-          title: "[ZLB Community] Dashboard Upcoming Events"
-        zlb_community_dashboard_grid:
-          title: "[ZLB Community] Dashboard Grid"
-        zlb_community_user_profile_modal:
-          title: "[ZLB Community] User Profile Modal"
+        w_community_badge:
+          title: "[Wiblio] Badge"
+        w_community_category_icon:
+          title: "[Wiblio] Category Icon"
+        w_community_dashboard_forum:
+          title: "[Wiblio] Dashboard Forum"
+        w_community_dashboard_header:
+          title: "[Wiblio] Dashboard Header"
+        w_community_dashboard_topic_list:
+          title: "[Wiblio] Dashboard Topic List"
+        w_community_dashboard_pinned_topic:
+          title: "[Wiblio] Dashboard Pinned Topic"
+        w_community_card:
+          title: "[Wiblio] Card"
+        w_community_category_button:
+          title: "[Wiblio] Category Button"
+        w_community_event_card:
+          title: "[Wiblio] Event Card"
+        w_community_expander:
+          title: "[Wiblio] Expander"
+        w_community_category_expander:
+          title: "[Wiblio] Category Expander"
+        w_community_header:
+          title: "[Wiblio] Header"
+        w_community_lobby_header:
+          title: "[Wiblio] Lobby Header"
+        w_community_lobby_user_list:
+          title: "[Wiblio] Lobby User List"
+        w_community_user_pill:
+          title: "[Wiblio] User Pill"
+        w_community_user_pill_list:
+          title: "[Wiblio] User Pill List"
+        w_community_dashboard_upcoming_events:
+          title: "[Wiblio] Dashboard Upcoming Events"
+        w_community_dashboard_grid:
+          title: "[Wiblio] Dashboard Grid"
+        w_community_user_profile_modal:
+          title: "[Wiblio] User Profile Modal"

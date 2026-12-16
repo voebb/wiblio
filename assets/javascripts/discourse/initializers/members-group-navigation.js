@@ -13,7 +13,9 @@ export default {
         const groupName = route.parent?.params?.name;
         return (
           groupName &&
-          currentUser.groups?.find((g) => g.name === groupName && g["owner"])
+          currentUser.visibleGroups?.some(
+            (group) => group.name === groupName && group.owner
+          )
         );
       }
       function groupOwner(currentUser, route) {

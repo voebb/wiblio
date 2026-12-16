@@ -11,7 +11,7 @@ export default class ZlbCommunityCreateLink extends Component {
     {{#if this.currentUser.can_create_zlb_community}}
       <LinkTo
         @route="zlbCommunityNewCommunity"
-        class="btn btn-flat zlb-community-create-link"
+        class="btn btn-flat w-community-create-link"
       >
         {{icon "plus"}}
         {{i18n "zlb_community.new_community.title"}}

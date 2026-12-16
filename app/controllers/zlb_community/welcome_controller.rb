@@ -33,6 +33,10 @@ module ::ZlbCommunity
 
     def lobby_data
       guardian.ensure_can_see!(event.post)
+      if PermanentLobby.configured_id(@category) == event.id &&
+           PermanentLobby.visible_id(@category, guardian) != event.id
+        raise Discourse::NotFound
+      end
       channel = Chat::Channel.find(event.chat_channel_id)
       channel_data = Chat::ChannelSerializer.new(channel, scope: guardian, root: false).as_json
       {

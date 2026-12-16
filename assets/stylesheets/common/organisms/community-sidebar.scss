@@ -1,4 +1,4 @@
-body.zlb-community-sidebar-restricted {
+body.w-community-sidebar-restricted {
   /* Core sidebar sections hidden for restricted users */
   .sidebar-section {
     display: none;
@@ -40,7 +40,7 @@ body.zlb-community-sidebar-restricted {
   }
 }
 
-.zlb-community-sidebar__logo {
+.w-community-sidebar__logo {
   width: var(--space-4);
   height: var(--space-4);
   padding-right: var(--space-2);

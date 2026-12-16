@@ -1,6 +1,6 @@
 import Component from "@glimmer/component";
 import { service } from "@ember/service";
-import DashboardHeader from "../../components/dashboard-header";
+import DashboardHeader from "../../components/dashboard-header.gjs";
 
 export default class DashboardHeaderOutlet extends Component {
   static shouldRender(_outletArgs, _helper, owner) {
@@ -13,12 +13,17 @@ export default class DashboardHeaderOutlet extends Component {
   @service router;
 
   get model() {
-    return this.router.currentRoute.attributes;
+    const route = this.router.currentRoute;
+    if (route?.name === "zlbCommunityDashboard") {
+      return route.attributes;
+    }
   }
 
   <template>
-    <div class="above-main-container-outlet zlb-community-margin--end">
-      <DashboardHeader @model={{this.model}} />
-    </div>
+    {{#if this.model.community}}
+      <div class="above-main-container-outlet w-community-margin--end">
+        <DashboardHeader @model={{this.model}} />
+      </div>
+    {{/if}}
   </template>
 }

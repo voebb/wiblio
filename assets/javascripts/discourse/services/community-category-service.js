@@ -12,6 +12,23 @@ export default class CommunityCategoryService extends Service {
     return Category.findById(this.communityCategoryId);
   }
 
+  get communityGroupName() {
+    const route = this.router.currentRoute;
+    if (
+      route?.name === "zlbCommunityDashboard" &&
+      route.attributes?.community?.group_name
+    ) {
+      return route.attributes.community.group_name;
+    }
+    if (
+      route?.name?.startsWith("group.") &&
+      route.parent?.attributes?.community_category_id
+    ) {
+      return route.parent.attributes.name;
+    }
+    return this.communityCategory?.community_group?.name;
+  }
+
   get communitySubcategories() {
     return (
       Category.list()?.filter(
@@ -25,11 +42,27 @@ export default class CommunityCategoryService extends Service {
       this.#fromDashboardRoute() ??
       this.#fromCalendarRoute() ??
       this.#fromReviewRoute() ??
-      this.#fromCategoryRoute() ??
       this.#fromGroupRoute() ??
       this.#fromTopicRoute() ??
+      this.#fromCategoryRoute() ??
       this.#fromUser()
     );
+  }
+
+  communityCategoryIdForCategory(category) {
+    if (category.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
+      return category.id;
+    }
+
+    if (category.parent_category_id) {
+      // findById is a synchronous lookup in already existing client data
+      const parent = Category.findById(category.parent_category_id);
+      if (parent?.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
+        return parent.id;
+      }
+    }
+
+    return null;
   }
 
   #fromDashboardRoute() {
@@ -37,7 +70,7 @@ export default class CommunityCategoryService extends Service {
       return null;
     }
     const categoryId =
-      this.router.currentRoute?.attributes?.community?.category.id;
+      this.router.currentRoute?.attributes?.community?.category?.id;
     return categoryId ?? null;
   }
 
@@ -90,21 +123,5 @@ export default class CommunityCategoryService extends Service {
 
   #fromUser() {
     return this.currentUser?.default_community_category_id;
-  }
-
-  communityCategoryIdForCategory(category) {
-    if (category.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
-      return category.id;
-    }
-
-    if (category.parent_category_id) {
-      // findById is a synchronous lookup in already existing client data
-      const parent = Category.findById(category.parent_category_id);
-      if (parent?.custom_fields?.[COMMUNITY_GROUP_CUSTOM_FIELD]) {
-        return parent.id;
-      }
-    }
-
-    return null;
   }
 }

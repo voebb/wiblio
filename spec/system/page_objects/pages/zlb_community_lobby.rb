@@ -34,7 +34,7 @@ module PageObjects
       end
 
       def has_participant_badge?
-        page.has_css?(".zlb-community-badge")
+        page.has_css?(".w-community-badge")
       end
 
       def has_leave_button?
@@ -63,12 +63,12 @@ module PageObjects
       end
 
       def has_current_user_pill_name?(name)
-        expect(page).to have_css(".qa-current-user-pill .zlb-community-user-pill__name", text: name)
+        expect(page).to have_css(".qa-current-user-pill .w-community-user-pill__name", text: name)
       end
 
       def has_current_user_pill_username?(name)
         expect(page).to have_css(
-          ".qa-current-user-pill .zlb-community-user-pill__username",
+          ".qa-current-user-pill .w-community-user-pill__username",
           text: name,
         )
       end
@@ -80,17 +80,17 @@ module PageObjects
 
       def has_user_profile_modal?
         page.has_css?(
-          ".zlb-community-user-profile-modal .d-modal__title-text",
+          ".w-community-user-profile-modal .d-modal__title-text",
           text: I18n.t("js.zlb_community.user_profile.title"),
         )
       end
 
       def has_no_user_profile_modal?
-        page.has_no_css?(".zlb-community-user-profile-modal")
+        page.has_no_css?(".w-community-user-profile-modal")
       end
 
       def fill_in_display_name(name)
-        find(".zlb-community-user-profile-modal input[name='name']").fill_in(with: name)
+        find(".w-community-user-profile-modal input[name='name']").fill_in(with: name)
         self
       end
 
@@ -100,24 +100,22 @@ module PageObjects
       end
 
       def has_uploaded_avatar_preview?
-        page.has_css?(
-          ".zlb-community-user-profile-modal .zlb-community-user-pill img[src*='uploads']",
-        )
+        page.has_css?(".w-community-user-profile-modal .w-community-user-pill img[src*='uploads']")
       end
 
       def has_no_uploaded_avatar_preview?
         page.has_no_css?(
-          ".zlb-community-user-profile-modal .zlb-community-user-pill img[src*='uploads']",
+          ".w-community-user-profile-modal .w-community-user-pill img[src*='uploads']",
         )
       end
 
       def save_profile
-        find(".zlb-community-user-profile-modal .qa-save-profile").click
+        find(".w-community-user-profile-modal .qa-save-profile").click
         self
       end
 
       def cancel_profile
-        find(".zlb-community-user-profile-modal .qa-cancel-profile").click
+        find(".w-community-user-profile-modal .qa-cancel-profile").click
         self
       end
     end
