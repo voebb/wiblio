@@ -26,6 +26,7 @@ RSpec.describe "Wiblio settings in the admin interface" do
       rows.each_value do |row|
         expect(row[:humanized_name]).to include("Wiblio")
         expect(row[:description]).to be_present
+        expect(row[:keywords]).to include(row[:humanized_name])
       end
       expect(rows[:zlb_community_nav_category][:value].to_s).to eq(category.id.to_s)
       expect(settings_for(locale, search: true).transform_values { |row| row[:humanized_name] }).to eq(

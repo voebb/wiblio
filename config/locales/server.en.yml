@@ -21,6 +21,7 @@ en:
         mcp_wiblio_moderation_write: "Claim and resolve open Wiblio community review items"
         mcp_wiblio_audit_read: "Read site-wide MCP activity"
   zlb_community:
+    plugin_description: "Manage Wiblio communities with their own groups, categories and roles."
     setting_labels:
       zlb_community_enabled: "Enable Wiblio"
       zlb_community_nav_category: "Wiblio sidebar category"

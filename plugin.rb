@@ -34,6 +34,8 @@ end
 require_relative "lib/zlb_community/engine"
 
 after_initialize do
+  metadata.define_singleton_method(:about) { I18n.t("zlb_community.plugin_description") }
+
   ZlbCommunity::McpTools.register(self) if respond_to?(:register_mcp_tool)
   ZlbCommunity::AdminAssistant.register(self) if defined?(DiscourseAi::Agents::AdminAssistant)
 

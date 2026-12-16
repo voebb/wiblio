@@ -21,6 +21,7 @@ de:
         mcp_wiblio_moderation_write: "Offene Prüffälle in Wiblio-Communitys übernehmen und entscheiden"
         mcp_wiblio_audit_read: "MCP-Aktivität der Website einsehen"
   zlb_community:
+    plugin_description: "Mit Wiblio verwaltest du Communitys mit eigenen Gruppen, Kategorien und Rollen."
     setting_labels:
       zlb_community_enabled: "Wiblio aktivieren"
       zlb_community_nav_category: "Kategorie für die Wiblio-Seitenleiste"
