@@ -83,6 +83,12 @@
     font-weight: bold;
   }
 
+  &__name .w-category-style-row {
+    display: flex;
+    gap: 0.25em;
+  }
+
+  &__name .w-category-style-row,
   &__name .d-name-style-input {
     min-width: 0;
 

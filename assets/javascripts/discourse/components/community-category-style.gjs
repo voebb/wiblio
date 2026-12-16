@@ -4,10 +4,13 @@ import { fn } from "@ember/helper";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import EmojiPickerContent from "discourse/components/emoji-picker/content";
+import DMenu from "discourse/float-kit/components/d-menu";
 import { eq } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import DIconGridPickerContent from "discourse/ui-kit/d-icon-grid-picker/content";
-import DNameStyleInput from "discourse/ui-kit/d-name-style-input";
+import DNameStyleInput from "discourse/ui-kit/d-name-style-input" with {
+  discourseImport: "optional",
+};
 import DTabs from "discourse/ui-kit/d-tabs";
 import dEmoji from "discourse/ui-kit/helpers/d-emoji";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
@@ -44,7 +47,6 @@ class StylePanel extends Component {
       <tabs.Tab @key="icon" @label={{i18n "category.styles.icon"}}>
         <DIconGridPickerContent
           @onSelect={{fn this.pick "icon"}}
-          @searchPlaceholder={{i18n "category.icon_search_placeholder"}}
           @showNames={{true}}
           @value={{if (eq @type "icon") @symbol}}
         />
@@ -72,9 +74,30 @@ class StylePanel extends Component {
   </template>
 }
 
+// Core versions before 2026.12 provide the picker but not its input wrapper.
+const StyleInput =
+  DNameStyleInput ??
+  <template>
+    <div class="w-category-style-row">
+      <DMenu
+        @identifier={{@identifier}}
+        @ariaLabel={{@styleLabel}}
+        @title={{@styleLabel}}
+        @triggerClass="btn-default d-name-style-input__trigger"
+      >
+        <:trigger>{{yield to="preview"}}</:trigger>
+        <:content as |menu|>{{yield menu to="content"}}</:content>
+      </DMenu>
+      {{yield}}
+    </div>
+  </template>;
+
 export default class CommunityCategoryStyle extends Component {
   get styleLabel() {
     const { type, symbol } = this.args;
+    if (!DNameStyleInput) {
+      return i18n("category.style");
+    }
     if (type === "icon" && symbol) {
       return i18n("category.choose_style_with_icon", { name: symbol });
     }
@@ -87,7 +110,7 @@ export default class CommunityCategoryStyle extends Component {
   }
 
   <template>
-    <DNameStyleInput
+    <StyleInput
       @color={{@color}}
       @identifier="w-category-style"
       @styleLabel={{this.styleLabel}}
@@ -97,8 +120,10 @@ export default class CommunityCategoryStyle extends Component {
           {{dEmoji @symbol}}
         {{else if (eq @type "icon")}}
           {{dIcon @symbol ignoreMissing=true}}
-        {{else}}
+        {{else if DNameStyleInput}}
           <span class="category-name-style__square"></span>
+        {{else}}
+          {{dIcon "square-full"}}
         {{/if}}
       </:preview>
       <:content as |menu|>
@@ -110,6 +135,6 @@ export default class CommunityCategoryStyle extends Component {
         />
       </:content>
       <:default>{{yield}}</:default>
-    </DNameStyleInput>
+    </StyleInput>
   </template>
 }

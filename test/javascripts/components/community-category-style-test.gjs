@@ -10,13 +10,15 @@ module("ZLB Community | Component | CommunityCategoryStyle", function (hooks) {
     await render(
       <template>
         <CommunityCategoryStyle @color="0088cc" @type="square">
-          <input />
+          <input value="Workshop" />
         </CommunityCategoryStyle>
       </template>
     );
 
     assert
       .dom(".d-name-style-input__trigger")
-      .hasClass("w-category-style-trigger");
+      .hasClass("w-category-style-trigger")
+      .hasAttribute("aria-label", /style/i);
+    assert.dom("input").hasValue("Workshop");
   });
 });

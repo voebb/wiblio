@@ -276,9 +276,7 @@ export default class CommunityManagement extends Component {
             />
             <div class="w-manager__row">
               <div class="w-manager__field w-manager__name">
-                <label for="zlb-category-name">{{i18n
-                    "category.name_and_style"
-                  }}</label>
+                <label for="zlb-category-name">{{i18n "category.name"}}</label>
                 <CommunityCategoryStyle
                   @color={{this.color}}
                   @onChange={{this.selectStyle}}
