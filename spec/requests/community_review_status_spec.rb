@@ -11,9 +11,17 @@ RSpec.describe "Community review status" do
     response.parsed_body.fetch("review")
   end
 
+  def preloaded_queues
+    get "/latest"
+    expect(response.status).to eq(200)
+    data = JSON.parse(Nokogiri.HTML5(response.body).at_css("script#data-preloaded").text)
+    JSON.parse(data["wiblio:review-queues"]) if data.key?("wiblio:review-queues")
+  end
+
   it "distinguishes no role, an empty assigned queue, and a visible child queue" do
     sign_in(member)
     expect(status).to be_nil
+    expect(preloaded_queues).to be_nil
     specialists.add(member)
     expect(status).to eq(
       "can_open" => false,
@@ -27,10 +35,12 @@ RSpec.describe "Community review status" do
       "queues" => [{ "category_id" => child.id, "pending_count" => 1 }],
     }
     expect(status).to eq(expected)
+    expect(preloaded_queues).to eq(root.id.to_s => expected)
     get "#{url}/dashboard.json"
     expect(response.parsed_body.dig("community", "review")).to eq(expected)
     specialists.remove(member)
     expect(status).to be_nil
+    expect(preloaded_queues).to be_nil
   end
 
   it "omits private children and excludes other communities even for staff" do
@@ -42,12 +52,16 @@ RSpec.describe "Community review status" do
     Fabricate(:reviewable_queued_post_topic, category: secret)
     sign_in(member)
     expect(status.fetch("queues").pluck("category_id")).to eq([child.id])
+    expect(preloaded_queues).to eq(root.id.to_s => status)
     link_community(child, specialists, members.id => :full)
     sign_in(admin)
     expect(status).to be_nil
     mods.add(admin)
     specialists.add(admin)
     expect(status.fetch("queues").pluck("category_id")).to match_array([root.id, secret.id])
+    queues = preloaded_queues
+    expect(queues.fetch(root.id.to_s)).to eq(status)
+    expect(queues.fetch(child.id.to_s).fetch("queues").pluck("category_id")).to eq([child.id])
     sign_in(outsider)
     get "#{url}/review-status.json"
     expect(response.status).to be_in([403, 404])

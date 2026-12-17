@@ -44,6 +44,34 @@ RSpec.describe "Community Sidebar" do
         expect_sidebar_restricted
       end
 
+      it "keeps the forum in place while the moderation count refreshes" do
+        SiteSetting.enable_category_group_moderation = true
+        moderators = Fabricate(:group)
+        moderators.add(user)
+        CategoryModerationGroup.create!(group: moderators, category:)
+        Fabricate(:reviewable_queued_post_topic, category:)
+
+        link = "[data-link-name='group-moderator-review-#{category.id}']"
+        forum = "[data-section-name='forum']"
+        top = nil
+        PageObjects::CDP
+          .new
+          .with_paused_request(%r{/c/#{category.id}/review-status\.json}) do |request|
+            # Capybara's visit waits for all requests, including the paused one.
+            page.driver.with_playwright_page do |tab|
+              tab.goto(URI.join(page.current_url, category.url).to_s)
+            end
+            expect(page).to have_css(link, text: "1")
+            request.wait
+            top = find(forum).rect.fetch("y")
+            Fabricate(:reviewable_queued_post_topic, category:)
+            request.resume
+          end
+
+        expect(page).to have_css(link, text: "2")
+        expect(find(forum).rect.fetch("y")).to eq(top)
+      end
+
       it "shows community sidebar when on community subcategory page" do
         sub_category = Fabricate(:category, parent_category_id: category.id)
 

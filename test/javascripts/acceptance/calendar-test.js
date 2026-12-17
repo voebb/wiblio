@@ -10,12 +10,18 @@ acceptance("ZLB Community | Calendar", function (needs) {
   needs.settings({ zlb_community_enabled: true });
 
   let lastEventsParams;
+  let review;
+
+  needs.hooks.beforeEach(() => {
+    review = {
+      can_open: true,
+      queues: [{ category_id: 7, pending_count: 3 }],
+    };
+  });
 
   needs.pretender((server, helper) => {
     server.get("/zlb-community/c/7/review-status.json", () =>
-      helper.response({
-        review: { can_open: true, queues: [{ category_id: 7, pending_count: 3 }] },
-      })
+      helper.response({ review })
     );
 
     server.get("/zlb-community/c/7/calendar.json", () =>
@@ -28,10 +34,21 @@ acceptance("ZLB Community | Calendar", function (needs) {
     });
   });
 
-  test("loads the current community review count outside the dashboard", async function (assert) {
+  test("keeps the moderation link during refresh and removes it when access ends", async function (assert) {
     await visit("/zlb-community/c/7/calendar");
     const service = this.container.lookup("service:community-category-service");
-    assert.deepEqual(service.reviewQueues, [{ category_id: 7, pending_count: 3 }]);
+    const queues = [{ category_id: 7, pending_count: 3 }];
+    assert.deepEqual(service.reviewQueues, queues, "shows the current queue");
+
+    review = null;
+    const refresh = service.refreshReviewStatus();
+    assert.deepEqual(
+      service.reviewQueues,
+      queues,
+      "keeps the row while waiting"
+    );
+    await refresh;
+    assert.deepEqual(service.reviewQueues, [], "honors the new permissions");
   });
 
   test("fetches events with correct params", async function (assert) {

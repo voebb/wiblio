@@ -1,6 +1,7 @@
-import { tracked } from "@glimmer/tracking";
+import { trackedObject } from "@ember/reactive/collections";
 import Service, { service } from "@ember/service";
 import { ajax } from "discourse/lib/ajax";
+import PreloadStore from "discourse/lib/preload-store";
 import Category from "discourse/models/category";
 
 const COMMUNITY_GROUP_CUSTOM_FIELD = "zlb_community_community_group_id";
@@ -11,16 +12,14 @@ export default class CommunityCategoryService extends Service {
   @service currentUser;
   @service siteSettings;
 
-  @tracked reviewSnapshot;
+  #reviews = trackedObject(PreloadStore.get("wiblio:review-queues") ?? {});
   #reviewRequest = 0;
 
   get reviewStatus() {
     if (this.router.currentRouteName === "zlbCommunityDashboard") {
       return this.router.currentRoute?.attributes?.community?.review;
     }
-    if (this.reviewSnapshot?.categoryId === this.communityCategoryId) {
-      return this.reviewSnapshot?.review;
-    }
+    return this.#reviews[this.communityCategoryId];
   }
 
   get showEmptyReview() {
@@ -82,27 +81,32 @@ export default class CommunityCategoryService extends Service {
 
   async refreshReviewStatus() {
     const request = ++this.#reviewRequest;
-    this.reviewSnapshot = undefined;
     const categoryId = this.communityCategoryId;
     if (
       !categoryId ||
       !this.siteSettings.zlb_community_enabled ||
-      this.router.currentRouteName === "zlbCommunityDashboard" ||
       !this.currentUser?.category_moderation_category_ids?.length
     ) {
       return;
     }
+    if (this.router.currentRouteName === "zlbCommunityDashboard") {
+      this.#reviews[categoryId] = this.reviewStatus;
+      return;
+    }
+
     // This hint avoids a request for ordinary accounts. Only the server
     // selects categories, counts and whether the native page is available.
+    let status;
     try {
       const { review } = await ajax(
         `/zlb-community/c/${categoryId}/review-status.json`
       );
-      if (request === this.#reviewRequest && !this.isDestroying) {
-        this.reviewSnapshot = { categoryId, review };
-      }
+      status = review;
     } catch {
-      // Navigation remains usable if access was withdrawn during the request.
+      // Do not keep a link if access was withdrawn.
+    }
+    if (request === this.#reviewRequest && !this.isDestroying) {
+      this.#reviews[categoryId] = status;
     }
   }
 

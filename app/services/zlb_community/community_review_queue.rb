@@ -37,20 +37,50 @@ module ::ZlbCommunity
       ids = moderated_ids(guardian, category_id, action: "review.sidebar")
       return if ids.empty?
 
+      sidebar_statuses(guardian, category_id => ids).fetch(category_id)
+    end
+
+    def self.preload_sidebar(guardian)
+      return if guardian.moderated_category_ids.empty?
+
+      assignments =
+        Category
+          .secured(guardian)
+          .where(id: guardian.moderated_category_ids.to_a)
+          .preload(:category_community_group, :community_group, parent_category: :community_group)
+          .order(:id)
+      permissions = Permissions.new(guardian)
+      ids_by_root = {}
+      assignments.each do |category|
+        root = category.category_community_group ? category : category.parent_category
+        next unless permissions.allowed?("review.sidebar", target: category, root:)
+
+        # Match the dashboard's first link when all assigned queues are empty.
+        ids = ids_by_root[root.id] ||= []
+        category == root ? ids.unshift(category.id) : ids << category.id
+      end
+      sidebar_statuses(guardian, ids_by_root) if ids_by_root.present?
+    end
+
+    def self.sidebar_statuses(guardian, ids_by_root)
       counts =
         Reviewable.with_deleted_content do
           Reviewable
             .list_for(guardian.user, preload: false)
-            .where(category_id: ids)
+            .where(category_id: ids_by_root.values.flatten)
             .reorder(nil)
             .group(:category_id)
             .count
         end
-      {
-        can_open: guardian.can_see_review_queue?,
-        queues: ids.map { |id| { category_id: id, pending_count: counts.fetch(id, 0) } },
-      }
+      can_open = guardian.can_see_review_queue?
+      ids_by_root.transform_values do |ids|
+        {
+          can_open:,
+          queues: ids.map { |id| { category_id: id, pending_count: counts.fetch(id, 0) } },
+        }
+      end
     end
+    private_class_method :sidebar_statuses
 
     def self.pending_for(guardian, category_ids)
       scope =
