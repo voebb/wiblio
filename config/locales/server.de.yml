@@ -1,4 +1,11 @@
 de:
+  system_messages:
+    wiblio_post_hidden:
+      subject_template: "Die Community-Moderation hat deinen Beitrag ausgeblendet"
+      text_body_template: |
+        Die Community-Moderation hat [deinen Beitrag](%{url}) ausgeblendet.
+
+        Bei Fragen wende dich bitte an die Moderation deiner Community.
   activerecord:
     errors:
       models:
@@ -21,6 +28,7 @@ de:
         mcp_wiblio_moderation_write: "Offene Prüffälle in Wiblio-Communitys übernehmen und entscheiden"
         mcp_wiblio_audit_read: "MCP-Aktivität der Website einsehen"
   zlb_community:
+    hidden_by_moderator: "Die Community-Moderation hat diesen Beitrag ausgeblendet."
     emojis:
       invalid_name: "Verwende 1 bis 32 Zeichen. Erlaubt sind a–z, 0–9, Bindestriche und Unterstriche. Beginne mit einem Buchstaben oder einer Zahl."
       taken: "Dieses Kürzel ist schon vergeben. Wähle ein anderes."

@@ -18,6 +18,8 @@ register_asset "stylesheets/admin/community-permissions.scss", :admin
 register_service_worker "push-notification-setup.js"
 register_svg_icon "far-note-sticky"
 register_svg_icon "door-open"
+register_svg_icon "far-eye"
+register_svg_icon "far-eye-slash"
 
 module ::ZlbCommunity
   PLUGIN_NAME = "wiblio"
@@ -52,6 +54,7 @@ after_initialize do
       ::Chat::MessageSerializer.prepend(ZlbCommunity::ChatEmojiReactions::Serializer)
     end
     Guardian.prepend(ZlbCommunity::CommunityPostPermissions)
+    BasicPostSerializer.prepend(ZlbCommunity::CommunityPostVisibility::Serializer)
     Guardian.prepend(ZlbCommunity::CommunityGroupVisibility)
     GroupManager.prepend(ZlbCommunity::CommunityJoinGuard)
     GroupUser.include(ZlbCommunity::CommunityJoinValidation)

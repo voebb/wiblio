@@ -11,6 +11,10 @@ module ::ZlbCommunity
       root if root && can_see_post?(post)
     end
 
+    def can_see_hidden_post?(post)
+      super || (post.hidden? && !!wiblio_post_root(post))
+    end
+
     def can_lock_post?(post)
       super || !!wiblio_post_root(post)
     end

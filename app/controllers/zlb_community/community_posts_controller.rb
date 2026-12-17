@@ -28,12 +28,8 @@ module ::ZlbCommunity
           PostLocker.new(@post, current_user).lock
         when "unlock"
           PostLocker.new(@post, current_user).unlock
-        when "unhide"
-          unless @post.hidden? && !Reviewable.pending.exists?(target: @post)
-            raise Discourse::InvalidAccess
-          end
-          @post.acting_user = current_user
-          @post.unhide!
+        when "hide", "unhide"
+          CommunityPostVisibility.new(@post).change!(current_user, hide: operation == "hide")
         when "rebake"
           @post.rebake!(invalidate_oneboxes: true, invalidate_broken_images: true)
         when "reset"

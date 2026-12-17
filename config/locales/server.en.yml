@@ -1,4 +1,11 @@
 en:
+  system_messages:
+    wiblio_post_hidden:
+      subject_template: "Your community moderators hid your post"
+      text_body_template: |
+        Your community moderators hid [your post](%{url}).
+
+        Please contact your community moderators if you have any questions.
   activerecord:
     errors:
       models:
@@ -21,6 +28,7 @@ en:
         mcp_wiblio_moderation_write: "Claim and resolve open Wiblio community review items"
         mcp_wiblio_audit_read: "Read site-wide MCP activity"
   zlb_community:
+    hidden_by_moderator: "A community moderator hid this post."
     emojis:
       invalid_name: "Use 1 to 32 characters from a–z, 0–9, hyphens and underscores. Start with a letter or number."
       taken: "This shortcode is already in use. Choose another."
