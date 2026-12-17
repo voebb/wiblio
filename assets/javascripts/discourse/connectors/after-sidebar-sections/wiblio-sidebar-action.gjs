@@ -1,5 +1,6 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { LinkTo } from "@ember/routing";
 import { service } from "@ember/service";
@@ -53,12 +54,13 @@ export default class WiblioSidebarAction extends Component {
 
   <template>
     {{#if this.showAssistant}}
+      {{! Let the click bubble so the mobile navigation closes before the chat opens. }}
       <DButton
-        class="btn-flat w-admin-assistant"
-        @action={{this.openAssistant}}
+        class="btn-flat sidebar-section-link w-admin-assistant"
         @disabled={{this.opening}}
         @icon="far-discobot"
         @label="admin.wiblio_admin_assistant.title"
+        {{on "click" this.openAssistant}}
       />
     {{else if this.currentUser.can_create_zlb_community}}
       <LinkTo
