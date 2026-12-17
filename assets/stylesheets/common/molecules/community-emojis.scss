@@ -16,24 +16,12 @@
   }
 }
 
-.w-emoji-picker {
-  inline-size: min(20rem, 80vw);
-  max-inline-size: 100%;
-  padding: var(--space-3);
-  box-sizing: border-box;
+.emoji-picker__sections:has(> .w-emoji-picker) .emoji-picker__no-results {
+  display: none;
+}
 
-  &__grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
-    gap: var(--space-1);
-    margin-block-start: var(--space-2);
-    max-block-size: min(18rem, 48dvh);
-    overflow-y: auto;
-  }
-
-  &__option {
-    justify-content: center;
-    min-block-size: 2.75rem;
-    padding: var(--space-1);
-  }
+.emoji-picker .w-emoji-picker__option {
+  box-sizing: content-box;
+  min-height: 0;
+  vertical-align: middle;
 }

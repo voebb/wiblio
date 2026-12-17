@@ -1,7 +1,15 @@
 import { tracked } from "@glimmer/tracking";
 import { trustHTML } from "@ember/template";
-import { click, render, settled } from "@ember/test-helpers";
+import {
+  click,
+  fillIn,
+  render,
+  settled,
+  triggerKeyEvent,
+} from "@ember/test-helpers";
 import { module, test } from "qunit";
+import EmojiPicker from "discourse/components/emoji-picker";
+import { withPluginApi } from "discourse/lib/plugin-api";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import DDecoratedHtml from "discourse/ui-kit/d-decorated-html";
@@ -18,6 +26,19 @@ module("Wiblio | Component | CommunityEmojis", function (hooks) {
   hooks.beforeEach(function () {
     this.siteSettings.zlb_community_enabled = true;
     this.siteSettings.enable_emoji = true;
+    withPluginApi((api) => {
+      api.renderAfterWrapperOutlet(
+        "emoji-picker-filter-container",
+        CommunityEmojiPicker
+      );
+    });
+    pretender.get("/emojis.json", () =>
+      response({
+        "smileys_&_emotion": [{ name: "smile" }],
+        custom: [{ name: "wave" }],
+      })
+    );
+    pretender.get("/emojis/search-aliases.json", () => response([]));
     this.emojis = this.owner.lookup("service:community-emojis");
     this.composer = this.owner.lookup("service:composer");
     for (const id of [7, 8]) {
@@ -35,31 +56,117 @@ module("Wiblio | Component | CommunityEmojis", function (hooks) {
         return target.value;
       },
     };
-    const select = (code) => assert.step(code);
-    const close = () => assert.step("close");
     await render(
       <template>
-        <CommunityEmojiPicker @close={{close}} @onSelect={{select}} />
+        <div id="reply-control">
+          <EmojiPicker @btnClass="insert-composer-emoji" @inline={{true}} />
+        </div>
       </template>
     );
+    await click(".insert-composer-emoji");
     const image = ".w-emoji-picker__option img";
-    assert.dom(image).hasAttribute("src", "/zlb-community/c/7/emojis/27.png");
-    await click(image);
-    assert.verifySteps([":leseeule: ", "close"]);
+    const icon = ".emoji-picker__sections-nav button:last-child img";
+    assert
+      .dom(image)
+      .hasAttribute(
+        "src",
+        "/zlb-community/c/7/emojis/27.png",
+        "the first group is available"
+      );
+    assert
+      .dom(icon)
+      .hasAttribute(
+        "src",
+        "/zlb-community/c/7/emojis/27.png",
+        "its icon follows the site groups"
+      );
+    assert
+      .dom(".emoji-picker__section-btn[data-section='custom']")
+      .exists("site custom groups remain available");
 
     target.value = community(8);
     await settled();
-    assert.dom(image).hasAttribute("src", "/zlb-community/c/8/emojis/28.png");
+    assert
+      .dom(image)
+      .hasAttribute(
+        "src",
+        "/zlb-community/c/8/emojis/28.png",
+        "the same name resolves in the new community"
+      );
+    assert
+      .dom(icon)
+      .hasAttribute(
+        "src",
+        "/zlb-community/c/8/emojis/28.png",
+        "the icon changes too"
+      );
 
     target.value = { id: 9 };
     await settled();
-    assert.dom(image).doesNotExist();
+    assert.dom(image).doesNotExist("no group outside a community");
+    assert
+      .dom(".emoji-picker__section-btn[data-section='w-community']")
+      .doesNotExist("no orphaned button");
     this.composer.model = { privateMessage: true, category: community(7) };
-    assert.strictEqual(this.emojis.forComposer, undefined);
+    assert.strictEqual(
+      this.emojis.forComposer,
+      undefined,
+      "private messages have no collection"
+    );
     assert.strictEqual(
       this.emojis.forChannel({ isCategoryChannel: false, chatableId: 7 }),
-      undefined
+      undefined,
+      "direct messages have no collection"
     );
+  });
+
+  test("finds community emoji by name without adding them to global favorites", async function (assert) {
+    this.composer.model = { category: community(7) };
+    const events = this.owner.lookup("service:app-events");
+    const insert = (text) => assert.step(text);
+    events.on("composer:insert-text", insert);
+    await render(
+      <template>
+        <div id="reply-control">
+          <EmojiPicker @btnClass="insert-composer-emoji" @inline={{true}} />
+        </div>
+      </template>
+    );
+    await click(".insert-composer-emoji");
+    await fillIn(".emoji-picker__filter input", "zzzzzz");
+    assert
+      .dom(".w-emoji-picker")
+      .doesNotExist("unrelated names are filtered out");
+    await fillIn(".emoji-picker__filter input", "Eule");
+    assert
+      .dom(".w-emoji-picker__option")
+      .exists("partial names match regardless of case");
+    await triggerKeyEvent(".w-emoji-picker__option", "keydown", "Enter");
+    events.off("composer:insert-text", insert);
+    assert.verifySteps([":leseeule: "], "enter inserts one shortcode");
+    assert.dom(".emoji-picker").doesNotExist("the popup closes");
+    await click(".insert-composer-emoji");
+    assert
+      .dom(
+        ".emoji-picker__section[data-section='favorites'] [data-emoji='leseeule']"
+      )
+      .doesNotExist("no community emoji in site favorites");
+  });
+
+  test("keeps other emoji pickers independent of an open composer", async function (assert) {
+    this.composer.model = { category: community(7) };
+    await render(
+      <template>
+        <EmojiPicker @btnClass="status-picker" @inline={{true}} />
+      </template>
+    );
+    await click(".status-picker");
+    assert
+      .dom(".emoji-picker__sections-nav")
+      .exists("the regular picker opens");
+    assert
+      .dom("[data-section='w-community']")
+      .doesNotExist("only post and chat composers show the group");
   });
 
   test("leaves code, links and unknown shortcodes intact and updates a moved topic", async function (assert) {

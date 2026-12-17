@@ -301,17 +301,19 @@ export default class CommunityManagement extends Component {
             />
           {{/if}}
         </div>
-        <PluginOutlet
-          @name="wiblio-management-help"
-          @outletArgs={{lazyHash
-            tab=this.tab
-            isNew=(not this.selected)
-            named=this.name.length
-            restricted=this.privateChild
-            limited=this.subcategoryLimitReached
-            limit=this.data.subcategory_limit
-          }}
-        />
+        {{#unless (eq this.tab "emojis")}}
+          <PluginOutlet
+            @name="wiblio-management-help"
+            @outletArgs={{lazyHash
+              tab=this.tab
+              isNew=(not this.selected)
+              named=this.name.length
+              restricted=this.privateChild
+              limited=this.subcategoryLimitReached
+              limit=this.data.subcategory_limit
+            }}
+          />
+        {{/unless}}
         <div class="w-manager__fields">
           {{#if (eq this.tab "categories")}}
             <CommunitySelect

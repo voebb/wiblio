@@ -92,8 +92,10 @@ ratio and transparency on a square canvas of at most 128 pixels. The server
 validates and re-encodes the PNG. Site admins and root moderators can add
 and remove emojis. Disabling the site emoji setting hides this feature.
 
-Use **Community emojis** in the post toolbar, in the combined emoji picker
-when enabled, or in a category chat. Typing `:reading_owl:` works too.
+Open the standard emoji picker in a post or category chat. The last icon
+in the sidebar opens **Community emojis**. The first uploaded emoji in
+alphabetical order represents the group. You can also search by name or
+type `:reading_owl:`. Community emojis stay out of site-wide favorites.
 The current topic, draft or channel determines the collection. Direct
 subcategories share the parent collection unless they have their own
 community. Private messages and direct chats have no collection.

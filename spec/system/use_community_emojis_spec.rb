@@ -24,6 +24,10 @@ RSpec.describe "Use community emojis" do
 
     topic_page.visit_topic_and_open_composer(child_post.topic)
     composer.fill_content("Unsere neue Leseeule ist da! ")
+    emojis.open_picker
+    expect(emojis).to have_community_section(":leseeule:")
+    emojis.show_section
+    expect(emojis).to have_visible_option(":leseeule:")
     emojis.pick(":leseeule:")
     expect(emojis).to have_preview(":leseeule:")
     composer.create
@@ -48,7 +52,10 @@ RSpec.describe "Use community emojis" do
     mods.remove(member)
     topic_page.visit_topic_and_open_composer(child_post.topic)
     composer.rich_editor.send_keys("Meine Lieblingsbibliothek ")
-    emojis.pick_in_unified_menu(":leseeule:")
+    emojis.open_picker
+    emojis.search("LeseEule")
+    expect(emojis).to have_visible_option(":leseeule:")
+    emojis.pick(":leseeule:")
     expect(composer.rich_editor).to have_text(":leseeule:")
     composer.submit
     expect(emojis).to have_post_image(":leseeule:")
@@ -60,6 +67,11 @@ RSpec.describe "Use community emojis" do
     emojis.upload(name, File.absolute_path(file_from_fixtures("logo.jpg")))
     expect(emojis).to have_entry(":#{name}:")
     expect(emojis.fits_on_screen?).to be(true)
+
+    topic_page.visit_topic_and_open_composer(child_post.topic)
+    emojis.open_picker
+    emojis.show_section
+    expect(emojis).to have_visible_option(":#{name}:")
   end
 
   it "keeps the same shortcode as text when a member reads another community" do
@@ -84,7 +96,11 @@ RSpec.describe "Use community emojis" do
     expect(emojis).to have_entry(":leseeule:")
     PageObjects::Pages::Chat.new.visit_channel(channel)
     expect(emojis).to have_chat_image(":leseeule:")
-    emojis.pick(":leseeule:", chat: true)
+    emojis.open_picker(chat: true)
+    expect(emojis).to have_community_section(":leseeule:")
+    emojis.show_section
+    expect(emojis).to have_visible_option(":leseeule:")
+    emojis.pick(":leseeule:")
     expect(PageObjects::Pages::ChatChannel.new.composer).to have_value(":leseeule: ")
   end
 end

@@ -31,14 +31,42 @@ module PageObjects
           page.has_no_css?(".w-emoji-manager__item")
       end
 
-      def pick(code, chat: false)
-        find(chat ? ".w-chat-emojis" : ".w-community-emojis").click
-        find(".w-emoji-picker__option img[alt='#{code}']").click
+      def open_picker(chat: false)
+        find(chat ? ".chat-composer-button.--emoji" : ".insert-composer-emoji").click
       end
 
-      def pick_in_unified_menu(code)
-        find(".insert-composer-emoji").click
-        find("[data-d-tab='w-community-emojis']").click
+      def has_community_section?(code)
+        page.has_css?(
+          ".emoji-picker__sections-nav button:last-child[data-section='w-community'] img",
+        ) { |icon| icon.evaluate_script("this.naturalWidth > 0") } &&
+          page.has_css?(".emoji-picker__section:last-child.w-emoji-picker img[alt='#{code}']")
+      end
+
+      def show_section
+        find(".emoji-picker__section-btn[data-section='w-community']").click
+      end
+
+      def has_visible_option?(code)
+        unless page.has_css?(".emoji-picker__section-btn.active[data-section='w-community']")
+          return false
+        end
+
+        page.has_css?(".w-emoji-picker__option img[alt='#{code}']") do |image|
+          image.evaluate_script(<<~JS)
+            (() => {
+              const bounds = this.closest(".emoji-picker__scrollable-content").getBoundingClientRect();
+              const option = this.getBoundingClientRect();
+              return option.top >= bounds.top && option.bottom <= bounds.bottom && this.naturalWidth > 0;
+            })()
+          JS
+        end
+      end
+
+      def search(term)
+        find(".emoji-picker__filter input").fill_in(with: term)
+      end
+
+      def pick(code)
         find(".w-emoji-picker__option img[alt='#{code}']").click
       end
 

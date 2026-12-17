@@ -117,7 +117,7 @@ de:
     wiblio_emojis:
       tab: "Emojis"
       title: "Community-Emojis"
-      help: "Diese Emojis sind in den Beiträgen und Kategorie-Chats deiner Community verfügbar. Wähle sie im Editor aus oder tippe das Kürzel, zum Beispiel :leseeule:."
+      help: "Öffne in Beiträgen und Kategorie-Chats das Emoji-Menü. Die Emojis deiner Community findest du über das letzte Symbol in der Leiste oder über die Suche. Du kannst auch direkt das Kürzel tippen, zum Beispiel :pinsel:."
       name: "Kürzel ohne Doppelpunkte"
       name_hint: "Verwende 1 bis 32 Zeichen. Erlaubt sind a–z, 0–9, Bindestriche und Unterstriche. Beginne mit einem Buchstaben oder einer Zahl."
       file: "PNG, JPEG oder WebP bis 2 MB. Das Bild wird auf höchstens 128 × 128 Pixel verkleinert."
