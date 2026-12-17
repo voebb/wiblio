@@ -63,7 +63,6 @@ export default {
       // Adds a css class that conditionally shows/hides the sidebar elements
       // that are not needed
       function updateSidebarState() {
-        communityCategoryService.refreshReviewStatus();
         const hasCommunityCategory =
           !!communityCategoryService?.communityCategoryId;
 
@@ -76,6 +75,7 @@ export default {
 
       api.onPageChange(() => {
         updateSidebarState();
+        communityCategoryService.refreshReviewStatus();
       });
 
       api.addSidebarSection(

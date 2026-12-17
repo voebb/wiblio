@@ -18,6 +18,8 @@ register_asset "stylesheets/admin/community-permissions.scss", :admin
 register_service_worker "push-notification-setup.js"
 register_svg_icon "far-note-sticky"
 register_svg_icon "door-open"
+register_svg_icon "far-eye"
+register_svg_icon "far-eye-slash"
 
 module ::ZlbCommunity
   PLUGIN_NAME = "wiblio"
@@ -52,6 +54,7 @@ after_initialize do
       ::Chat::MessageSerializer.prepend(ZlbCommunity::ChatEmojiReactions::Serializer)
     end
     Guardian.prepend(ZlbCommunity::CommunityPostPermissions)
+    BasicPostSerializer.prepend(ZlbCommunity::CommunityPostVisibility::Serializer)
     Guardian.prepend(ZlbCommunity::CommunityGroupVisibility)
     GroupManager.prepend(ZlbCommunity::CommunityJoinGuard)
     GroupUser.include(ZlbCommunity::CommunityJoinValidation)
@@ -105,6 +108,13 @@ after_initialize do
   add_to_serializer(:current_user, :category_moderation_category_ids) do
     CategoryModerationGroup.where(group_id: object.group_ids).distinct.pluck(:category_id)
   end
+
+  if respond_to?(:register_preloaded_data)
+    register_preloaded_data("review-queues") do |guardian|
+      ZlbCommunity::CommunityReviewQueue.preload_sidebar(guardian)
+    end
+  end
+
   add_to_serializer(:current_user, :can_create_zlb_community) { object.can_create_zlb_community? }
   add_to_serializer(:current_user, :email_confirmed) { object.email_confirmed? }
   add_to_serializer(:group_show, :community_category_id) do

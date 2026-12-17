@@ -2,6 +2,7 @@ import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import CommunityInbox from "../components/community-inbox.gjs";
+import CommunityPostVisibility from "../components/community-post-visibility.gjs";
 import CommunityPost from "../components/modal/community-post.gjs";
 
 export default {
@@ -13,6 +14,15 @@ export default {
       }
       api.replaceIcon("notification.wiblio_membership", "users");
       api.renderInOutlet("above-main-container", CommunityInbox);
+      api.registerValueTransformer(
+        "post-menu-buttons",
+        ({ value: dag, context: { post, collapsedButtons } }) => {
+          if (post.can_manage_community_post) {
+            dag.add("wiblio-visibility", CommunityPostVisibility);
+            collapsedButtons.hide("wiblio-visibility");
+          }
+        }
+      );
       api.addPostAdminMenuButton((post) => {
         if (post.can_manage_community_post) {
           return {

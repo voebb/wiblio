@@ -3,7 +3,7 @@
 module ::ZlbCommunity
   class CommunityPostHistory
     EVENTS =
-      %w[owner timestamp lock unlock rebake reset timer cancel_timer unhide]
+      %w[owner timestamp lock unlock rebake reset timer cancel_timer hide unhide]
         .map { |key| "wiblio_#{key}" }
         .freeze
 
@@ -15,12 +15,15 @@ module ::ZlbCommunity
 
     def summary
       can_review = @guardian.can_see_review_queue?
+      visibility = CommunityPostVisibility.new(@post)
       {
         events: events,
         reviews: can_review && reviews.exists?,
         pending: can_review && reviews.pending.exists?,
         can_transfer: @post.user.present? && !@post.user.staff?,
-        can_unhide: @post.hidden? && !Reviewable.pending.exists?(target: @post),
+        can_hide: visibility.can_hide?,
+        can_unhide: visibility.can_unhide?,
+        pending_post: visibility.pending?,
       }
     end
 
