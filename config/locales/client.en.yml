@@ -115,6 +115,7 @@ en:
           zlb_community: "Wiblio"
   js:
     zlb_manage:
+      color_hint: "Enter six hex digits, e.g. 287570."
       title: "Manage community"
       categories: "Categories"
       category: "Select a category"
@@ -251,6 +252,7 @@ en:
         group_description_fallback: "(Edit the description of the group to insert a tagline here)"
       dashboard:
         upcoming_events:
+          demo_lobby: "Go to demo lobby →"
           load_error: "The events could not be loaded."
           retry: "Try again"
           title: "Events"

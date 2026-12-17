@@ -7,6 +7,7 @@ import { service } from "@ember/service";
 import moment from "moment";
 import PluginOutlet from "discourse/components/plugin-outlet";
 import lazyHash from "discourse/helpers/lazy-hash";
+import { or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
 import { optionalRequireEventsModule } from "../lib/events-plugin.js";
@@ -161,10 +162,9 @@ export default class DashboardUpcomingEvents extends Component {
             {{/unless}}
             {{#if this.lobbyUrl}}
               <DButton
-                class="btn-primary w-community-card__button qa-dashboard-lobby"
+                class="btn-default w-community-upcoming-events__lobby qa-dashboard-lobby"
                 @href={{this.lobbyUrl}}
-                @icon="comment"
-                @label="zlb_community.welcome.join_lobby"
+                @label="zlb_community.dashboard.upcoming_events.demo_lobby"
               />
             {{/if}}
           </:content>

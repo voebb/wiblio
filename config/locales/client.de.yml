@@ -115,6 +115,7 @@ de:
           zlb_community: "Wiblio"
   js:
     zlb_manage:
+      color_hint: "Sechs Hex-Zeichen eingeben, z. B. 287570."
       title: "Community verwalten"
       categories: "Kategorien"
       category: "Kategorie auswählen"
@@ -252,6 +253,7 @@ de:
         group_description_fallback: "(Bearbeite die Gruppenbeschreibung, um hier eine Tagline einzusetzen)"
       dashboard:
         upcoming_events:
+          demo_lobby: "Zur Demo-Lobby →"
           title: "Veranstaltungen"
           no_events: "Aktuell stehen keine Veranstaltungen an. Hast du eine Idee für euer nächstes Treffen? Schreib deinen Vorschlag ins Forum!"
         forum:

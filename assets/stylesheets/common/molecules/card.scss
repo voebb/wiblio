@@ -50,6 +50,12 @@
   }
 }
 
+.w-community-upcoming-events__lobby {
+  margin-block-start: var(--space-4);
+
+  --d-button-default-bg-color: transparent;
+}
+
 .w-community-card--event__title {
   font-size: var(--font-0);
   font-weight: var(--heading-font-weight);

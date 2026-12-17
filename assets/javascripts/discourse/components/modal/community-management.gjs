@@ -1,13 +1,17 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
 import { Input } from "@ember/component";
+import { fn } from "@ember/helper";
+import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import PluginOutlet from "discourse/components/plugin-outlet";
 import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
 import { extractError } from "discourse/lib/ajax-error";
+import { eq, not, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
+import DColorInput from "discourse/ui-kit/d-color-input";
 import DModal from "discourse/ui-kit/d-modal";
 import DPickFilesButton from "discourse/ui-kit/d-pick-files-button";
 import { i18n } from "discourse-i18n";
@@ -44,6 +48,10 @@ export default class CommunityManagement extends Component {
 
   get base() {
     return "c/" + this.args.model.id + "/management";
+  }
+
+  get validColor() {
+    return /^[0-9a-f]{6}$/i.test(this.color);
   }
 
   get subcategoryLimitReached() {
@@ -106,7 +114,7 @@ export default class CommunityManagement extends Component {
   selectCategory(category) {
     this.selected = category;
     this.name = category?.name || "";
-    this.color = "#" + (category?.color || this.data.categories[0].color);
+    this.color = category?.color || this.data.categories[0].color;
     this.styleType = category?.style_type ?? "icon";
     this.symbol = category ? category[this.styleType] : "folder";
     this.privateChild = false;
@@ -121,6 +129,11 @@ export default class CommunityManagement extends Component {
   }
 
   @action
+  changeColor(value) {
+    this.color = value;
+  }
+
+  @action
   selectStyle(type, symbol) {
     this.styleType = type;
     this.symbol = symbol;
@@ -131,7 +144,7 @@ export default class CommunityManagement extends Component {
     return this.save("category", {
       target_id: this.selected?.id,
       name: this.name.trim(),
-      color: this.color.slice(1),
+      color: this.color,
       style_type: this.styleType,
       icon: this.styleType === "icon" ? this.symbol : null,
       emoji: this.styleType === "emoji" ? this.symbol : null,
@@ -316,10 +329,27 @@ export default class CommunityManagement extends Component {
                   />
                 </CommunityCategoryStyle>
               </div>
-              <label>{{i18n "zlb_manage.color"}}<Input
-                  @type="color"
+              <div class="w-manager__field">
+                <label for="w-category-color">{{i18n
+                    "zlb_manage.color"
+                  }}</label>
+                <DColorInput
+                  id="w-category-color"
+                  aria-invalid={{not this.validColor}}
+                  aria-describedby={{unless
+                    this.validColor
+                    "w-category-color-error"
+                  }}
+                  @hashPrefix={{true}}
+                  @onChange={{this.changeColor}}
                   @value={{this.color}}
-                /></label>
+                />
+                {{#unless this.validColor}}
+                  <small id="w-category-color-error">{{i18n
+                      "zlb_manage.color_hint"
+                    }}</small>
+                {{/unless}}
+              </div>
             </div>
             {{#unless this.selected}}
               <label class="w-manager__check"><Input
@@ -335,7 +365,7 @@ export default class CommunityManagement extends Component {
             <DButton
               class="btn-primary"
               @action={{this.saveCategory}}
-              @disabled={{or this.busy (not this.name)}}
+              @disabled={{or this.busy (not this.name) (not this.validColor)}}
               @icon={{if this.selected "check" "plus"}}
               @label={{if this.selected "zlb_manage.save" "zlb_manage.create"}}
             />
