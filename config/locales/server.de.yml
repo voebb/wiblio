@@ -6,9 +6,11 @@ de:
           community_subcategory_limit: "Pro Community sind höchstens %{limit} Unterkategorien erlaubt. Die private Moderationskategorie zählt mit."
           community_group_id_taken: "Die Community Gruppe %{group_name} ist bereits der Kategorie %{category_name} zugeordnet. Eine Gruppe kann nur einer Community zugeordnet sein."
   site_settings:
-    wiblio_hide_about_page: "Deaktiviert die Seite „Über uns“ und die zugehörige JSON-Ausgabe mit Mitgliederstatistiken und Teamlisten für alle."
-    wiblio_admin_assistant_enabled: "Aktiviert den Wiblio-Admin-Assistenten für Website-Administratoren."
-    zlb_community_creation_allowed_groups: "Gruppen, die neue Wiblio-Communitys anlegen dürfen. Administratoren der Website haben ebenfalls Zugriff."
+    zlb_community_enabled: "Aktiviert die Community-Funktionen von Wiblio, darunter das Dashboard, die Navigation und die Mitgliederverwaltung."
+    zlb_community_nav_category: "Zeigt die gewählte Kategorie mit ihren Unterkategorien in der Seitenleiste aller Communitys an. Ohne Auswahl entfällt dieser Abschnitt."
+    zlb_community_creation_allowed_groups: "Mitglieder der ausgewählten Gruppen dürfen neue Communitys anlegen. Ohne Auswahl können das nur Administratorinnen und Administratoren."
+    wiblio_admin_assistant_enabled: "Stellt den KI-Assistenten für die Administration bereit. Dafür muss der Admin-Assistent in Discourse AI eingerichtet sein."
+    wiblio_hide_about_page: "Blendet den Menüeintrag aus und sperrt die Seite und ihre JSON-Ausgabe mit Mitgliederstatistiken und Teamlisten für alle."
   mcp:
     oauth:
       scopes:
@@ -19,6 +21,13 @@ de:
         mcp_wiblio_moderation_write: "Offene Prüffälle in Wiblio-Communitys übernehmen und entscheiden"
         mcp_wiblio_audit_read: "MCP-Aktivität der Website einsehen"
   zlb_community:
+    plugin_description: "Mit Wiblio verwaltest du Communitys mit eigenen Gruppen, Kategorien und Rollen."
+    setting_labels:
+      zlb_community_enabled: "Wiblio aktivieren"
+      zlb_community_nav_category: "Kategorie für die Wiblio-Seitenleiste"
+      zlb_community_creation_allowed_groups: "Wiblio-Communitys erstellen"
+      wiblio_admin_assistant_enabled: "Wiblio-Admin-Assistent aktivieren"
+      wiblio_hide_about_page: "Wiblio-Seite „Über uns“ ausblenden"
     membership:
       invite: "lädt dich in die Community „%{community}“ ein. Öffne Wiblio erneut, um zu antworten."
       removed: "hat deine Mitgliedschaft in „%{community}“ beendet."

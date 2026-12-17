@@ -29,7 +29,7 @@ function stubFullCalendar(hooks) {
   });
 }
 
-module("ZLB Community | Component | community-calendar", function (hooks) {
+module("Wiblio Community | Component | community-calendar", function (hooks) {
   setupRenderingTest(hooks);
   stubFullCalendar(hooks);
 
@@ -191,7 +191,7 @@ module("ZLB Community | Component | community-calendar", function (hooks) {
 });
 
 module(
-  "ZLB Community | Component | community-calendar | Anonymous user",
+  "Wiblio Community | Component | community-calendar | Anonymous user",
   function (hooks) {
     setupRenderingTest(hooks, { anonymous: true });
     stubFullCalendar(hooks);

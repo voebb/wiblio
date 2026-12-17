@@ -3,7 +3,7 @@ import { module, test } from "qunit";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import Expander from "../discourse/components/expander";
 
-module("ZLB Community | Component | expander", function (hooks) {
+module("Wiblio Community | Component | expander", function (hooks) {
   setupRenderingTest(hooks);
 
   test("renders the title from the title slot", async function (assert) {

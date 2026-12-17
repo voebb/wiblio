@@ -5,7 +5,7 @@ import {
   updateCurrentUser,
 } from "discourse/tests/helpers/qunit-helpers";
 
-acceptance("ZLB Community | Calendar", function (needs) {
+acceptance("Wiblio Community | Calendar", function (needs) {
   needs.user();
 
   let lastEventsParams;

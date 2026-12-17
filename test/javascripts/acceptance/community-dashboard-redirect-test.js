@@ -21,7 +21,7 @@ function minimalDashboardJson() {
 }
 
 acceptance(
-  "ZLB Community | Dashboard redirect from discovery index",
+  "Wiblio Community | Dashboard redirect from discovery index",
   function (needs) {
     needs.settings({ zlb_community_enabled: true });
     needs.user({
@@ -103,11 +103,14 @@ acceptance(
   }
 );
 
-acceptance("ZLB Community | Dashboard redirect (anonymous)", function (needs) {
-  needs.settings({ zlb_community_enabled: true });
+acceptance(
+  "Wiblio Community | Dashboard redirect (anonymous)",
+  function (needs) {
+    needs.settings({ zlb_community_enabled: true });
 
-  test("does not redirect when not logged in", async function (assert) {
-    await visit("/");
-    assert.strictEqual(currentURL(), "/");
-  });
-});
+    test("does not redirect when not logged in", async function (assert) {
+      await visit("/");
+      assert.strictEqual(currentURL(), "/");
+    });
+  }
+);

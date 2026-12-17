@@ -4,9 +4,11 @@
 # about: Enhances Discourse with community group features.
 # meta_topic_id: TODO
 # version: 0.0.1
-# authors: bitcrowd
+# authors: Wiblio
 # url: https://github.com/voebb/wiblio
 # required_version: 2.7.0
+
+# Original by bitcrowd. Further development by enstef.
 
 enabled_site_setting :zlb_community_enabled
 
@@ -30,6 +32,8 @@ end
 require_relative "lib/zlb_community/engine"
 
 after_initialize do
+  metadata.define_singleton_method(:about) { I18n.t("zlb_community.plugin_description") }
+
   ZlbCommunity::McpTools.register(self) if respond_to?(:register_mcp_tool)
   ZlbCommunity::AdminAssistant.register(self) if defined?(DiscourseAi::Agents::AdminAssistant)
 
@@ -40,6 +44,7 @@ after_initialize do
   ZlbCommunity::CommunityManagement::LEGACY_ICONS.each { |icon| register_svg_icon icon }
 
   reloadable_patch do
+    SiteSetting.singleton_class.prepend(ZlbCommunity::SiteSettingLabels)
     Guardian.prepend(ZlbCommunity::CommunityPostPermissions)
     Guardian.prepend(ZlbCommunity::CommunityGroupVisibility)
     GroupManager.prepend(ZlbCommunity::CommunityJoinGuard)

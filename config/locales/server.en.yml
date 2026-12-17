@@ -6,9 +6,11 @@ en:
           community_subcategory_limit: "Each community can have up to %{limit} subcategories, including the private moderation category."
           community_group_id_taken: "The community group %{group_name} has already been assigned to the category %{category_name}. A group can only be assigned to one community at a time."
   site_settings:
-    wiblio_hide_about_page: "Disable the About page and its JSON response, including member statistics and staff lists, for everyone."
-    wiblio_admin_assistant_enabled: "Enable the Wiblio Admin Assistant for site administrators."
-    zlb_community_creation_allowed_groups: "Groups allowed to provision new Wiblio communities. Site administrators can also provision them."
+    zlb_community_enabled: "Enables Wiblio community features, including the dashboard, navigation and member management."
+    zlb_community_nav_category: "Shows the selected category and its subcategories in the sidebar of every community. Leave this empty to hide the section."
+    zlb_community_creation_allowed_groups: "Members of the selected groups can create communities. If no groups are selected, only site administrators can create communities."
+    wiblio_admin_assistant_enabled: "Makes the AI assistant available to site administrators. The admin assistant must be configured in Discourse AI."
+    wiblio_hide_about_page: "Hides the menu entry and blocks access to the page and its JSON response, including member statistics and staff lists, for everyone."
   mcp:
     oauth:
       scopes:
@@ -19,6 +21,13 @@ en:
         mcp_wiblio_moderation_write: "Claim and resolve open Wiblio community review items"
         mcp_wiblio_audit_read: "Read site-wide MCP activity"
   zlb_community:
+    plugin_description: "Manage Wiblio communities with their own groups, categories and roles."
+    setting_labels:
+      zlb_community_enabled: "Enable Wiblio"
+      zlb_community_nav_category: "Wiblio sidebar category"
+      zlb_community_creation_allowed_groups: "Groups allowed to create Wiblio communities"
+      wiblio_admin_assistant_enabled: "Enable the Wiblio admin assistant"
+      wiblio_hide_about_page: "Hide the Wiblio About page"
     membership:
       invite: "invited you to %{community}. Reload Wiblio to respond."
       removed: "ended your membership in %{community}."

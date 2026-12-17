@@ -130,7 +130,7 @@ RSpec.describe ZlbCommunity::CalendarController do
       end
     end
 
-    context "when zlb community is disabled" do
+    context "when Wiblio is disabled" do
       fab!(:staff_user, :admin)
       let(:zlb_community_enabled) { false }
 

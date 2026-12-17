@@ -30,7 +30,7 @@ async function triggerAvatarUpload(context) {
   });
 }
 
-module("ZLB Community | Component | modal/user-profile", function (hooks) {
+module("Wiblio Community | Component | modal/user-profile", function (hooks) {
   setupRenderingTest(hooks);
 
   hooks.beforeEach(function () {

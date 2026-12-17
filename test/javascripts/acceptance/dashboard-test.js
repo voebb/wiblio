@@ -4,7 +4,7 @@ import sinon from "sinon";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 import CategoryCounts from "../discourse/components/category-counts";
 
-acceptance("ZLB Community | Dashboard", function (needs) {
+acceptance("Wiblio Community | Dashboard", function (needs) {
   needs.user();
   needs.settings({
     zlb_community_enabled: true,

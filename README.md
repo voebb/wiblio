@@ -1,4 +1,4 @@
-# Wiblio plugin
+# Wiblio Community
 
 This plugin enables community group features for Discourse. It also adds an age checkbox to the invitation redemption form to confirm an age of 18+ years.
 
@@ -6,14 +6,16 @@ Wiblio is a fork of [ZLB Community](https://github.com/voebb/zlb-community),
 originally developed by bitcrowd and the ZLB Community contributors. The Git
 history records both the original contributions and the ongoing Wiblio work.
 
-The Wiblio demo uses the plugin ID `wiblio` with the existing community routes
-and data keys.
+The plugin ID is `wiblio`. Under **Admin → Plugins → Wiblio → Settings**, search
+for the displayed setting name in English or German. The existing
+`zlb_community_*` keys and `/zlb-community/` URLs still work, so existing
+settings, links and integrations continue to use the same identifiers.
 
 ## Create a community
 
-Enable Discourse category group moderation, then set
-`zlb_community_creation_allowed_groups` to the groups that may create
-communities. Site administrators can also use **Create community** in the
+Enable Discourse category group moderation, then choose the groups under
+**Groups allowed to create Wiblio communities**
+(`zlb_community_creation_allowed_groups`). Site administrators can also use **Create community** in the
 sidebar. Enter the community name to open its new dashboard.
 
 The form creates a member group, a community with a welcome message, and
@@ -177,7 +179,7 @@ The plugin requires the Discourse app around it for local development.
 1. [Set up Discourse for local development](https://meta.discourse.org/t/set-up-a-local-discourse-development-environment/182882)
 2. Clone this repo into the `discourse/plugins/wiblio` folder
 3. Migrate the database including migrations from plugins: `LOAD_PLUGINS=1 bin/rake db:migrate`
-4. Make sure the plugin is enabled in `admin/plugins`
+4. Select **Enable Wiblio** in `/admin/plugins/wiblio/settings`.
 
 ### Optional admin assistant
 
@@ -212,7 +214,7 @@ From the root of the `discourse` repo, run:
 
 ### Styleguide
 
-Enable the plugin in Discourse's admin UI: "Styleguide enabled".
+Enable the separate **Styleguide** plugin in the Discourse admin UI.
 Then the styleguide is available at http://localhost:4200/styleguide for admin users.
 
 ## Demo installation

@@ -5,7 +5,7 @@ import PluginOutlet from "discourse/components/plugin-outlet";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 
 module(
-  "Integration | Component | ZLB Community | CommunityCategoryHeader",
+  "Integration | Component | Wiblio Community | CommunityCategoryHeader",
   function (hooks) {
     setupRenderingTest(hooks, { stubRouter: true });
     hooks.beforeEach(function () {

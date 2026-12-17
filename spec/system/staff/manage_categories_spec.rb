@@ -32,7 +32,7 @@ describe "Manage categories" do
       category_page.toggle_advanced_settings
       find(".edit-category-settings a").click
 
-      expect(page).not_to have_content("ZLB Community")
+      expect(page).not_to have_content("Wiblio Community")
       form.field("slug").fill_in("some-category") # bug in Discourse main
 
       category_page.save_settings
@@ -62,7 +62,7 @@ describe "Manage categories" do
         category_page.toggle_advanced_settings
         find(".edit-category-settings a").click
 
-        expect(page).to have_content("ZLB Community")
+        expect(page).to have_content("Wiblio Community")
         community_group_chooser.select_row_by_name(knitters_group.name)
         form.field("slug").fill_in("knit-category") # bug in Discourse main
         category_page.save_settings
@@ -88,7 +88,7 @@ describe "Manage categories" do
         expect(category.community_group).to be(nil)
 
         # Now set a different group
-        expect(page).to have_content("ZLB Community")
+        expect(page).to have_content("Wiblio Community")
         community_group_chooser.select_row_by_name(marx_group.name)
         category_page.save_settings
 
@@ -116,7 +116,7 @@ describe "Manage categories" do
         category_page.toggle_advanced_settings
         find(".edit-category-settings a").click
 
-        expect(page).to have_content("ZLB Community")
+        expect(page).to have_content("Wiblio Community")
         community_group_chooser.select_row_by_name(knitters_group.name)
         form.field("slug").fill_in("knitters-category-copy") # bug in Discourse main
         category_page.save_settings
@@ -142,7 +142,7 @@ describe "Manage categories" do
 
         category_page.visit_settings(category)
 
-        expect(page).to have_content("ZLB Community")
+        expect(page).to have_content("Wiblio Community")
         community_group_chooser.select_row_by_name(marx_group.name)
         category_page.save_settings
 
@@ -166,7 +166,7 @@ describe "Manage categories" do
       )
 
       category_page.click_setting_tab("settings")
-      expect(page).not_to have_content("ZLB Community")
+      expect(page).not_to have_content("Wiblio Community")
       expect(page).not_to have_css(".community-group-setting")
       category_page.save_settings
 
@@ -192,7 +192,7 @@ describe "Manage categories" do
 
         category_page.click_setting_tab("settings")
         within(".community-group-setting") do
-          expect(page).to have_css("h3", text: "ZLB Community")
+          expect(page).to have_css("h3", text: "Wiblio Community")
           community_group_chooser.select_row_by_name(knitters_group.name)
         end
         category_page.save_settings
@@ -208,7 +208,7 @@ describe "Manage categories" do
         # change group
         category_page.click_setting_tab("settings")
         within(".community-group-setting") do
-          expect(page).to have_css("h3", text: "ZLB Community")
+          expect(page).to have_css("h3", text: "Wiblio Community")
           community_group_chooser.select_row_by_name(marx_group.name)
         end
         category_page.save_settings
@@ -225,7 +225,7 @@ describe "Manage categories" do
         )
         category_page.click_setting_tab("settings")
         within(".community-group-setting") do
-          expect(page).to have_css("h3", text: "ZLB Community")
+          expect(page).to have_css("h3", text: "Wiblio Community")
           community_group_chooser.clear
         end
         category_page.save_settings
@@ -251,7 +251,7 @@ describe "Manage categories" do
 
         category_page.click_setting_tab("settings")
         within(".community-group-setting") do
-          expect(page).to have_css("h3", text: "ZLB Community")
+          expect(page).to have_css("h3", text: "Wiblio Community")
           community_group_chooser.select_row_by_name(knitters_group.name)
         end
         category_page.save_settings

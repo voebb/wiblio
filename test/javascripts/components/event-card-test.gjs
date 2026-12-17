@@ -5,7 +5,7 @@ import Category from "discourse/models/category";
 import { setupRenderingTest } from "discourse/tests/helpers/component-test";
 import EventCard from "../discourse/components/event-card";
 
-module("ZLB Community | Component | event-card", function (hooks) {
+module("Wiblio Community | Component | event-card", function (hooks) {
   setupRenderingTest(hooks);
 
   hooks.afterEach(function () {
@@ -13,7 +13,7 @@ module("ZLB Community | Component | event-card", function (hooks) {
   });
 });
 
-module("ZLB Community | Component | event-card", function (hooks) {
+module("Wiblio Community | Component | event-card", function (hooks) {
   setupRenderingTest(hooks);
 
   hooks.beforeEach(function () {

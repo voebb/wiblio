@@ -21,7 +21,7 @@ async function renderCategories() {
   );
 }
 
-module("ZLB Community | Component | CategoryExpander", function (hooks) {
+module("Wiblio Community | Component | CategoryExpander", function (hooks) {
   setupRenderingTest(hooks);
 
   hooks.beforeEach(function () {

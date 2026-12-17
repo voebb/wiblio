@@ -5,7 +5,7 @@ de:
         title: "Wiblio-Admin-Assistent"
       site_settings:
         categories:
-          zlb_community: "ZLB Community"
+          zlb_community: "Wiblio"
   js:
     zlb_manage:
       title: "Community verwalten"
@@ -78,7 +78,7 @@ de:
       age_confirmation:
         label: "Ich bestätige, älter als 18 Jahre zu sein."
       category_setting:
-        title: "ZLB Community"
+        title: "Wiblio-Community"
         community_group: "Community Gruppe"
       category_box:
         post_count: "Beiträge %{count}"

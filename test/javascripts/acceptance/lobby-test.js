@@ -30,7 +30,7 @@ class StubChatApi extends Service {
   }
 }
 
-acceptance("ZLB Community | Lobby | Participant overview", function (needs) {
+acceptance("Wiblio Community | Lobby | Participant overview", function (needs) {
   needs.user();
   needs.settings({ zlb_community_enabled: true });
 

@@ -6,7 +6,7 @@ import { acceptance } from "discourse/tests/helpers/qunit-helpers";
 
 const path = "/zlb-community/new-community";
 
-acceptance("ZLB Community | Create a community", function (needs) {
+acceptance("Wiblio Community | Create a community", function (needs) {
   needs.settings({ zlb_community_enabled: true });
   needs.user({ can_create_zlb_community: true });
   needs.pretender((server, helper) => {
@@ -56,7 +56,7 @@ acceptance("ZLB Community | Create a community", function (needs) {
   });
 });
 
-acceptance("ZLB Community | Creation access", function (needs) {
+acceptance("Wiblio Community | Creation access", function (needs) {
   needs.settings({ zlb_community_enabled: true });
   needs.user({ can_create_zlb_community: false });
 
