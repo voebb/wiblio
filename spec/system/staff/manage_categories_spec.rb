@@ -10,7 +10,11 @@ describe "Manage categories" do
   context "with the simplified category creation form" do
     let(:form) { PageObjects::Components::FormKit.new(".form-kit") }
 
-    before { SiteSetting.enable_simplified_category_creation = true }
+    before do
+      if SiteSetting.respond_to?(:enable_simplified_category_creation=)
+        SiteSetting.enable_simplified_category_creation = true
+      end
+    end
 
     def saved_category(name)
       # Core redirects to the category after creation, older versions open its editor.
