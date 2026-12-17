@@ -348,6 +348,11 @@ and its tool groups. The integration stays inactive on Discourse 2026.11,
 which provides the earlier assistant API. The community and Office features
 work independently of the assistant.
 
+Enable direct messages in Chat for the admin-only agent to show the assistant
+in the admin sidebar. The button opens the existing direct chat in a drawer
+over the current page. Community creation stays in the regular sidebar.
+Wiblio tools require a private conversation with the authorized administrator.
+
 ### Tests
 
 From the root of the `discourse` repo, run:

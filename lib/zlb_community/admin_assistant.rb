@@ -48,6 +48,12 @@ module ::ZlbCommunity
     def self.recipient_username(user)
       return if !enabled? || !user&.admin?
 
+      unless SiteSetting.discourse_ai_enabled? && SiteSetting.ai_bot_enabled? &&
+               SiteSetting.chat_enabled? && user.guardian.can_chat? &&
+               user.guardian.can_create_direct_message?
+        return
+      end
+
       agent = AiAgent.find_by_id_from_cache(AGENT_ID)
       if !agent&.enabled? || !agent.system? || agent.external_bot? || !agent.require_approval? ||
            !agent.force_default_llm? || agent.allowed_group_ids != [Group::AUTO_GROUPS[:admins]]
@@ -55,7 +61,12 @@ module ::ZlbCommunity
       end
 
       recipient = agent.user
-      return if !recipient&.active? || !user.guardian.can_send_pm_to_ai_bot?(recipient)
+      return unless recipient&.active? && user.guardian.recipient_can_chat?(recipient)
+      unless AiAgent
+               .allowed_modalities(user:, allow_chat_direct_messages: true)
+               .any? { |bot| bot[:id] == AGENT_ID }
+        return
+      end
 
       recipient.username
     end
@@ -63,8 +74,7 @@ module ::ZlbCommunity
     class ReadTool < AI::Tools::Tool
       def self.available_for_context?(context)
         context&.user&.admin? == true && AdminAssistant.enabled? &&
-          context.current_agent_id == AGENT_ID && context.private_message? &&
-          AI::McpAppSetup.private_conversation?(context)
+          context.current_agent_id == AGENT_ID && AI::McpAppSetup.private_conversation?(context)
       end
 
       def self.help

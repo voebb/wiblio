@@ -15,15 +15,15 @@ unless defined?(DiscourseAi::Agents::AdminAssistant)
   return
 end
 
+require_relative "../../support/admin_assistant"
+
 RSpec.describe ZlbCommunity::AdminAssistant do
-  fab!(:admin)
-  fab!(:model, :fake_model)
+  include_context "with the Wiblio admin assistant"
+
   fab!(:moderator)
   fab!(:member, :user)
   fab!(:other_user, :user)
-  fab!(:bot_user) { Fabricate(:user, id: BotUser.new(DiscourseAi::PLUGIN_NAME).next_id) }
 
-  let(:assistant) { DiscourseAi::Agents::AdminAssistant.new }
   let(:context) do
     DiscourseAi::Agents::BotContext.new(topic:, user: admin, current_agent_id: assistant.id)
   end
@@ -32,32 +32,7 @@ RSpec.describe ZlbCommunity::AdminAssistant do
     ZlbCommunity::ProvisionCommunity.call(name: "Existing Community", user: Fabricate(:admin))
   end
 
-  before do
-    SiteSetting.zlb_community_enabled = true
-    SiteSetting.wiblio_admin_assistant_enabled = true
-    SiteSetting.discourse_ai_enabled = true
-    SiteSetting.ai_bot_enabled = true
-    SiteSetting.enable_category_group_moderation = true
-    AiAgent
-      .find_or_initialize_by(id: assistant.id) do |agent|
-        agent.assign_attributes(
-          name: "Admin Assistant",
-          description: "Admin assistant",
-          system_prompt: "Help administrators",
-        )
-      end
-      .update!(
-        system: true,
-        enabled: true,
-        user: bot_user,
-        allowed_group_ids: [Group::AUTO_GROUPS[:admins]],
-        allow_personal_messages: true,
-        require_approval: true,
-        default_llm: model,
-        force_default_llm: true,
-      )
-    SiteSetting.ai_bot_allowed_groups = Group::AUTO_GROUPS[:admins].to_s
-  end
+  before { SiteSetting.enable_category_group_moderation = true }
 
   def tool_names(context: self.context)
     assistant.runtime_tools(context:).map(&:name)
@@ -130,6 +105,38 @@ RSpec.describe ZlbCommunity::AdminAssistant do
 
     expect(tool_names).not_to include("wiblio_list_communities")
     expect(call_tool("wiblio_list_communities")).to include(status: "error")
+  end
+
+  it "provides community tools in a direct chat with the administrator" do
+    channel = Fabricate(:direct_message_channel, users: [admin, bot_user])
+    chat =
+      DiscourseAi::Agents::BotContext.new(
+        user: admin,
+        channel_id: channel.id,
+        current_agent_id: assistant.id,
+      )
+
+    expect(tool_names(context: chat)).to include("wiblio_list_communities")
+    expect(call_tool("wiblio_list_communities", context: chat)).to have_key(:communities)
+  end
+
+  it "keeps community tools out of shared chats" do
+    channel = Fabricate(:direct_message_channel, users: [admin, bot_user, other_user])
+    chat =
+      DiscourseAi::Agents::BotContext.new(
+        user: admin,
+        channel_id: channel.id,
+        current_agent_id: assistant.id,
+      )
+
+    expect(tool_names(context: chat)).not_to include("wiblio_list_communities")
+    expect(call_tool("wiblio_list_communities", context: chat)).to include(status: "error")
+  end
+
+  it "does not advertise a bot configured only for private messages" do
+    AiAgent.find(assistant.id).update!(allow_chat_direct_messages: false)
+
+    expect(described_class.recipient_username(admin)).to be_nil
   end
 
   it "lists communities visible to the requesting admin" do
