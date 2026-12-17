@@ -57,10 +57,8 @@ RSpec.describe "Community Sidebar" do
         PageObjects::CDP
           .new
           .with_paused_request(%r{/c/#{category.id}/review-status\.json}) do |request|
-            # Capybara's visit waits for all requests, including the paused one.
-            page.driver.with_playwright_page do |tab|
-              tab.goto(URI.join(page.current_url, category.url).to_s)
-            end
+            # Capybara's visit would wait for the request we're holding open.
+            page.execute_script("window.location.assign(arguments[0])", category.url)
             expect(page).to have_css(link, text: "1")
             request.wait
             top = find(forum).rect.fetch("y")
