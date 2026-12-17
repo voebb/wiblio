@@ -301,19 +301,6 @@ export default class CommunityManagement extends Component {
             />
           {{/if}}
         </div>
-        {{#unless (eq this.tab "emojis")}}
-          <PluginOutlet
-            @name="wiblio-management-help"
-            @outletArgs={{lazyHash
-              tab=this.tab
-              isNew=(not this.selected)
-              named=this.name.length
-              restricted=this.privateChild
-              limited=this.subcategoryLimitReached
-              limit=this.data.subcategory_limit
-            }}
-          />
-        {{/unless}}
         <div class="w-manager__fields">
           {{#if (eq this.tab "categories")}}
             <CommunitySelect
@@ -323,7 +310,7 @@ export default class CommunityManagement extends Component {
               @onChange={{this.changeCategory}}
               @value={{this.selectedId}}
             />
-            <div class="w-manager__row">
+            <div class="w-manager__row w-manager__row--category">
               <div class="w-manager__field w-manager__name">
                 <label for="zlb-category-name">{{i18n
                     "category.name_and_style"
@@ -490,6 +477,19 @@ export default class CommunityManagement extends Component {
               role="status"
             >{{this.result}}</div>{{/if}}
         </div>
+        {{#unless (eq this.tab "emojis")}}
+          <PluginOutlet
+            @name="wiblio-management-help"
+            @outletArgs={{lazyHash
+              tab=this.tab
+              isNew=(not this.selected)
+              named=this.name.length
+              restricted=this.privateChild
+              limited=this.subcategoryLimitReached
+              limit=this.data.subcategory_limit
+            }}
+          />
+        {{/unless}}
       </:body>
     </DModal>
   </template>

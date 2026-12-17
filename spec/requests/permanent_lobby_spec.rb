@@ -208,6 +208,40 @@ RSpec.describe "Permanent community lobby" do
     expect(html.fetch("events")).to match_array(items.values)
   end
 
+  it "offers one link per visible current chat alongside the permanent lobby" do
+    first = Fabricate(:chat_channel, chatable: category, name: "Writing")
+    second = Fabricate(:chat_channel, chatable: category, name: "Reading")
+    chats =
+      [channel, first, first, second].map do |chat|
+        item =
+          Fabricate(
+            :event,
+            post: Fabricate(:post, topic:),
+            chat_enabled: true,
+            chat_channel_id: chat.id,
+          )
+        Fabricate(:event_date, event: item, starts_at: 20.minutes.ago, ends_at: 1.hour.from_now)
+        item
+      end
+    sign_in(user)
+    get dashboard
+    community = response.parsed_body.fetch("community")
+    expect(community["lobby_event_id"]).to eq(event.id)
+    expect(community["event_lobbies"]).to contain_exactly(
+      { "event_id" => chats[1].id, "name" => first.name },
+      { "event_id" => chats[3].id, "name" => second.name },
+    )
+
+    first.update!(status: :closed)
+    chats.last.post.update!(hidden: true)
+    configure_lobby("other.example.invalid")
+    Fabricate(:event_date, event:, starts_at: 20.minutes.ago, ends_at: 1.hour.from_now)
+    get dashboard
+    expect(response.parsed_body.dig("community", "event_lobbies")).to eq(
+      [{ "event_id" => chats.first.id, "name" => channel.name.presence || topic.title }],
+    )
+  end
+
   it "keeps a second event in the same category on its regular chat route" do
     ordinary = Fabricate(:event, post: Fabricate(:post, topic:), chat_channel_id: channel.id)
     sign_in(user)

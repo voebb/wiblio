@@ -36,14 +36,34 @@ export default class DashboardUpcomingEvents extends Component {
     return this.args.model?.community?.lobby_event_id;
   }
 
-  get lobbyUrl() {
-    if (this.lobbyEventId && this.communityCategoryId) {
-      return this.router.urlFor(
-        "zlbCommunityLobby",
-        this.communityCategoryId,
-        this.lobbyEventId
-      );
+  get lobbies() {
+    if (!this.communityCategoryId) {
+      return [];
     }
+
+    const lobbies = (this.args.model.community.event_lobbies ?? []).map(
+      ({ event_id, name }) => ({
+        href: this.#lobbyUrl(event_id),
+        label: i18n("zlb_community.dashboard.upcoming_events.event_lobby", {
+          name,
+        }),
+      })
+    );
+    if (this.lobbyEventId) {
+      lobbies.unshift({
+        href: this.#lobbyUrl(this.lobbyEventId),
+        label: i18n("zlb_community.dashboard.upcoming_events.demo_lobby"),
+      });
+    }
+    return lobbies;
+  }
+
+  #lobbyUrl(eventId) {
+    return this.router.urlFor(
+      "zlbCommunityLobby",
+      this.communityCategoryId,
+      eventId
+    );
   }
 
   get calendarUrl() {
@@ -154,18 +174,22 @@ export default class DashboardUpcomingEvents extends Component {
                     </li>
                   {{/each}}
                 </ul>
-              {{else}}{{#unless this.lobbyUrl}}
+              {{else}}{{#unless this.lobbies.length}}
                   <p class="w-community-no-upcoming-events">{{i18n
                       "zlb_community.dashboard.upcoming_events.no_events"
                     }}</p>
                 {{/unless}}{{/if}}
             {{/unless}}
-            {{#if this.lobbyUrl}}
-              <DButton
-                class="btn-default w-community-upcoming-events__lobby qa-dashboard-lobby"
-                @href={{this.lobbyUrl}}
-                @label="zlb_community.dashboard.upcoming_events.demo_lobby"
-              />
+            {{#if this.lobbies.length}}
+              <div class="w-community-upcoming-events__lobbies">
+                {{#each this.lobbies as |lobby|}}
+                  <DButton
+                    class="btn-default w-community-upcoming-events__lobby qa-dashboard-lobby"
+                    @href={{lobby.href}}
+                    @translatedLabel={{lobby.label}}
+                  />
+                {{/each}}
+              </div>
             {{/if}}
           </:content>
         </Card>

@@ -23,6 +23,18 @@
     margin-bottom: 1em;
   }
 
+  &__row--category {
+    align-items: flex-start;
+
+    .w-manager__name {
+      flex-basis: 15em;
+    }
+
+    .w-manager__field:not(.w-manager__name) {
+      flex: 0 1 11em;
+    }
+  }
+
   &__fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
