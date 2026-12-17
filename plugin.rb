@@ -13,6 +13,8 @@
 enabled_site_setting :zlb_community_enabled
 
 register_asset "stylesheets/common/index.scss"
+add_admin_route "admin.wiblio_permissions.plugin", "wiblio", use_new_show_route: true
+register_asset "stylesheets/admin/community-permissions.scss", :admin
 register_service_worker "push-notification-setup.js"
 register_svg_icon "far-note-sticky"
 register_svg_icon "door-open"
@@ -45,6 +47,10 @@ after_initialize do
 
   reloadable_patch do
     SiteSetting.singleton_class.prepend(ZlbCommunity::SiteSettingLabels)
+    if defined?(::Chat::MessageReactor) && defined?(::Chat::MessageSerializer)
+      ::Chat::MessageReactor.prepend(ZlbCommunity::ChatEmojiReactions::Reactor)
+      ::Chat::MessageSerializer.prepend(ZlbCommunity::ChatEmojiReactions::Serializer)
+    end
     Guardian.prepend(ZlbCommunity::CommunityPostPermissions)
     Guardian.prepend(ZlbCommunity::CommunityGroupVisibility)
     GroupManager.prepend(ZlbCommunity::CommunityJoinGuard)
@@ -85,7 +91,9 @@ after_initialize do
 
   on(:group_destroyed) { |group| ZlbCommunity::SyncCommunityGroup.on_group_deleted(group) }
 
-  add_to_serializer(:post, :can_manage_community_post) { !!scope.wiblio_post_root(object) }
+  add_to_serializer(:post, :can_manage_community_post) do
+    ZlbCommunity::Permissions.new(scope).allowed?("post.moderate_local", target: object)
+  end
 
   add_to_serializer(:current_user, :community_inbox) do
     ZlbCommunity::CommunityMembership.inbox(object)

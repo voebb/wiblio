@@ -22,7 +22,10 @@ module ::ZlbCommunity
 
     def cover
       encoded = params.require(:cover_secret) unless params[:remove] == true
-      @category.with_lock { CommunityCover.save!(@category, current_user, encoded) }
+      @category.with_lock do
+        @management.authorize_write!
+        CommunityCover.save!(@category, current_user, encoded)
+      end
       render json: success_json
     end
 

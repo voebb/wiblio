@@ -1,0 +1,66 @@
+.w-permissions {
+  max-width: 52rem;
+
+  &__fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+    gap: 1.15rem 1.5rem;
+    margin-block: 0.5rem 1.5rem;
+  }
+
+  &__field {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+
+    > span,
+    > label {
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .select-kit,
+    input[type="number"] {
+      width: 100%;
+      max-width: 100%;
+      margin: 0;
+    }
+
+    small {
+      color: var(--primary-high);
+    }
+  }
+
+  &__result {
+    margin-top: 1.5rem;
+    padding: 1.15rem 1.3rem;
+    background: var(--primary-very-low);
+    border-radius: var(--d-border-radius);
+    border-inline-start: 4px solid var(--primary-medium);
+    overflow-wrap: anywhere;
+
+    &[data-decision="allowed"] {
+      border-inline-start-color: var(--success);
+    }
+
+    &[data-decision="denied"] {
+      border-inline-start-color: var(--highlight-high);
+    }
+
+    strong,
+    a {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55em;
+    }
+
+    p {
+      margin-block: 0.55rem 0.8rem;
+    }
+  }
+
+  &__error {
+    color: var(--danger);
+  }
+}

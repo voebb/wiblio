@@ -90,14 +90,14 @@
     font-size: var(--font-down-2);
   }
 
-  &__posts {
+  &__posts,
+  &__documents {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
   }
 
-  .w-community-category-box__documents {
-    gap: var(--space-1);
+  button.w-community-category-box__documents {
     min-height: var(--space-5);
     padding: 0 var(--space-1);
     border: 1px solid transparent;

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../support/community_access_cases"
 require_relative "../support/mcp_request_helpers"
 
 RSpec.describe "Wiblio community tools over MCP" do
@@ -362,6 +363,9 @@ RSpec.describe "Wiblio community tools over MCP" do
       CategoryModerationGroup.create!(category: community, group:)
       call_tool(token, name, membership_args)
       expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      protected_result = response.parsed_body.fetch("result")
+      call_tool(token, name, membership_args.merge(username: "unknown_person_42"))
+      expect(response.parsed_body["result"]).to eq(protected_result)
       expect(group.users.exists?(reader.id)).to eq(false)
     end
   end
@@ -394,7 +398,7 @@ RSpec.describe "Wiblio community tools over MCP" do
 
     it "allows an empty queue for a category moderator and denies an ordinary member" do
       call_tool(token_for(manager, moderation_read_scope), list_tool, category_id: community.id)
-      expect(result).to include("reviewables" => [], "next_offset" => nil)
+      expect(result).to include("pending_count" => 0, "reviewables" => [], "next_offset" => nil)
 
       community.community_group.add(reader)
       call_tool(token_for(reader, moderation_read_scope), list_tool, category_id: community.id)
@@ -419,6 +423,7 @@ RSpec.describe "Wiblio community tools over MCP" do
       call_tool(token, list_tool, category_id: community.id, limit: 1)
       expect(response.body).not_to include("private reviewer note")
       expect(result.fetch("next_offset")).to eq(1)
+      expect(result.fetch("pending_count")).to eq(2)
       found = result.fetch("reviewables").pluck("reviewable_id")
       call_tool(token, list_tool, category_id: community.id, limit: 1, offset: 1)
       expect(result.fetch("next_offset")).to be_nil
@@ -525,6 +530,17 @@ RSpec.describe "Wiblio community tools over MCP" do
       expect(ReviewableClaimedTopic.exists?(topic_id: outside.topic_id)).to eq(false)
     end
 
+    it "does not offer or execute an action on a topic claimed by someone else" do
+      SiteSetting.reviewable_claiming = "optional"
+      ReviewableClaimedTopic.create!(topic: flag.topic, user: reader)
+      token = token_for(manager, moderation_read_scope, moderation_write_scope)
+      call_tool(token, list_tool, category_id: community.id)
+      expect(result.fetch("reviewables").first.fetch("action_ids")).to be_empty
+      call_tool(token, resolve_tool, resolve_args(flag, "ignore_and_do_nothing"))
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(flag.reload).to be_pending
+    end
+
     it "respects the native setting when manual claiming is disabled" do
       SiteSetting.reviewable_claiming = "disabled"
       token = token_for(manager, moderation_read_scope, moderation_write_scope)
@@ -584,5 +600,323 @@ RSpec.describe "Wiblio community tools over MCP" do
       call_tool(token, "wiblio_create_community", name: "Unberechtigt", confirm_change: true)
     end.not_to change(Category, :count)
     expect(response.status).to eq(403)
+  end
+
+  context "with separate community roles" do
+    include_context "with separately moderated communities"
+
+    before { expose_tools }
+
+    def check_access(user)
+      call_tool(token_for(user, read_scope), "wiblio_check_community_access", category_id: root.id)
+      expect(response.status).to eq(200)
+      result.fetch("categories").index_by { |row| row.fetch("category_id") }
+    end
+
+    it "distinguishes general staff access from a local sidebar assignment" do
+      expect(check_access(admin).fetch(root.id)).to include(
+        "can_review" => true,
+        "assigned_reviewer" => false,
+      )
+      mods.add(admin)
+      expect(check_access(admin).fetch(root.id)).to include(
+        "can_review" => true,
+        "assigned_reviewer" => true,
+      )
+      expect(check_access(admin).fetch(child.id)).to include(
+        "can_review" => true,
+        "assigned_reviewer" => false,
+      )
+    end
+
+    it "reports review responsibility without disclosing cases under the ordinary read scope" do
+      specialists.add(member)
+      rows = check_access(member)
+      expect(rows.fetch(root.id).fetch("can_review")).to eq(false)
+      expect(rows.fetch(child.id).fetch("can_review")).to eq(true)
+      expect(rows.fetch(child.id)).not_to have_key("pending_count")
+      member.update!(trust_level: TrustLevel[4])
+      expect(check_access(member).fetch(root.id)).to include(
+        "can_moderate" => true,
+        "can_review" => false,
+      )
+    end
+
+    it "reports assignment rights for the named account on the exact post",
+       if: defined?(DiscourseAssign::McpTopicAssignments) do
+      SiteSetting.assign_enabled = true
+      SiteSetting.assign_allowed_on_groups = ""
+      token = token_for(admin, read_scope)
+      args = { category_id: root.id, post_id: child_post.id, username: member.username }
+      call_tool(token, "wiblio_check_community_access", args)
+      expect(result.fetch("post").fetch("can_assign")).to eq(false)
+      child.custom_fields[
+        DiscourseAssign::AssignmentPermissions::CATEGORY_ADDITIONAL_ASSIGN_ALLOWED_GROUPS
+      ] = members.id.to_s
+      child.save_custom_fields
+      call_tool(token, "wiblio_check_community_access", args)
+      expect(result.fetch("post").fetch("can_assign")).to eq(true)
+      SiteSetting.assign_enabled = false
+      call_tool(token, "wiblio_check_community_access", args)
+      expect(result.fetch("post").fetch("can_assign")).to eq(false)
+    end
+
+    it "does not turn a group owner into a moderator" do
+      members.add_owner(member)
+      expect(check_access(member).fetch(root.id).fetch("can_moderate")).to eq(false)
+    end
+
+    it "reports moderation for the assigned child only" do
+      specialists.add(member)
+      rows = check_access(member)
+      expect(rows.fetch(root.id).fetch("can_moderate")).to eq(false)
+      expect(rows.fetch(child.id).fetch("can_moderate")).to eq(true)
+    end
+
+    it "includes website moderation in general moderation" do
+      members.add(moderator)
+      expect(check_access(moderator).fetch(root.id).fetch("can_moderate")).to eq(true)
+    end
+
+    it "includes trust level four in general moderation" do
+      member.update!(trust_level: TrustLevel[4])
+      expect(check_access(member).fetch(root.id).fetch("can_moderate")).to eq(true)
+    end
+
+    let(:check_tool) { "wiblio_check_community_access" }
+
+    it "reports the subject's entry and creation prerequisites independently" do
+      token = token_for(admin, read_scope)
+      args = { category_id: root.id, username: member.username }
+      call_tool(token, check_tool, args)
+      expect(result).to include(
+        "is_default_community" => true,
+        "can_open_creation" => false,
+        "can_create_community" => false,
+        "can_join_lobby" => false,
+      )
+      managers.add(member)
+      SiteSetting.enable_category_group_moderation = false
+      call_tool(token, check_tool, args)
+      expect(result).to include("can_open_creation" => true, "can_create_community" => false)
+      SiteSetting.enable_category_group_moderation = true
+      call_tool(token, check_tool, args)
+      expect(result).to include("can_open_creation" => true, "can_create_community" => true)
+      call_tool(token, check_tool, category_id: root.id)
+      expect(result).to include("can_create_community" => true, "is_default_community" => false)
+    end
+
+    it "reports the named account's optional actions without file contents or QR tokens" do
+      ZlbCommunity::CommunityHandout.store!(root, child_post, "Internal.pdf", "test bytes")
+      token = token_for(admin, read_scope)
+      args = { category_id: root.id, username: member.username, post_id: child_post.id }
+      call_tool(token, check_tool, args)
+      expect(result).to include("can_generate_qr" => false, "can_create_qr_invitation" => false)
+      expect(result.fetch("post")).to include(
+        "can_read_handout" => true,
+        "can_modify_office_post" => false,
+      )
+      expect(result.keys).not_to include("invite_url", "qr_modules")
+      expect(result.fetch("post").keys).not_to include("filename", "body")
+      call_tool(token, check_tool, args.merge(username: outsider.username))
+      expect(result.fetch("post").fetch("can_read_handout")).to eq(false)
+    end
+
+    def compare_dashboard(user, manage:)
+      call_tool(token_for(user, read_scope), check_tool, category_id: root.id)
+      report = result
+      expect(report).to include("community_access" => true, "can_manage" => manage)
+      expect(report).not_to have_key("post")
+      root_row = report.fetch("categories").find { |row| row.fetch("category_id") == root.id }
+      expect(root_row).to include("can_moderate" => true, "can_edit" => manage)
+      sign_in(user)
+      get "#{url}/dashboard.json"
+      expect(response.parsed_body.fetch("community").fetch("can_manage")).to eq(
+        report.fetch("can_manage"),
+      )
+    end
+
+    it "agrees with the dashboard for the root moderator" do
+      mods.add(member)
+      compare_dashboard(member, manage: true)
+    end
+
+    it "keeps site moderation separate from the dashboard's management right" do
+      members.add(moderator)
+      compare_dashboard(moderator, manage: false)
+    end
+
+    it "keeps TL4 moderation separate from the dashboard's management right" do
+      member.update!(trust_level: TrustLevel[4])
+      compare_dashboard(member, manage: false)
+    end
+
+    it "allows a visible local post to be moderated without granting category editing" do
+      specialists.add(member)
+      token = token_for(member, read_scope)
+      call_tool(token, check_tool, category_id: root.id, post_id: child_post.id)
+      report = result
+      expect(report.fetch("can_manage")).to eq(false)
+      expect(report.fetch("categories")).to all(include("can_edit" => false))
+      expect(report.fetch("post")).to eq(
+        "post_id" => child_post.id,
+        "can_manage_community_post" => true,
+        "can_assign" => false,
+        "can_read_handout" => false,
+        "can_modify_office_post" => false,
+      )
+      sign_in(member)
+      get "/posts/#{child_post.id}.json"
+      expect(response.parsed_body.fetch("can_manage_community_post")).to eq(true)
+    end
+
+    it "uses the named account's permissions rather than the requesting admin's permissions" do
+      mods.add(member)
+      token = token_for(admin, read_scope)
+      call_tool(
+        token,
+        check_tool,
+        category_id: root.id,
+        username: member.username,
+        post_id: child_post.id,
+      )
+      rows = result.fetch("categories").index_by { |row| row.fetch("category_id") }
+      expect(result.fetch("can_manage")).to eq(true)
+      expect(rows.fetch(root.id).fetch("can_edit")).to eq(true)
+      expect(rows.fetch(child.id).fetch("can_edit")).to eq(false)
+      expect(result.fetch("post").fetch("can_manage_community_post")).to eq(false)
+    end
+
+    it "does not report another account or allow a token missing the read scope" do
+      call_tool(
+        token_for(member, read_scope),
+        check_tool,
+        category_id: root.id,
+        username: admin.username,
+      )
+      expect(response.status).to eq(403)
+      call_tool(token_for(admin, write_scope), check_tool, category_id: root.id)
+      expect(response.status).to eq(403)
+    end
+
+    it "distinguishes manual owners from category moderators across MCP and the dashboard" do
+      members.add_owner(member)
+      token = token_for(member, read_scope, members_write_scope)
+      call_tool(token, check_tool, category_id: root.id)
+      expect(result.fetch("is_group_owner")).to eq(true)
+      expect(result.fetch("member_operations")).to contain_exactly("add_direct", "remove_direct")
+      expect(result.fetch("can_manage")).to eq(false)
+      call_tool(
+        token,
+        "wiblio_set_community_membership",
+        category_id: root.id,
+        username: outsider.username,
+        member: true,
+        confirm_change: true,
+      )
+      expect(result).to include("member" => true, "changed" => true)
+      sign_in(member)
+      get "#{url}/management.json"
+      expect(response.status).to eq(403)
+    end
+
+    it "reports the named moderator's operations and does not transfer admin privileges" do
+      mods.add(member)
+      call_tool(
+        token_for(admin, read_scope),
+        check_tool,
+        category_id: root.id,
+        username: member.username,
+      )
+      expect(result.fetch("is_group_owner")).to eq(true)
+      operations = result.fetch("member_operations")
+      expect(operations).to match_array(%w[invite remove ban unblock add_direct remove_direct])
+      sign_in(member)
+      get "#{url}/management.json"
+      expect(response.parsed_body.fetch("member_operations")).to match_array(
+        operations - %w[add_direct remove_direct],
+      )
+    end
+
+    it "honors a local block even when a group owner has the write scope" do
+      members.add_owner(member)
+      members.add(reader)
+      mods.add(outsider)
+      ZlbCommunity::CommunityMembership.new(Guardian.new(outsider), root).change!(
+        ActionController::Parameters.new(
+          operation: "ban",
+          username: reader.username,
+          reason: "Test",
+        ),
+      )
+      call_tool(
+        token_for(member, members_write_scope),
+        "wiblio_set_community_membership",
+        category_id: root.id,
+        username: reader.username,
+        member: true,
+        confirm_change: true,
+      )
+      expect(response.status).to eq(403)
+      expect(members.users.exists?(reader.id)).to eq(false)
+    end
+
+    it "does not report reply rights for an account in anonymous mode" do
+      SiteSetting.allow_anonymous_mode = true
+      shadow = Fabricate(:anonymous)
+      members.add(shadow)
+      guardian = Guardian.new(User.find(shadow.id))
+      expect(guardian.is_anonymous?).to eq(true)
+      expect(guardian.can_see_category?(root)).to eq(true)
+      expect(guardian.can_post_in_category?(root)).to eq(false)
+
+      call_tool(
+        token_for(admin, read_scope),
+        check_tool,
+        category_id: root.id,
+        username: shadow.username,
+      )
+      expect(result.fetch("categories")).to all(include("can_view" => true, "can_reply" => false))
+    end
+
+    it "matches direct post access for an unlisted topic in the moderator's own child" do
+      specialists.add(member)
+      child_post.topic.update!(visible: false)
+      expect(child_post.topic.user_id).not_to eq(member.id)
+      expect(Guardian.new(member).can_see_unlisted_topics?).to eq(false)
+
+      call_tool(
+        token_for(member, read_scope),
+        check_tool,
+        category_id: root.id,
+        post_id: child_post.id,
+      )
+      report = response.parsed_body.dig("result", "structuredContent", "post")
+      sign_in(member)
+      get "/posts/#{child_post.id}.json"
+      expect(response.parsed_body.fetch("can_manage_community_post")).to eq(true)
+      expect(report).to eq(
+        "post_id" => child_post.id,
+        "can_manage_community_post" => true,
+        "can_assign" => false,
+        "can_read_handout" => false,
+        "can_modify_office_post" => false,
+      )
+    end
+
+    it "hides inaccessible communities and posts outside the visible community" do
+      token = token_for(member, read_scope)
+      call_tool(token, check_tool, category_id: other.id)
+      expect(response.parsed_body.dig("result", "isError")).to eq(true)
+      expect(response.body).not_to include(other.name)
+      foreign = Fabricate(:post, topic: Fabricate(:topic, category: other))
+      private_post = Fabricate(:post, topic: Fabricate(:private_message_topic, user: member))
+      child_post.update!(hidden: true)
+      [foreign, private_post, child_post].each do |post|
+        call_tool(token, check_tool, category_id: root.id, post_id: post.id)
+        expect(response.parsed_body.dig("result", "isError")).to eq(true)
+        expect(response.parsed_body.fetch("result")).not_to have_key("structuredContent")
+      end
+    end
   end
 end

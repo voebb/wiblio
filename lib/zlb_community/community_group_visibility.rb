@@ -6,11 +6,11 @@ module ::ZlbCommunity
   # to its mailbox, settings, ownership or pending membership requests.
   module CommunityGroupVisibility
     def can_see_group?(group)
-      super || CommunityAccess.can_read_directory?(self, group)
+      super || Permissions.new(self).allowed?("members.read_directory", target: group)
     end
 
     def can_see_group_members?(group)
-      super || CommunityAccess.can_read_directory?(self, group)
+      super || Permissions.new(self).allowed?("members.read_directory", target: group)
     end
   end
 end

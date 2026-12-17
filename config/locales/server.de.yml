@@ -21,6 +21,11 @@ de:
         mcp_wiblio_moderation_write: "Offene Prüffälle in Wiblio-Communitys übernehmen und entscheiden"
         mcp_wiblio_audit_read: "MCP-Aktivität der Website einsehen"
   zlb_community:
+    emojis:
+      invalid_name: "Verwende 1 bis 32 Zeichen. Erlaubt sind a–z, 0–9, Bindestriche und Unterstriche. Beginne mit einem Buchstaben oder einer Zahl."
+      taken: "Dieses Kürzel ist schon vergeben. Wähle ein anderes."
+      full: "Diese Community hat bereits %{limit} eigene Emojis."
+      invalid_image: "Das Bild konnte nicht als Emoji verarbeitet werden."
     plugin_description: "Mit Wiblio verwaltest du Communitys mit eigenen Gruppen, Kategorien und Rollen."
     setting_labels:
       zlb_community_enabled: "Wiblio aktivieren"

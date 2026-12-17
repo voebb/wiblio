@@ -23,9 +23,14 @@ module ::ZlbCommunity
         raise Discourse::NotFound unless topic
 
         target = post_number ? visible_post(topic, post_number) : topic
-        @guardian.ensure_can_assign!(target)
-
         assignment = Assignment.lock.find_by(target: target)
+        actor =
+          Permissions.with_current_actor(@guardian) do |guardian, permissions|
+            root = Category.find_by(id: category_id)
+            action = post_number ? "assignments.change_post" : "assignments.change_topic"
+            raise Discourse::InvalidAccess unless permissions.allowed?(action, target:, root:)
+            guardian
+          end
         current = assignment if assignment&.active?
         previous_assignee = assignee_identity(current)
         changed = !same_assignee?(previous_assignee, assignee)
@@ -33,7 +38,7 @@ module ::ZlbCommunity
           unless same_assignee?(previous_assignee, expected_assignee)
             raise Failure, I18n.t("zlb_community.mcp.assignment_changed")
           end
-          apply_assignment(target, current, assignee)
+          apply_assignment(actor, target, current, assignee)
           current = Assignment.active.find_by(target: target)
         end
 
@@ -79,13 +84,13 @@ module ::ZlbCommunity
         first[:assignee_label].casecmp?(second[:assignee_label].strip)
     end
 
-    def apply_assignment(target, current, desired)
-      assigner = Assigner.new(target, @guardian.user)
+    def apply_assignment(guardian, target, current, desired)
+      assigner = Assigner.new(target, guardian.user)
       return assigner.unassign if desired.nil?
 
       key = desired.fetch(:assignee_type) == "user" ? :username : :group_name
       assignee =
-        DiscourseAssign::AssigneeResolver.resolve!(@guardian, key => desired.fetch(:assignee_label))
+        DiscourseAssign::AssigneeResolver.resolve!(guardian, key => desired.fetch(:assignee_label))
       result = assigner.assign(assignee, note: current&.note, status: current&.status)
       raise Failure, Assigner.failure_message(result[:reason], assignee) unless result[:success]
     end

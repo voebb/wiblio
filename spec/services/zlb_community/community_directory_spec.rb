@@ -9,6 +9,7 @@ RSpec.describe ZlbCommunity::CommunityDirectory do
   fab!(:moderator_group, :group)
 
   before do
+    SiteSetting.zlb_community_enabled = true
     SiteSetting.enable_category_group_moderation = true
     SiteSetting.create_topic_allowed_groups = member_group.id.to_s
     member_group.add(member)
@@ -106,8 +107,11 @@ RSpec.describe ZlbCommunity::CommunityDirectory do
     expect(access[:categories].pluck(:can_moderate)).to eq([true, false, false])
 
     SiteSetting.enable_category_group_moderation = false
+    # Wiblio removes the derived membership. Start the new request with a
+    # fresh user because User#belonging_to_group_ids is memoized on the actor.
+    expect(member_group.users.exists?(moderator.id)).to eq(false)
     expect do
-      described_class.details(guardian: Guardian.new(moderator), category_id: root.id)
+      described_class.details(guardian: Guardian.new(User.find(moderator.id)), category_id: root.id)
     end.to raise_error(Discourse::NotFound)
   end
 
@@ -143,5 +147,58 @@ RSpec.describe ZlbCommunity::CommunityDirectory do
         username: moderator.username,
       )
     expect(access[:categories].pluck(:category_id)).to eq([root.id, replies.id])
+  end
+
+  it "stops returning communities and permission reports when Wiblio is switched off" do
+    guardian = Guardian.new(admin)
+    SiteSetting.zlb_community_enabled = false
+    expect(described_class.list(guardian:)[:communities]).to be_empty
+    expect { described_class.access(guardian:, category_id: root.id) }.to raise_error(
+      Discourse::NotFound,
+    )
+  end
+
+  it "matches individual Discourse posting checks for each visible category and account" do
+    [member, moderator, admin, outsider].each do |user|
+      subject = Guardian.new(User.find(user.id))
+      report =
+        described_class.access(
+          guardian: Guardian.new(admin),
+          category_id: root.id,
+          username: user.username,
+        )
+      expect(report[:categories].size).to eq(3)
+      report[:categories].each do |row|
+        category = Category.find(row[:category_id])
+        visible = subject.can_see_category?(category)
+        expect(row[:can_reply]).to eq(
+          visible && subject.can_create_post?(nil) && subject.can_post_in_category?(category),
+        )
+        expect(row[:can_create_topic]).to eq(
+          visible && subject.can_create_topic_on_category?(category),
+        )
+      end
+    end
+  end
+
+  it "loads community links in bulk when reporting category rights" do
+    count =
+      lambda do
+        ActiveRecord::Base.uncached do
+          track_sql_queries do
+            report =
+              described_class.access(
+                guardian: Guardian.new(User.find(admin.id)),
+                category_id: root.id,
+              )
+            expect(report[:categories].first.fetch(:can_edit)).to eq(true)
+          end.length
+        end
+      end
+    private_child.destroy!
+    count.call
+    one = count.call
+    8.times { create_category({ member_group.id => :full }, parent: root) }
+    expect(count.call).to be <= one
   end
 end

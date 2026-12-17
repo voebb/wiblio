@@ -13,6 +13,21 @@ RSpec.describe ZlbCommunity::DashboardController do
   end
 
   describe "GET /zlb-community/c/:category_id/dashboard.json" do
+    it "drops management from the dashboard when a member loses category moderation" do
+      SiteSetting.enable_category_group_moderation = true
+      user = Fabricate(:active_user)
+      mods = Fabricate(:group)
+      group.add(user)
+      CategoryModerationGroup.create!(group: mods, category: category)
+      mods.add(user)
+      sign_in(user)
+      get "/zlb-community/c/#{category.id}/dashboard.json"
+      expect(response.parsed_body.fetch("community").fetch("can_manage")).to eq(true)
+      mods.remove(user)
+      get "/zlb-community/c/#{category.id}/dashboard.json"
+      expect(response.parsed_body.fetch("community").fetch("can_manage")).to eq(false)
+    end
+
     it "returns 301 for a non signed in user" do
       get "/zlb-community/c/#{category.id}/dashboard.json"
       expect(response.status).to eq(403)

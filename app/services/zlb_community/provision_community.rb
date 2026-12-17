@@ -27,9 +27,12 @@ module ::ZlbCommunity
       raise Discourse::InvalidAccess unless user&.can_create_zlb_community?
     end
 
+    def self.moderation_enabled?
+      SiteSetting.enable_category_group_moderation?
+    end
+
     def initialize(name:, user:)
-      self.class.ensure_authorized!(user)
-      raise ModerationDisabled unless SiteSetting.enable_category_group_moderation?
+      ensure_ready!(user)
 
       @name = normalize_name(name)
       @user = user
@@ -53,6 +56,12 @@ module ::ZlbCommunity
 
     def call
       DistributedMutex.synchronize("zlb_community_provision_#{@identity}") do
+        # A request can wait here while the operator loses a group or the site
+        # disables moderation. Never grant ownership from the pre-lock user.
+        Permissions.with_current_actor(Guardian.new(@user)) do |actor|
+          ensure_ready!(actor.user)
+          @user = actor.user
+        end
         raise NameTaken if name_taken?
 
         Category.transaction do
@@ -106,6 +115,11 @@ module ::ZlbCommunity
     end
 
     private
+
+    def ensure_ready!(user)
+      self.class.ensure_authorized!(user)
+      raise ModerationDisabled unless self.class.moderation_enabled?
+    end
 
     def sections
       SECTIONS.map do |section|

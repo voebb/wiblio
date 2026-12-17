@@ -2,7 +2,11 @@
 
 module ::ZlbCommunity
   class DashboardController < ZlbCommunity::BaseController
-    before_action :fetch_category_definition_topic_list
+    before_action :fetch_category_definition_topic_list, only: :index
+
+    def review_status
+      render json: { review: CommunityReviewQueue.sidebar(guardian, @category.id) }
+    end
 
     def index
       # As this will be used as the main landing page for users, where users might
@@ -53,10 +57,13 @@ module ::ZlbCommunity
     def index_data
       cover = "/zlb-community/c/#{@category.id}/cover.jpg" if CommunityCover.exists?(@category)
       counts = CategoryPostCounts.for(category: @category, guardian:)
+      permanent_id = community_permissions.lobby_event_id(@category)
       {
         community: {
-          lobby_event_id: PermanentLobby.visible_id(@category, guardian),
-          can_manage: CommunityAccess.can_manage_category?(guardian, @category),
+          lobby_event_id: permanent_id,
+          event_lobbies: CurrentCommunityEvents.lobbies(@category, guardian:, permanent_id:),
+          review: CommunityReviewQueue.sidebar(guardian, @category.id),
+          can_manage: community_permissions.allowed?("community.manage", target: @category),
           name: @group.name_full_preferred,
           group_name: @group.name,
           description:

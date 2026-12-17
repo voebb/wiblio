@@ -21,6 +21,7 @@ RSpec.describe ZlbCommunity::CommunityAssignments,
   let!(:private_child) { create_category({ moderator_group.id => :full }, parent: root) }
 
   before do
+    SiteSetting.zlb_community_enabled = true
     member_group.add(member)
     ZlbCommunity::CategoryCommunityGroup.create!(category: root, group: member_group)
     SiteSetting.assign_enabled = true

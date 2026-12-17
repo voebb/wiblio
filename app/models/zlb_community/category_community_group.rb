@@ -12,7 +12,10 @@ module ::ZlbCommunity
       ModeratorOwnership.sync!(group_id) if SiteSetting.zlb_community_enabled?
     end
 
-    after_destroy { ModeratorOwnership.sync!(group_id) }
+    after_destroy do
+      ModeratorOwnership.sync!(group_id)
+      CommunityEmoji.new(category_id).clear!
+    end
   end
 end
 

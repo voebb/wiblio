@@ -1,4 +1,6 @@
+import { tracked } from "@glimmer/tracking";
 import Service, { service } from "@ember/service";
+import { ajax } from "discourse/lib/ajax";
 import Category from "discourse/models/category";
 
 const COMMUNITY_GROUP_CUSTOM_FIELD = "zlb_community_community_group_id";
@@ -7,6 +9,35 @@ export default class CommunityCategoryService extends Service {
   @service router;
   @service discovery;
   @service currentUser;
+  @service siteSettings;
+
+  @tracked reviewSnapshot;
+  #reviewRequest = 0;
+
+  get reviewStatus() {
+    if (this.router.currentRouteName === "zlbCommunityDashboard") {
+      return this.router.currentRoute?.attributes?.community?.review;
+    }
+    if (this.reviewSnapshot?.categoryId === this.communityCategoryId) {
+      return this.reviewSnapshot?.review;
+    }
+  }
+
+  get showEmptyReview() {
+    const status = this.reviewStatus;
+    return status?.can_open === false && !!status.queues?.length;
+  }
+
+  get reviewQueues() {
+    const status = this.reviewStatus;
+    if (!status?.can_open || !status.queues?.length) {
+      return [];
+    }
+    // Discourse's category filter is exact. Give every nonempty category
+    // its own destination, and keep just one entry when all are empty.
+    const pending = status.queues.filter((queue) => queue.pending_count > 0);
+    return pending.length ? pending : status.queues.slice(0, 1);
+  }
 
   get communityCategory() {
     return Category.findById(this.communityCategoryId);
@@ -47,6 +78,32 @@ export default class CommunityCategoryService extends Service {
       this.#fromCategoryRoute() ??
       this.#fromUser()
     );
+  }
+
+  async refreshReviewStatus() {
+    const request = ++this.#reviewRequest;
+    this.reviewSnapshot = undefined;
+    const categoryId = this.communityCategoryId;
+    if (
+      !categoryId ||
+      !this.siteSettings.zlb_community_enabled ||
+      this.router.currentRouteName === "zlbCommunityDashboard" ||
+      !this.currentUser?.category_moderation_category_ids?.length
+    ) {
+      return;
+    }
+    // This hint avoids a request for ordinary accounts. Only the server
+    // selects categories, counts and whether the native page is available.
+    try {
+      const { review } = await ajax(
+        `/zlb-community/c/${categoryId}/review-status.json`
+      );
+      if (request === this.#reviewRequest && !this.isDestroying) {
+        this.reviewSnapshot = { categoryId, review };
+      }
+    } catch {
+      // Navigation remains usable if access was withdrawn during the request.
+    }
   }
 
   communityCategoryIdForCategory(category) {
@@ -118,7 +175,13 @@ export default class CommunityCategoryService extends Service {
       this.router.currentRoute?.queryParams?.category_id,
       10
     );
-    return !isNaN(categoryId) ? categoryId : null;
+    if (!categoryId) {
+      return null;
+    }
+    const category = Category.findById(categoryId);
+    return category
+      ? (this.communityCategoryIdForCategory(category) ?? categoryId)
+      : categoryId;
   }
 
   #fromUser() {

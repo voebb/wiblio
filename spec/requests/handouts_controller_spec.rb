@@ -80,6 +80,16 @@ RSpec.describe ZlbCommunity::HandoutsController do
       expect(response.status).to eq(404)
     end
 
+    it "keeps the original download private when its child becomes a separate community" do
+      child.custom_fields[ZlbCommunity::COMMUNITY_GROUP_ID] = restricted.id
+      child.save!
+      ZlbCommunity::SyncCommunityGroup.on_category_changed(child)
+      sign_in(admin)
+      get path
+      expect(response.status).to eq(404)
+      expect(response.body).not_to include(bytes)
+    end
+
     it "removes access when the post is hidden" do
       source.update!(hidden: true)
       sign_in(user)

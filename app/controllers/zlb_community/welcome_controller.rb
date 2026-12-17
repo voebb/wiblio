@@ -25,18 +25,30 @@ module ::ZlbCommunity
     private
 
     def welcome_data
+      events = current_events.to_a
       {
         community: community_data,
-        events: serialize_data(current_events, ZlbCommunity::EventSerializer, root: nil),
+        events:
+          serialize_data(
+            events,
+            ZlbCommunity::EventSerializer,
+            root: nil,
+            unavailable_lobbies: unavailable_lobbies(events.map(&:id)),
+          ),
       }
     end
 
+    # Regular event chats are independent of the permanent lobby configuration.
+    def unavailable_lobbies(event_ids)
+      ids = PermanentLobby.registered_event_ids(event_ids)
+      ids.delete(community_permissions.lobby_event_id(@category)) if ids.any?
+      ids
+    end
+
     def lobby_data
+      raise Discourse::NotFound unless PermanentLobby.plugins_available?
       guardian.ensure_can_see!(event.post)
-      if PermanentLobby.configured_id(@category) == event.id &&
-           PermanentLobby.visible_id(@category, guardian) != event.id
-        raise Discourse::NotFound
-      end
+      raise Discourse::NotFound if unavailable_lobbies([event.id]).include?(event.id)
       channel = Chat::Channel.find(event.chat_channel_id)
       channel_data = Chat::ChannelSerializer.new(channel, scope: guardian, root: false).as_json
       {

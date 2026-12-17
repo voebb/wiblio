@@ -21,6 +21,11 @@ en:
         mcp_wiblio_moderation_write: "Claim and resolve open Wiblio community review items"
         mcp_wiblio_audit_read: "Read site-wide MCP activity"
   zlb_community:
+    emojis:
+      invalid_name: "Use 1 to 32 characters from a–z, 0–9, hyphens and underscores. Start with a letter or number."
+      taken: "This shortcode is already in use. Choose another."
+      full: "This community already has %{limit} custom emojis."
+      invalid_image: "This image could not be processed as an emoji."
     plugin_description: "Manage Wiblio communities with their own groups, categories and roles."
     setting_labels:
       zlb_community_enabled: "Enable Wiblio"

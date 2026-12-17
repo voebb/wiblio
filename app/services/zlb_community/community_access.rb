@@ -4,6 +4,32 @@ module ::ZlbCommunity
   # The dashboard, group directory and management forms share roles but
   # Discourse staff do not automatically get the same rights in all three.
   class CommunityAccess
+    # Prefer the first readable membership over a moderation-only fallback.
+    def self.default_category(guardian)
+      ids =
+        CategoryCommunityGroup.where(group_id: guardian.user.groups.select(:id)).select(
+          :category_id,
+        )
+      member = Category.secured(guardian).where(id: ids).order(:id).first
+      return member if member || !SiteSetting.enable_category_group_moderation?
+
+      Category
+        .secured(guardian)
+        .where(id: guardian.moderated_category_ids.to_a)
+        .where(id: CategoryCommunityGroup.select(:category_id))
+        .order(:id)
+        .first
+    end
+
+    # A linked child is the root of a different community.
+    def self.local_child?(category, root)
+      category.parent_category_id == root.id && !category.category_community_group
+    end
+
+    def self.contains_category?(root, category)
+      category && (category.id == root.id || local_child?(category, root))
+    end
+
     def self.can_view?(guardian, root)
       unless guardian.authenticated? && root&.community_group && guardian.can_see_category?(root)
         return false

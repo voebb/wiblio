@@ -1,5 +1,7 @@
 import { trustHTML } from "@ember/template";
+import getURL from "discourse/lib/get-url";
 import { withPluginApi } from "discourse/lib/plugin-api";
+import { applyValueTransformer } from "discourse/lib/transformer";
 import DiscourseURL from "discourse/lib/url";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
@@ -8,22 +10,12 @@ export default {
   name: "zlb-community-sidebar",
 
   initialize(container) {
+    const router = container.lookup("service:router");
     const siteSettings = container.lookup("service:site-settings");
     const communityCategoryService = container.lookup(
       "service:community-category-service"
     );
     const interfaceColor = container.lookup("service:interface-color");
-    const enableReview = (settings, user, categoryId) => {
-      // Note that `can_review` returns FALSE when there is nothing to
-      // review (= the `Reviewable` table is empty). See `can_see_review_queue?`.
-      return (
-        settings.enable_category_group_moderation &&
-        user &&
-        user.can_review &&
-        user.category_moderation_category_ids.includes(categoryId)
-      );
-    };
-
     function makeSubcategoryLinkClass(BaseCustomSidebarSectionLink) {
       return class extends BaseCustomSidebarSectionLink {
         route = "discovery.category";
@@ -71,6 +63,7 @@ export default {
       // Adds a css class that conditionally shows/hides the sidebar elements
       // that are not needed
       function updateSidebarState() {
+        communityCategoryService.refreshReviewStatus();
         const hasCommunityCategory =
           !!communityCategoryService?.communityCategoryId;
 
@@ -101,6 +94,12 @@ export default {
             title = i18n("zlb_community.sidebar.dashboard");
             text = i18n("zlb_community.sidebar.dashboard");
             prefixValue = "house";
+
+            get badgeText() {
+              return communityCategoryService.showEmptyReview
+                ? i18n("zlb_community.sidebar.review_empty")
+                : undefined;
+            }
           };
 
           const CommunityCalendarLink = class extends CommunityLink {
@@ -112,21 +111,64 @@ export default {
           };
 
           const CommunityReviewLink = class extends CommunityLink {
-            name = "group-moderator-review";
-            title = i18n("zlb_community.sidebar.review");
-            text = i18n("zlb_community.sidebar.review");
             prefixValue = "flag";
             route = "review.index";
             models = [];
 
+            constructor(queue) {
+              super();
+              this.queue = queue;
+            }
+
+            get name() {
+              return `group-moderator-review-${this.queue.category_id}`;
+            }
+
+            get text() {
+              const label = i18n("zlb_community.sidebar.review");
+              if (
+                this.queue.category_id ===
+                communityCategoryService.communityCategoryId
+              ) {
+                return label;
+              }
+              const category = Category.findById(this.queue.category_id);
+              return category ? `${label} · ${category.name}` : label;
+            }
+
+            get title() {
+              return this.text;
+            }
+
+            get badgeText() {
+              return String(this.queue.pending_count);
+            }
+
             get query() {
-              return {
-                category_id: communityCategoryService.communityCategoryId,
-              };
+              return { category_id: this.queue.category_id };
             }
 
             get currentWhen() {
-              return "review";
+              return (
+                router.currentRouteName === "review.index" &&
+                Number(router.currentRoute?.queryParams?.category_id) ===
+                  this.queue.category_id
+              );
+            }
+
+            // The native route keeps its model on query-only transitions.
+            // Switching queues must also reset filters from the previous one.
+            get href() {
+              if (
+                router.currentRouteName === "review.index" &&
+                !this.currentWhen
+              ) {
+                return getURL(`/review?category_id=${this.queue.category_id}`);
+              }
+            }
+
+            get classNames() {
+              return this.href ? "raw-link" : "";
             }
           };
 
@@ -160,20 +202,16 @@ export default {
               if (communityCategoryService.communityGroupName) {
                 links.push(new CommunityMembersLink());
               }
-              const currentUser = api.getCurrentUser();
-              if (
-                enableReview(
-                  siteSettings,
-                  currentUser,
-                  communityCategoryService.communityCategoryId
-                )
-              ) {
-                links.push(new CommunityReviewLink());
+              for (const queue of communityCategoryService.reviewQueues) {
+                links.push(new CommunityReviewLink(queue));
               }
               if (siteSettings.discourse_post_event_enabled) {
                 links.push(new CommunityCalendarLink());
               }
-              return links;
+              return applyValueTransformer(
+                "wiblio-community-sidebar-links",
+                links
+              );
             }
           };
         }

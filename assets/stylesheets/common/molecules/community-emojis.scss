@@ -1,0 +1,37 @@
+.w-emoji-manager {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  &__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+
+    code {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+}
+
+.emoji-picker__sections:has(> .w-emoji-picker) .emoji-picker__no-results {
+  display: none;
+}
+
+.emoji-picker .w-emoji-picker__trigger {
+  flex: none;
+  min-inline-size: 2.6875rem;
+  min-block-size: 2.6875rem;
+
+  .d-icon {
+    font-size: var(--font-up-2);
+  }
+}
+
+.emoji-picker .w-emoji-picker__option {
+  box-sizing: content-box;
+  min-height: 0;
+  vertical-align: middle;
+}

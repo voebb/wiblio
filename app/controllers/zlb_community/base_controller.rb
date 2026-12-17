@@ -18,8 +18,14 @@ module ::ZlbCommunity
       raise Discourse::NotFound if @category.blank? || @group.blank?
     end
 
+    def community_permissions
+      @community_permissions ||= Permissions.new(guardian)
+    end
+
     def ensure_community_access!
-      raise Discourse::InvalidAccess unless CommunityAccess.can_view?(guardian, @category)
+      unless community_permissions.allowed?("community.view", target: @category)
+        raise Discourse::InvalidAccess
+      end
     end
   end
 end

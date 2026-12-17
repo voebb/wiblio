@@ -5,11 +5,13 @@ import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import didUpdate from "@ember/render-modifiers/modifiers/did-update";
 import { service } from "@ember/service";
 import moment from "moment";
-import { not, or } from "discourse/truth-helpers";
+import PluginOutlet from "discourse/components/plugin-outlet";
+import lazyHash from "discourse/helpers/lazy-hash";
+import getURL from "discourse/lib/get-url";
 import DButton from "discourse/ui-kit/d-button";
 import { i18n } from "discourse-i18n";
-import { optionalRequireEventsModule } from "../lib/events-plugin";
-import Card from "./card";
+import { optionalRequireEventsModule } from "../lib/events-plugin.js";
+import Card from "./card.gjs";
 
 function formatDate(date) {
   return new Intl.DateTimeFormat(moment.locale(), {
@@ -34,14 +36,40 @@ export default class DashboardUpcomingEvents extends Component {
     return this.args.model?.community?.lobby_event_id;
   }
 
-  get lobbyUrl() {
-    if (this.lobbyEventId && this.communityCategoryId) {
-      return this.router.urlFor(
-        "zlbCommunityLobby",
-        this.communityCategoryId,
-        this.lobbyEventId
+  get rows() {
+    const community = this.args.model?.community;
+    const lobbies = new Map(
+      (community?.event_lobbies ?? []).map(({ event_id, name }) => [
+        event_id,
+        name,
+      ])
+    );
+    if (this.lobbyEventId) {
+      lobbies.set(
+        this.lobbyEventId,
+        i18n("zlb_community.dashboard.upcoming_events.demo_lobby")
       );
     }
+
+    const rows = (this.eventList.events ?? []).map((event) => {
+      const id = Number(event.id);
+      return {
+        date: formatDate(event.startsAt),
+        name: event.name || event.post.topic.title,
+        href: event.post.url,
+        lobbyUrl: lobbies.delete(id) ? this.#lobbyUrl(id) : null,
+      };
+    });
+
+    // The calendar is capped and may omit an ongoing or permanent lobby.
+    for (const [id, name] of lobbies) {
+      rows.push({
+        name,
+        href: getURL("/p/" + id),
+        lobbyUrl: this.#lobbyUrl(id),
+      });
+    }
+    return rows;
   }
 
   get calendarUrl() {
@@ -71,23 +99,24 @@ export default class DashboardUpcomingEvents extends Component {
     let result;
     try {
       const events = this.args.events ?? (await this.#fetchEvents());
-      result = {
-        events: this.lobbyEventId
-          ? events
-              .filter((event) => Number(event.id) !== this.lobbyEventId)
-              .slice(0, 4)
-          : events,
-      };
+      const includesPermanent = events.some(
+        (event) => Number(event.id) === this.lobbyEventId
+      );
+      result = { events: events.slice(0, includesPermanent ? 5 : 4) };
     } catch {
       result = { failed: true };
     }
-    if (
-      requestId === this.#requestId &&
-      !this.isDestroying &&
-      !this.isDestroyed
-    ) {
+    if (requestId === this.#requestId && !this.isDestroying) {
       this.eventList = result;
     }
+  }
+
+  #lobbyUrl(eventId) {
+    return this.router.urlFor(
+      "zlbCommunityLobby",
+      this.communityCategoryId,
+      eventId
+    );
   }
 
   #fetchEvents() {
@@ -113,48 +142,71 @@ export default class DashboardUpcomingEvents extends Component {
         {{didUpdate this.loadEvents this.communityCategoryId @events}}
       >
         <Card
-          @title={{i18n "zlb_community.dashboard.upcoming_events.title"}}
           @emoji="🎉"
           @href={{this.calendarUrl}}
           @linkLabel={{i18n "zlb_community.sidebar.calendar"}}
+          @title={{i18n "zlb_community.dashboard.upcoming_events.title"}}
         >
           <:content>
+            <PluginOutlet
+              @name="wiblio-function-help"
+              @outletArgs={{lazyHash
+                feature="calendar"
+                categoryId=this.communityCategoryId
+              }}
+            />
             {{#unless this.eventList.loading}}
               {{#if this.eventList.failed}}
                 <p role="alert">{{i18n
                     "zlb_community.dashboard.upcoming_events.load_error"
-                  }}</p>
+                  }}
+                  <PluginOutlet
+                    @name="wiblio-function-help"
+                    @outletArgs={{lazyHash
+                      feature="calendar_error"
+                      categoryId=this.communityCategoryId
+                    }}
+                  />
+                </p>
                 <DButton
                   class="btn-default retry-events"
                   @action={{this.loadEvents}}
                   @label="zlb_community.dashboard.upcoming_events.retry"
                 />
-              {{else if this.eventList.events.length}}
-                <ul role="list" class="w-community-upcoming-events-list">
-                  {{#each this.eventList.events as |event|}}
-                    <li>
-                      {{formatDate event.startsAt}}
-                      <a href={{event.post.url}}>{{or
-                          event.name
-                          event.post.topic.title
-                        }}</a>
-                    </li>
-                  {{/each}}
-                </ul>
-              {{else if (not this.lobbyUrl)}}
-                <p class="w-community-no-upcoming-events">{{i18n
-                    "zlb_community.dashboard.upcoming_events.no_events"
-                  }}</p>
               {{/if}}
+              {{#let this.rows as |rows|}}
+                {{#if rows.length}}
+                  <ul class="w-community-upcoming-events-list" role="list">
+                    {{#each rows as |row|}}
+                      <li class="w-community-upcoming-events__row">
+                        {{#if row.date}}<span>{{row.date}}</span>{{/if}}
+                        <a
+                          class="w-community-upcoming-events__name"
+                          href={{row.href}}
+                          title={{row.name}}
+                        >{{row.name}}</a>
+                        {{#if row.lobbyUrl}}
+                          <a
+                            class="w-community-upcoming-events__lobby qa-dashboard-lobby"
+                            aria-label={{i18n
+                              "zlb_community.dashboard.upcoming_events.event_lobby"
+                              name=row.name
+                            }}
+                            href={{row.lobbyUrl}}
+                          >{{i18n
+                              "zlb_community.dashboard.upcoming_events.lobby"
+                            }}</a>
+                        {{/if}}
+                      </li>
+                    {{/each}}
+                  </ul>
+                {{else}}{{#unless this.eventList.failed}}
+                    <p class="w-community-no-upcoming-events">{{i18n
+                        "zlb_community.dashboard.upcoming_events.no_events"
+                      }}</p>
+                  {{/unless}}{{/if}}
+              {{/let}}
             {{/unless}}
-            {{#if this.lobbyUrl}}
-              <DButton
-                class="btn-primary w-community-card__button qa-dashboard-lobby"
-                @href={{this.lobbyUrl}}
-                @icon="comment"
-                @label="zlb_community.welcome.join_lobby"
-              />
-            {{/if}}
           </:content>
         </Card>
       </section>

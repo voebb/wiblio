@@ -50,6 +50,27 @@
   }
 }
 
+.w-community-upcoming-events {
+  &__row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
+
+  &__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
+  &__lobby {
+    margin-inline-start: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+}
+
 .w-community-card--event__title {
   font-size: var(--font-0);
   font-weight: var(--heading-font-weight);

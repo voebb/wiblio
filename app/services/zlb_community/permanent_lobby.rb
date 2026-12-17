@@ -5,14 +5,45 @@ module ::ZlbCommunity
   class PermanentLobby
     STORE = "wiblio-community-lobbies"
 
+    # The registration belongs to the event even after a topic move or a host
+    # change. Look up all cards at once. PluginStore also holds non-JSON values.
+    EVENT_ID = Arel.sql("CASE WHEN type_name = 'JSON' THEN value::json ->> 'event_id' END")
+
+    def self.registered_event_ids(ids)
+      return Set.new if ids.empty?
+
+      PluginStoreRow
+        .where(plugin_name: STORE)
+        .where("#{EVENT_ID} IN (?)", ids.map(&:to_s))
+        .pluck(EVENT_ID)
+        .to_set(&:to_i)
+    end
+
+    def self.configuration(category_id)
+      config = PluginStore.get(STORE, category_id.to_s)
+      config.is_a?(Hash) ? config : {}
+    end
+    private_class_method :configuration
+
     def self.configured_id(category)
-      config = PluginStore.get(STORE, category.id.to_s)
-      config["event_id"] if config && config["host"] == Discourse.current_hostname
+      config = configuration(category.id)
+      id = config["event_id"]
+      id if config["host"] == Discourse.current_hostname && id.is_a?(Integer) && id.positive?
+    end
+
+    def self.plugins_available?
+      Discourse.plugins_by_name.key?("chat") &&
+        Discourse.plugins_by_name.key?(ZlbCommunity::EVENTS_PLUGIN)
+    end
+
+    def self.available?
+      plugins_available? && Discourse.plugins_by_name[ZlbCommunity::EVENTS_PLUGIN].enabled? &&
+        SiteSetting.chat_enabled && SiteSetting.discourse_post_event_enabled
     end
 
     def self.visible_id(category, guardian)
       id = configured_id(category)
-      return unless id && SiteSetting.chat_enabled && SiteSetting.discourse_post_event_enabled
+      return unless id && available?
       return unless CommunityAccess.can_view?(guardian, category)
       unless guardian.is_admin? || guardian.user.in_any_groups?([category.community_group.id])
         return
@@ -25,7 +56,7 @@ module ::ZlbCommunity
 
       location = post.topic.category
       return unless location&.read_restricted && category.read_restricted
-      return unless location.id == category.id || location.parent_category_id == category.id
+      return unless location == category || CommunityAccess.local_child?(location, category)
 
       channel = event.chat_channel
       return unless channel&.open? && channel.chatable == location

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../support/community_access_cases"
+
 RSpec.describe ZlbCommunity::ManagementController do
   fab!(:admin)
   fab!(:manager, :user)
@@ -48,6 +50,60 @@ RSpec.describe ZlbCommunity::ManagementController do
     expect(response.status).to eq(403)
     membership("invite", candidate)
     expect(response.status).to eq(403)
+  end
+
+  it "rejects a stale save after the management dialog has opened" do
+    members.add(manager)
+    get "#{path}.json"
+    expect(response.status).to eq(200)
+    original = root.name
+    mods.remove(manager)
+    category(target_id: root.id)
+    expect(response.status).to eq(403)
+    expect(root.reload.name).to eq(original)
+  end
+
+  it "does not reuse a read guardian after moderation is withdrawn within the same request" do
+    members.add(manager)
+    service = ZlbCommunity::CommunityManagement.new(Guardian.new(manager), root.reload)
+    original = root.name
+    mods.remove(manager)
+    params = ActionController::Parameters.new(target_id: root.id, name: "Revoked", color: "606abc")
+    expect { service.save_category!(params) }.to raise_error(Discourse::InvalidAccess)
+    expect(root.reload.name).to eq(original)
+  end
+
+  it "does not add per-child permission queries to the management list" do
+    children = []
+    add_child =
+      lambda do
+        item = Fabricate.build(:category, parent_category: root, user: Discourse.system_user)
+        item.set_permissions(mods.id => :full, members.id => :full)
+        item.save!
+        CategoryModerationGroup.create!(group: mods, category: item)
+        children << item
+      end
+    query_count =
+      lambda do
+        ActiveRecord::Base.uncached do
+          track_sql_queries do
+            service =
+              ZlbCommunity::CommunityManagement.new(
+                Guardian.new(User.find(manager.id)),
+                Category.find(root.id),
+              )
+            expect(service.settings.fetch(:categories).pluck(:id)).to match_array(
+              [root.id, *children.map(&:id)],
+            )
+          end.length
+        end
+      end
+    add_child.call
+    query_count.call
+    one = query_count.call
+    8.times { add_child.call }
+    nine = query_count.call
+    expect(nine).to be <= one
   end
 
   it "updates presentation only and retains the community's identity and ACL" do
@@ -172,6 +228,28 @@ RSpec.describe ZlbCommunity::ManagementController do
     sign_in(candidate)
     get "/zlb-community/c/#{root.id}/cover.jpg"
     expect(response.status).to be_in([403, 404])
+  end
+
+  it "only offers member operations that the server permits in this management dialog" do
+    get "#{path}.json"
+    expect(response.parsed_body.fetch("member_operations")).to eq(%w[invite remove ban unblock])
+    sign_in(admin)
+    get "#{path}.json"
+    expect(response.parsed_body.fetch("member_operations")).to eq(
+      %w[invite remove ban unblock block_all unblock_all],
+    )
+    CategoryModerationGroup.create!(group: members, category: other)
+    get "#{path}.json"
+    expect(response.parsed_body.fetch("member_operations")).to eq(%w[unblock block_all unblock_all])
+  end
+
+  it "does not turn direct group changes into web form operations" do
+    membership("add_direct", candidate)
+    expect(response.status).to eq(400)
+    expect(members.users.exists?(candidate.id)).to eq(false)
+    membership("remove_direct")
+    expect(response.status).to eq(400)
+    expect(members.users.exists?(member.id)).to eq(true)
   end
 
   it "requires a personal invitation and admits only the invited account" do
@@ -359,6 +437,43 @@ RSpec.describe ZlbCommunity::ManagementController do
       moderate("lock")
       expect(response.status).to eq(403)
       expect(Guardian.new(manager).wiblio_post_root(message.reload)).to be_nil
+    end
+  end
+end
+
+RSpec.describe "Community management across roles" do
+  include_context "with separately moderated communities"
+
+  it "keeps anonymous visitors and non-members out of the private dashboard" do
+    get "#{url}/dashboard.json"
+    expect(response.status).to eq(403)
+    sign_in(outsider)
+    get "#{url}/dashboard.json"
+    expect(response.status).to eq(403)
+  end
+
+  it "lets a group owner manage their group without granting category management" do
+    members.add_owner(member)
+    expect(Guardian.new(member.reload).can_edit_group?(members)).to eq(true)
+    sign_in(member)
+    get "#{url}/dashboard.json"
+    expect(response.parsed_body.fetch("community").fetch("can_manage")).to eq(false)
+    get "#{url}/management.json"
+    expect(response.status).to eq(403)
+  end
+
+  it "allows local post moderation without promoting the child moderator to either root" do
+    specialists.add(member)
+    other_members.add(member)
+    sign_in(member)
+    get "/zlb-community/posts/#{child_post.id}/moderation.json",
+        params: {
+          topic_id: child_post.topic_id,
+        }
+    expect(response.status).to eq(200)
+    [root, other].each do |community|
+      get "/zlb-community/c/#{community.id}/management.json"
+      expect(response.status).to eq(403)
     end
   end
 end

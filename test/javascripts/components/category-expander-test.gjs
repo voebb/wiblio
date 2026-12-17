@@ -53,6 +53,8 @@ module("Wiblio Community | Component | CategoryExpander", function (hooks) {
     counts.onSecondCall().resolves({ 10: 3 });
     counts.onThirdCall().rejects(new Error("Office unavailable"));
     counts.onCall(3).resolves({});
+    counts.onCall(4).resolves({ 10: 0 });
+    counts.onCall(5).resolves({ 10: 1 });
     const open = sinon.spy();
     sinon
       .stub(CategoryCounts.prototype, "office")
@@ -64,7 +66,7 @@ module("Wiblio Community | Component | CategoryExpander", function (hooks) {
     await settled();
 
     const box = ".w-community-category-box";
-    const button = `${box} .w-community-category-box__documents`;
+    const button = `${box} button.w-community-category-box__documents`;
     assert.dom(`${box} a .w-community-category-box__documents`).doesNotExist();
     assert.dom(button).hasText("Documents 2");
     assert.true(counts.calledOnceWithExactly(7));
@@ -82,8 +84,18 @@ module("Wiblio Community | Component | CategoryExpander", function (hooks) {
     assert.true(open.calledOnceWithExactly(10, { categoryName: "Discussion" }));
     appEvents.trigger("post:created", { category_id: 10 });
     await settled();
-    assert
-      .dom(button)
-      .hasText("Documents 0", "a successful empty result is zero");
+    const empty = `${box} span.w-community-category-box__documents`;
+    assert.dom(empty).hasText("Documents 0");
+    assert.dom(button).doesNotExist();
+    appEvents.trigger("post:created", { category_id: 10 });
+    await settled();
+    assert.dom(empty).hasText("Documents 0");
+    assert.dom(button).doesNotExist();
+    appEvents.trigger("post:created", { category_id: 10 });
+    await settled();
+    assert.dom(empty).doesNotExist();
+    assert.dom(button).hasText("Documents 1");
+    await click(button);
+    assert.true(open.calledTwice);
   });
 });

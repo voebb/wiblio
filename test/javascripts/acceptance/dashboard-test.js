@@ -2,12 +2,23 @@ import { click, settled, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import sinon from "sinon";
 import { acceptance } from "discourse/tests/helpers/qunit-helpers";
-import CategoryCounts from "../discourse/components/category-counts";
+import CategoryCounts from "../discourse/components/category-counts.gjs";
 
 acceptance("Wiblio Community | Dashboard", function (needs) {
+  let canManage;
+  let memberOperations;
+  let review;
+  let eventLobbies;
   needs.user();
+  needs.hooks.beforeEach(() => {
+    canManage = undefined;
+    memberOperations = undefined;
+    review = undefined;
+    eventLobbies = [];
+  });
   needs.settings({
     zlb_community_enabled: true,
+    enable_emoji: true,
     discourse_events_enabled: true,
     discourse_post_event_enabled: true,
   });
@@ -63,9 +74,29 @@ acceptance("Wiblio Community | Dashboard", function (needs) {
       return helper.response(emptyTopicListResponse);
     });
 
+    server.get("/zlb-community/c/7/management.json", () =>
+      helper.response({
+        categories: [
+          {
+            id: 7,
+            name: "Test Community",
+            color: "009999",
+            style_type: "square",
+          },
+        ],
+        subcategory_limit: 9,
+        subcategory_count: 0,
+        member_operations: memberOperations,
+        blocks: [],
+      })
+    );
+
     server.get("/zlb-community/c/7/dashboard.json", () => {
       return helper.response({
         community: {
+          can_manage: canManage,
+          review,
+          event_lobbies: eventLobbies,
           name: "Test Community",
           category: { id: 7, slug: "test-community" },
         },
@@ -128,6 +159,75 @@ acceptance("Wiblio Community | Dashboard", function (needs) {
         ],
       });
     });
+  });
+
+  test("keeps the active child queue scoped to its own dashboard", async function (assert) {
+    review = {
+      can_open: true,
+      queues: [
+        { category_id: 7, pending_count: 0 },
+        { category_id: 10, pending_count: 2 },
+      ],
+    };
+    const service = this.container.lookup("service:community-category-service");
+    await visit("/zlb-community/c/7/dashboard");
+    assert.deepEqual(service.reviewQueues, [review.queues[1]]);
+    await visit("/zlb-community/c/8/dashboard");
+    assert.deepEqual(service.reviewQueues, []);
+    assert.false(service.showEmptyReview);
+  });
+
+  test("distinguishes an empty review role from a link to a native empty queue", async function (assert) {
+    const service = this.container.lookup("service:community-category-service");
+    const queue = { category_id: 7, pending_count: 0 };
+    review = { can_open: false, queues: [queue] };
+    await visit("/zlb-community/c/7/dashboard");
+    assert.true(service.showEmptyReview);
+    assert.deepEqual(service.reviewQueues, []);
+    await visit("/zlb-community/c/8/dashboard");
+    review = { can_open: true, queues: [queue] };
+    await visit("/zlb-community/c/7/dashboard");
+    assert.false(service.showEmptyReview);
+    assert.deepEqual(service.reviewQueues, [queue]);
+  });
+
+  test("only offers management while the current dashboard grants it", async function (assert) {
+    await visit("/zlb-community/c/7/dashboard");
+    assert.dom(".w-manage-community").doesNotExist();
+    canManage = true;
+    await visit("/zlb-community/c/8/dashboard");
+    assert.dom(".w-manage-community").doesNotExist();
+    await visit("/zlb-community/c/7/dashboard");
+    assert.dom(".w-manage-community").exists({ count: 1 });
+    canManage = false;
+    await visit("/zlb-community/c/8/dashboard");
+    await visit("/zlb-community/c/7/dashboard");
+    assert.dom(".w-manage-community").doesNotExist();
+  });
+
+  test("uses the current community's member operations, including the first permitted action", async function (assert) {
+    canManage = true;
+    memberOperations = ["unblock", "block_all"];
+    await visit("/zlb-community/c/7/dashboard");
+    await click(".w-manage-community");
+    await click('.w-manager__tabs [data-tab="members"]');
+    const select = ".w-manager__fields .select-kit";
+    assert
+      .dom(select + " .select-kit-header")
+      .includesText("Lift community block");
+    await click(select + " .select-kit-header");
+    assert.dom('.select-kit-row[data-value="block_all"]').exists();
+    assert.dom('.select-kit-row[data-value="invite"]').doesNotExist();
+    assert.dom('.select-kit-row[data-value="ban"]').doesNotExist();
+  });
+
+  test("does not infer member operations from an older response", async function (assert) {
+    canManage = true;
+    await visit("/zlb-community/c/7/dashboard");
+    await click(".w-manage-community");
+    assert.dom('.w-manager__tabs [data-tab="members"]').doesNotExist();
+    assert.dom('.w-manager__tabs [data-tab="emojis"]').exists();
+    assert.dom("#zlb-category-name").exists();
   });
 
   test("renders the dashboard header with community name", async function (assert) {
@@ -222,6 +322,36 @@ acceptance("Wiblio Community | Dashboard", function (needs) {
         "href",
         "/t/game-night/44/1",
         "the event keeps its own link"
+      );
+    assert
+      .dom(".qa-dashboard-lobby")
+      .doesNotExist("events without a lobby only have their topic link");
+  });
+
+  test("keeps each lobby next to its event even beyond the calendar limit", async function (assert) {
+    eventLobbies = [
+      { event_id: 124, name: "Reading" },
+      { event_id: 123, name: "Tabletop" },
+    ];
+
+    await visit("/zlb-community/c/7/dashboard");
+
+    const row = ".w-community-upcoming-events-list li";
+    assert.dom(row).exists({ count: 2 }, "the listed event is not duplicated");
+    assert
+      .dom(row + ' a[href="/t/game-night/44/1"] + a')
+      .hasText("Lobby →", "the action is a short link")
+      .hasAttribute(
+        "href",
+        "/zlb-community/c/7/event/123/lobby",
+        "the event id determines the destination"
+      );
+    assert
+      .dom(row + ' a[href="/p/124"] + a')
+      .hasAttribute(
+        "href",
+        "/zlb-community/c/7/event/124/lobby",
+        "a lobby missing from the calendar stays reachable"
       );
   });
 

@@ -6,6 +6,41 @@ module ZlbCommunity
       new(...).call
     end
 
+    def self.lobbies(category, guardian:, permanent_id:)
+      return [] unless PermanentLobby.available?
+
+      events = call(category, guardian:).where(chat_enabled: true).order(:id).to_a
+      return [] if events.empty?
+
+      registered = PermanentLobby.registered_event_ids(events.map(&:id))
+      channels = {}
+      if permanent_id
+        channels[
+          ZlbCommunity.events_namespace::Event.where(id: permanent_id).pick(:chat_channel_id)
+        ] = nil
+      end
+
+      events.each do |event|
+        next if registered.include?(event.id) || channels.key?(event.chat_channel_id)
+
+        post = event.post
+        next unless post && !post.hidden? && guardian.can_see_post?(post)
+
+        channel = event.chat_channel
+        next unless channel&.open? && channel.chatable_type == "Category"
+        unless channel.chatable_id == post.topic.category_id &&
+                 guardian.can_join_chat_channel?(channel)
+          next
+        end
+
+        channels[channel.id] = {
+          event_id: event.id,
+          name: channel.name.presence || post.topic.title,
+        }
+      end
+      channels.values.compact
+    end
+
     def call
       ZlbCommunity.events_namespace::Event.where(id: event_ids).includes(
         :chat_channel,

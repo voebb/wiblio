@@ -63,6 +63,7 @@ groups. Use a dedicated member group with no elevated site permissions.
 | --- | --- |
 | Categories | Edit name, color, icon and emoji of the root and directly moderated children. On creation choose community members and moderators, or moderators only. The server derives groups from the root. Existing permissions stay intact. |
 | Cover image | Select JPEG, PNG or WebP up to 10 MB. Preview the centered 3∶1 crop. The server re-encodes the JPEG and checks dashboard access on each read. Reset restores the site default. |
+| Emojis | Add or delete up to 50 emojis for posts and category chats in this community. |
 | Members | Invite an existing Wiblio username. The account receives a 14-day invitation on its next page load. Acceptance rechecks the inviter, group mapping and entry blocks. Site sign-in stays separate. |
 | Remove | End the membership or also block future entry. The account and other memberships stay active. Website admins receive an in-app notification. People without another community get guidance and a link to the forum. |
 | Block new joins | Only site admins can set or lift a central block. A central block preserves existing memberships and applies independently of local blocks. Lifting a block does not enroll anyone. |
@@ -84,6 +85,176 @@ messages, system posts and unrelated forums are outside the extension.
 For regression checks run the request specs in
 `spec/requests/community_management_spec.rb` with the plugin loaded in
 the Discourse test environment.
+
+## Community emojis
+
+Open **Manage community → Emojis**, choose a PNG, JPEG or WebP up to 2 MB,
+and enter a shortcode such as `reading_owl`. The client preserves the aspect
+ratio and transparency on a square canvas of at most 128 pixels. The server
+validates and re-encodes the PNG. Site admins and root moderators can add
+and remove emojis. Disabling the site emoji setting hides this feature.
+
+Open the emoji picker in a post, chat message or chat reaction. The group
+icon at the bottom of the sidebar opens **Community emojis**. Search by
+name or type `:reading_owl:` in a message. The current topic, draft or
+category channel determines the collection. Direct subcategories share
+the parent collection unless they have their own community.
+
+In direct chats the server checks the memberships of all participants,
+including people who muted the chat. Each shared community gets its own
+heading. The picker adds the image ID to ambiguous shortcodes, for example
+`:reading_owl~42:`. A new conversation needs a saved chat channel before
+the picker can check its participants. A chat reaction carries an opaque
+image ID. Chat validates the collection again when adding a reaction.
+
+The plugin stores images in the plugin store and checks dashboard access
+for each list and image request. Names must be unique within the community
+and cannot shadow existing site emojis. The shortcode stays in the text.
+Moving a topic resolves it against the destination community. Deleting an
+emoji leaves the shortcode visible until the name is used again. Removing
+the community link clears the collection. Profile status, private forum
+messages, site favorites, email and category icons use the standard
+Discourse emoji set. The plugin never registers a community upload as
+a site emoji.
+
+## Checking community permissions
+
+The plugin evaluates each action for the current Discourse guardian and a
+specific target. Assign roles with the existing group and category settings.
+The dashboard, post menu, MCP and admin assistant use the same decisions.
+
+| Action | Target | Result in `wiblio_check_community_access` |
+| --- | --- | --- |
+| `community.create` | Account | `can_open_creation` and, with category moderation enabled, `can_create_community` |
+| `community.default` | Account | `is_default_community` for the selected community |
+| `lobby.join` | Community | `can_join_lobby` for its permanent event |
+| `community.view` | Community | `community_access` |
+| `community.manage` | Community | `can_manage` |
+| `category.edit` | Community and category | `categories[].can_edit` |
+| `post.moderate_local` | Visible post in this community | `post.can_manage_community_post` |
+
+Pass `category_id` for the community. Add `post_id` to check a particular
+post. The response omits `post` when no ID is supplied. Only site admins can
+supply another user's `username`. Results describe the selected account,
+and the caller's own visibility still limits the lookup.
+
+For example, someone who moderates a single subcategory can have local post
+tools there while `can_manage` and `can_edit` remain false. The existing
+`can_moderate` flag describes general moderation. Never use it to authorize
+a category edit. Each write checks its own prerequisites and MCP scope.
+
+### Creation, landing page and lobby
+
+The creation grant comes from the configured groups or site administration.
+Preview and creation also require category moderation. A valid name is still
+required. After waiting for the name lock, Wiblio checks the current account
+and settings again before creating either group.
+
+The landing page selects the first visible membership by category ID.
+A moderated community is a fallback when category moderation is enabled.
+Site staff keep the forum home page. The access report only says whether
+the selected community is the landing page for that account.
+
+The permanent lobby requires a member or site administrator with access to
+the private community, private event, visible post and open chat channel.
+The dashboard, welcome page and direct URL all check the configured host
+and require the calendar plugin to be enabled. Moving a topic keeps its event
+registered and prevents the new location from treating it as ordinary chat.
+A separately linked child community has its own lobby. Ordinary event chats keep their
+own routes. The access report returns no lobby event or channel identifiers.
+
+### Logos and shared files
+
+The access report uses the installed plugins' own policies for the selected
+account. Unavailable integrations return `false`. No invitation links, QR
+data, file names, document contents or cloud credentials are included.
+
+| Action | Report field | What it checks |
+| --- | --- | --- |
+| `logo.use` | `can_use_logo` | Access to the named community logo editor |
+| `logo.generate_qr` | `can_generate_qr` | Permission to manage a QR invitation for this community |
+| `logo.create_invitation` | `can_create_qr_invitation` | The QR policy, a dedicated member group and a positive invitation limit |
+| `handout.read` | `post.can_read_handout` | Read access to the original post and the presence of a protected handout |
+| `office.modify_post` | `post.can_modify_office_post` | A configured Office plugin and its editing policy for the selected post |
+
+Supply `post_id` for the last two fields. A re-share does not grant access
+to the original. A separately linked child community owns its own handouts.
+An account that only moderates a child category can have Office edit
+rights there without access to the parent community's protected handouts.
+The Office check is local. It does not contact Nextcloud, verify a share,
+or grant an MCP client permission to edit files. Invitations still require
+a request from the acting account and are subject to rate limits.
+
+### Inspect permissions as an administrator
+
+Open **Admin → Plugins → Wiblio → Check permissions** at
+`/admin/plugins/wiblio/permissions`. Choose the account, community and
+action. For local checks, select the category. A post, topic or pending
+review requires its internal ID. A post number within a topic is not a
+post ID. The inspector uses the existing permission registry and the
+same visible community and post scopes as MCP.
+
+The result includes a management link and guidance on what to check.
+No memberships, settings or claims change. The inspection never opens a
+Nextcloud document or issues a QR invitation. An allowed action can
+still have additional input, quota or version checks when it runs.
+Only site admins can request this page or its data. A change to any
+selection clears the previous result.
+
+
+### Review queues and assignments
+
+The community sidebar lists categories with a direct moderation assignment.
+Staff retain their general Discourse queue. A zero appears beside the
+dashboard when Discourse has no review page available yet. Once the page
+is available, each category with pending cases links to its own Discourse
+filter. If all queues are empty, a single link with a zero remains.
+
+| Question | Check |
+| --- | --- |
+| Who is responsible for a category? | `review.sidebar` gives `categories[].assigned_reviewer` for local moderation assignments. |
+| Who has review access? | `review.queue` gives `categories[].can_review` including staff. This works even before the first case arrives. |
+| Can I claim a topic or decide a case? | `review.claim` and `review.decide` check the specific target. The server verifies the claim, available action and case version when acting. |
+| Which assignments are visible? | `assignments.list` checks access to the community. Discourse Assign filters individual topics and posts. |
+| Can I change this assignment? | `assignments.change_topic` and `assignments.change_post` require a discoverable topic, a visible target and permission from Assign. Supply `post_id` for `post.can_assign` in the access report. |
+
+The sidebar counts pending items in Discourse's native category view.
+`wiblio_list_community_reviewables` reports `pending_count` across all
+pages of its own supported flags and queued posts. These numbers can differ.
+The ordinary access report contains no counts or case data. A separately
+linked child community has its own queue and assignments.
+
+### Who can change membership?
+
+`is_group_owner` reports the actual owner flag on the linked group. An
+owner can manage regular group membership through Discourse. Community
+management and site-wide blocks require separate permissions. Manually
+granted ownership survives removal from the community moderator group.
+
+`member_operations` lists the actions available to the selected account
+in this community. The management dialog receives only the web actions.
+
+| Where | Operations | Required access |
+| --- | --- | --- |
+| Management dialog | `invite`, `remove`, `ban` | Community management and a dedicated member group |
+| Management dialog | `unblock` | Community management for that community |
+| Management dialog | `block_all`, `unblock_all` | Site administrator with community management access |
+| MCP membership tool | `add_direct`, `remove_direct` | Community visibility and Discourse group editing rights. The group must not grant category moderation. |
+
+An invitation requires acceptance. A confirmed direct change uses
+`mcp:wiblio:members:write` and takes effect immediately. The server
+rechecks permissions when processing a change and when accepting an
+invitation. A listed action can still fail for a specific person, for
+example if they have a join block or are a protected group owner.
+
+### Extending the checks
+
+Developers can find the action definitions in
+[PermissionRegistry](app/services/zlb_community/permission_registry.rb) and
+the checks in [Permissions](app/services/zlb_community/permissions.rb).
+Add a role or target regression case in
+[the permission tests](spec/services/zlb_community/permissions_spec.rb)
+before extending a rule.
 
 ## Community administration over MCP
 
@@ -187,6 +358,11 @@ The Wiblio admin assistant requires Discourse AI with the native `AdminAssistant
 and its tool groups. The integration stays inactive on Discourse 2026.11,
 which provides the earlier assistant API. The community and Office features
 work independently of the assistant.
+
+Enable direct messages in Chat for the admin-only agent to show the assistant
+in the admin sidebar. The button opens the existing direct chat in a drawer
+over the current page. Community creation stays in the regular sidebar.
+Wiblio tools require a private conversation with the authorized administrator.
 
 ### Tests
 

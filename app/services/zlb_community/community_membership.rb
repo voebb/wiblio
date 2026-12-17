@@ -37,7 +37,12 @@ module ::ZlbCommunity
     end
 
     def self.respond!(user, id, answer)
-      user.with_lock do
+      User.transaction do
+        if answer == "accept"
+          target = MembershipAuthorization.lock!(category_id: id, user:)
+        else
+          user.lock!
+        end
         data = PluginStore.get(INBOX, user.id.to_s) || {}
         if answer == "dismiss"
           data.delete("removed")
@@ -47,12 +52,12 @@ module ::ZlbCommunity
           raise Discourse::NotFound unless invitation
           if answer == "accept"
             raise Discourse::InvalidAccess if invitation["expires"] < Time.now.to_i
-            root = Category.find_by(id: id)
+            root = target.link&.category
             actor = User.find_by(id: invitation["actor"], active: true)
             unless actor && !actor.suspended? && root&.community_group&.id == invitation["group"]
               raise Discourse::InvalidAccess
             end
-            new(Guardian.new(actor), root).accept!(user)
+            new(Guardian.new(actor), root).accept!(target)
             data.delete("removed")
           end
         end
@@ -65,14 +70,15 @@ module ::ZlbCommunity
       @root = root
       @group = root.community_group
       @actor = guardian.user
-      unless @group && CommunityAccess.can_manage_category?(guardian, root)
-        raise Discourse::InvalidAccess
-      end
+      @permissions = Permissions.new(guardian)
+      raise Discourse::InvalidAccess unless @permissions.allowed?("community.manage", target: root)
     end
 
     def blocks
       rows = PluginStoreRow.where(plugin_name: BLOCKS)
-      rows = rows.where("key LIKE ?", "%:#{@root.id}") unless @guardian.is_admin?
+      unless @permissions.allowed?("members.read_all_blocks", target: @root)
+        rows = rows.where("key LIKE ?", "%:#{@root.id}")
+      end
       records = rows.order(id: :desc).pluck(:value).map { |value| JSON.parse(value) }
       names = User.where(id: records.pluck("user_id")).pluck(:id, :username).to_h
       records.filter_map do |record|
@@ -83,25 +89,27 @@ module ::ZlbCommunity
 
     def change!(params)
       operation = params.require(:operation)
+      if PermissionRegistry::WEB_MEMBER_OPERATIONS.exclude?(operation)
+        raise Discourse::InvalidParameters
+      end
       raise Discourse::InvalidParameters unless params[:username].is_a?(String)
       user = User.human_users.find_by_username(params[:username].strip)
       raise Discourse::NotFound unless user
-      user.with_lock do
+      User.transaction do
+        target = MembershipAuthorization.lock!(category_id: @root.id, user:)
         raise Discourse::InvalidAccess if user.staff? || user == @actor
+        membership = authorize_change!(operation, target)
         case operation
         when "block_all", "unblock_all"
-          raise Discourse::InvalidAccess unless @guardian.is_admin?
           update_block!(user, GLOBAL, operation == "block_all", params[:reason])
         when "unblock"
           update_block!(user, @root.id, false, nil)
         when "invite", "remove", "ban"
-          ensure_member_group!(user)
+          ensure_ordinary_member!(user, membership)
           data = PluginStore.get(INBOX, user.id.to_s) || {}
           data["invitations"] ||= {}
           if operation == "invite"
-            if @group.group_users.exists?(user: user) || user.suspended? || !user.active?
-              raise Discourse::InvalidAccess
-            end
+            raise Discourse::InvalidAccess if membership || user.suspended? || !user.active?
             self.class.check_join!(@group.id, [user.id])
             data["invitations"][@root.id.to_s] = {
               group: @group.id,
@@ -111,7 +119,7 @@ module ::ZlbCommunity
             }
             notify(user, "invite", @actor.username)
           else
-            raise Discourse::InvalidAccess unless @group.group_users.exists?(user: user)
+            raise Discourse::InvalidAccess unless membership
             update_block!(user, @root.id, true, params[:reason]) if operation == "ban"
             removed = GroupManager.new(@group).remove([user.id])
             raise Discourse::InvalidAccess if removed.empty?
@@ -137,19 +145,28 @@ module ::ZlbCommunity
       end
     end
 
-    def accept!(user)
-      ensure_member_group!(user)
+    def accept!(target)
+      user = target.user
+      membership = authorize_change!("invite", target)
+      ensure_ordinary_member!(user, membership)
       added = GroupManager.new(@group).add([user.id])
       GroupActionLogger.new(@actor, @group).bulk_log_add_users_to_group(added) if added.any?
     end
 
     private
 
-    def ensure_member_group!(user)
-      CategoryCommunityGroup.lock.find_by!(category_id: @root.id, group_id: @group.id)
-      if !CommunityAccess.dedicated_member_group?(@group, @root) ||
-           @group.group_users.exists?(user: user, owner: true) ||
-           GroupUser.exists?(user: user, group_id: @root.moderating_group_ids)
+    def authorize_change!(operation, target)
+      access = target.authorize!(@guardian, group_id: @group.id, operation:)
+      @root = access.community
+      @group = @root.community_group
+      @actor = access.guardian.user
+      access.membership
+    rescue ActiveRecord::RecordNotFound
+      raise Discourse::InvalidAccess
+    end
+
+    def ensure_ordinary_member!(user, membership)
+      if membership&.owner? || GroupUser.exists?(user: user, group_id: @root.moderating_group_ids)
         raise Discourse::InvalidAccess
       end
     end

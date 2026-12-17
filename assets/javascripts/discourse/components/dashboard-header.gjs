@@ -2,6 +2,8 @@ import Component from "@glimmer/component";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { trustHTML } from "@ember/template";
+import PluginOutlet from "discourse/components/plugin-outlet";
+import lazyHash from "discourse/helpers/lazy-hash";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import DButton from "discourse/ui-kit/d-button";
@@ -57,6 +59,18 @@ class DashboardHeader extends Component {
       @subtitle={{this.subtitle}}
       @title={{this.title}}
     >
+      <:title>
+        {{this.title}}
+        {{#if @model.community.can_manage}}
+          <PluginOutlet
+            @name="wiblio-function-help"
+            @outletArgs={{lazyHash
+              feature="management"
+              categoryId=@model.community.category.id
+            }}
+          />
+        {{/if}}
+      </:title>
       <:backgroundImage>
         <DLightDarkImg
           alt=""

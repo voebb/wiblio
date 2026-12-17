@@ -8,7 +8,7 @@ module ::ZlbCommunity
         .freeze
 
     def initialize(guardian, post)
-      raise Discourse::InvalidAccess unless guardian.wiblio_post_root(post)
+      raise Discourse::InvalidAccess unless Permissions.new(guardian).post_root(post)
       @guardian = guardian
       @post = post
     end
