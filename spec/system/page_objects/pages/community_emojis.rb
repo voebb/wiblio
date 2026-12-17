@@ -37,9 +37,41 @@ module PageObjects
 
       def has_community_section?(code)
         page.has_css?(
-          ".emoji-picker__sections-nav button:last-child[data-section='w-community'] img",
-        ) { |icon| icon.evaluate_script("this.naturalWidth > 0") } &&
-          page.has_css?(".emoji-picker__section:last-child.w-emoji-picker img[alt='#{code}']")
+          ".emoji-picker__sections-nav button:last-child[data-section='w-community'] .d-icon-users",
+        ) && page.has_css?(".emoji-picker__section:last-child.w-emoji-picker img[alt='#{code}']")
+      end
+
+      def has_no_community_section?
+        page.has_css?(".emoji-picker__sections-nav") &&
+          page.has_no_css?("[data-section='w-community']")
+      end
+
+      def open_reactions(message)
+        PageObjects::Pages::ChatChannel.new.hover_message(message)
+        find(".chat-message-actions-container[data-id='#{message.id}'] .react-btn").click
+      end
+
+      def open_mobile_reactions(message)
+        PageObjects::Pages::ChatChannel.new.messages.find(message).open_mobile_actions
+        find(".chat-message-actions .react-btn").click
+      end
+
+      def open_more
+        click_link(I18n.t("js.composer.more_emoji"))
+      end
+
+      def has_reaction?(code)
+        page.has_css?(
+          ".w-emoji-reactions button[aria-pressed='true'] img[alt='#{code}']",
+        ) { |image| image.evaluate_script("this.naturalWidth > 0") }
+      end
+
+      def remove_reaction(code)
+        find(".w-emoji-reactions button[title='#{code}']").click
+      end
+
+      def has_no_reactions?
+        page.has_no_css?(".w-emoji-reactions")
       end
 
       def show_section

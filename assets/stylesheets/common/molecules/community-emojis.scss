@@ -20,6 +20,16 @@
   display: none;
 }
 
+.emoji-picker .w-emoji-picker__trigger {
+  flex: none;
+  min-inline-size: 2.6875rem;
+  min-block-size: 2.6875rem;
+
+  .d-icon {
+    font-size: var(--font-up-2);
+  }
+}
+
 .emoji-picker .w-emoji-picker__option {
   box-sizing: content-box;
   min-height: 0;

@@ -1,7 +1,7 @@
 import Component from "@glimmer/component";
 import { tracked } from "@glimmer/tracking";
-import { get } from "@ember/helper";
 import { action } from "@ember/object";
+import { getOwner } from "@ember/owner";
 import didInsert from "@ember/render-modifiers/modifiers/did-insert";
 import { service } from "@ember/service";
 import { modifier } from "ember-modifier";
@@ -10,6 +10,7 @@ import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dObserveIntersection from "discourse/ui-kit/modifiers/d-observe-intersection";
 import { i18n } from "discourse-i18n";
+import { messageForTrigger } from "./community-chat-reactions.gjs";
 
 // Channel and thread editors can coexist. Only the composer containing the
 // trigger owns this picker, even when a different channel is being viewed.
@@ -74,8 +75,10 @@ export default class CommunityEmojiPicker extends Component {
   @tracked active = false;
 
   get catalog() {
-    if (this.targets?.chat) {
-      return this.communityEmojis.forChannel(this.targets.chat.channel);
+    const channel = this.targets?.chat?.channel ?? this.targets?.channel;
+    if (channel) {
+      const catalog = this.communityEmojis.forChannel(channel);
+      return catalog?.checking ? undefined : catalog;
     }
     if (this.targets) {
       return this.communityEmojis.forComposer;
@@ -91,26 +94,66 @@ export default class CommunityEmojiPicker extends Component {
     return term ? emojis.filter((emoji) => emoji.name.includes(term)) : emojis;
   }
 
+  get groups() {
+    const groups = new Map();
+    for (const emoji of this.matches) {
+      const title = emoji.community ?? i18n("wiblio_emojis.title");
+      if (!groups.has(title)) {
+        groups.set(title, { title, emojis: [] });
+      }
+      groups.get(title).emojis.push(emoji);
+    }
+    return [...groups.values()];
+  }
+
   @action
   attach(element) {
     const picker = element.closest(".emoji-picker");
     const identifier = picker.closest(".composer-picker")
       ? "composer-picker"
       : "emoji-picker";
-    const trigger = this.menu.getByIdentifier(identifier)?.triggerElement;
+    const menu = this.menu.getByIdentifier(identifier);
+    const trigger = menu?.trigger;
+    const select = menu?.options.data?.didSelectEmoji;
     const nav = picker.querySelector(".emoji-picker__sections-nav");
     const sections = picker.querySelector(".emoji-picker__sections");
-    if (!trigger || !nav || !sections) {
+    if (!menu || !nav || !sections) {
       return;
     }
 
-    if (trigger.matches("#reply-control .insert-composer-emoji")) {
+    if (trigger?.matches?.("#reply-control .insert-composer-emoji")) {
       this.targets = { nav, sections };
-    } else if (trigger.matches(".chat-composer-button.--emoji")) {
+    } else if (trigger?.matches?.(".chat-composer-button.--emoji")) {
       const chat = chatEditors.get(trigger.closest(".chat-composer"));
       if (chat) {
         this.targets = { nav, sections, chat };
       }
+    } else if (this.args.outletArgs.context === "chat") {
+      const chat = getOwner(this).lookup("service:chat");
+      if (trigger?.closest?.(".react-btn")) {
+        const message =
+          messageForTrigger(trigger) ?? chat?.activeMessage?.model;
+        if (message) {
+          this.targets = { nav, sections, message, channel: message.channel };
+        }
+      } else if (
+        select &&
+        chat?.activeChannel &&
+        (trigger === document.body || !trigger?.nodeType)
+      ) {
+        // Mobile's plus menu targets the body. The autocomplete menu uses a caret.
+        this.targets = { nav, sections, channel: chat.activeChannel, select };
+      }
+    } else if (
+      select &&
+      !trigger?.nodeType &&
+      this.communityEmojis.forComposer
+    ) {
+      this.targets = { nav, sections, select };
+    }
+    const channel = this.targets?.chat?.channel ?? this.targets?.channel;
+    if (channel?.isDirectMessageChannel) {
+      this.communityEmojis.forChannel(channel)?.recheck();
     }
   }
 
@@ -136,8 +179,12 @@ export default class CommunityEmojiPicker extends Component {
     // A native selection would add this name to site-wide favorites and
     // create a rich-editor emoji node backed by the global image registry.
     const text = `${emoji.code} `;
-    const chat = this.targets.chat;
-    if (chat) {
+    const { chat, message, select } = this.targets;
+    if (message) {
+      this.communityEmojis.react(message, emoji);
+    } else if (select) {
+      select(emoji.code.slice(1, -1));
+    } else if (chat) {
       if (chat.composer.disabled) {
         return;
       }
@@ -157,22 +204,16 @@ export default class CommunityEmojiPicker extends Component {
       {{#in-element this.targets.nav insertBefore=null}}
         <DButton
           class={{dConcatClass
-            "btn-flat emoji-picker__section-btn"
+            "btn-flat emoji-picker__section-btn w-emoji-picker__trigger"
             (if this.active "active")
           }}
           data-section="w-community"
           tabindex="-1"
           @action={{this.showSection}}
+          @ariaLabel="wiblio_emojis.title"
+          @icon="users"
           @title="wiblio_emojis.title"
-        >
-          <img
-            alt={{i18n "wiblio_emojis.title"}}
-            class="emoji"
-            height="18"
-            src={{get this.catalog.emojis "0.url"}}
-            width="18"
-          />
-        </DButton>
+        />
       {{/in-element}}
       {{#if this.matches.length}}
         {{#in-element this.targets.sections insertBefore=null}}
@@ -187,30 +228,30 @@ export default class CommunityEmojiPicker extends Component {
               threshold=0
             }}
           >
-            <div class="emoji-picker__section-title-container">
-              <h2 class="emoji-picker__section-title">{{i18n
-                  "wiblio_emojis.title"
-                }}</h2>
-            </div>
-            <div class="emoji-picker__section-emojis">
-              {{#each this.matches key="id" as |emoji index|}}
-                <DButton
-                  class="btn-flat emoji w-emoji-picker__option"
-                  data-emoji={{emoji.name}}
-                  tabindex={{if index "-1" "0"}}
-                  @action={{this.pick}}
-                  @actionParam={{emoji}}
-                  @translatedTitle={{emoji.code}}
-                >
-                  <img
-                    alt={{emoji.code}}
-                    height="24"
-                    src={{emoji.url}}
-                    width="24"
-                  />
-                </DButton>
-              {{/each}}
-            </div>
+            {{#each this.groups as |group|}}
+              <div class="emoji-picker__section-title-container">
+                <h2 class="emoji-picker__section-title">{{group.title}}</h2>
+              </div>
+              <div class="emoji-picker__section-emojis">
+                {{#each group.emojis key="id" as |emoji index|}}
+                  <DButton
+                    class="btn-flat emoji w-emoji-picker__option"
+                    data-emoji={{emoji.name}}
+                    tabindex={{if index "-1" "0"}}
+                    @action={{this.pick}}
+                    @actionParam={{emoji}}
+                    @translatedTitle={{emoji.code}}
+                  >
+                    <img
+                      alt={{emoji.code}}
+                      height="24"
+                      src={{emoji.url}}
+                      width="24"
+                    />
+                  </DButton>
+                {{/each}}
+              </div>
+            {{/each}}
           </div>
         {{/in-element}}
       {{/if}}

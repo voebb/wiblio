@@ -1,4 +1,5 @@
 import { withPluginApi } from "discourse/lib/plugin-api";
+import CommunityChatReactions from "../components/community-chat-reactions.gjs";
 import CommunityEmojiPicker, {
   ChatEmojiContext,
 } from "../components/community-emoji-picker.gjs";
@@ -25,6 +26,7 @@ export default {
       api.decorateCookedElement(decorateCommunityEmojis);
       if (api.decorateChatMessage) {
         api.renderInOutlet("chat-composer-inline-buttons", ChatEmojiContext);
+        api.renderInOutlet("chat-message-after", CommunityChatReactions);
         api.decorateChatMessage((element, helper, message) => {
           decorateCommunityEmojis(element, helper, message.channel);
         });

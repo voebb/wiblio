@@ -117,7 +117,7 @@ en:
     wiblio_emojis:
       tab: "Emojis"
       title: "Community emojis"
-      help: "Open the emoji picker in a post or category chat. Use the last icon in the navigation bar or search by name to find your community’s emojis. You can also type a shortcode such as :pinsel:."
+      help: "Open the emoji picker in a post, chat message or chat reaction. Use the group icon at the bottom or search by name. Direct chats only offer emojis from communities all participants belong to."
       name: "Shortcode without colons"
       name_hint: "Use 1 to 32 characters from a–z, 0–9, hyphens and underscores. Start with a letter or number."
       file: "PNG, JPEG or WebP up to 2 MB. Images are scaled down to fit within 128 × 128 pixels."

@@ -4,7 +4,7 @@ import { on } from "@ember/modifier";
 import { action } from "@ember/object";
 import { service } from "@ember/service";
 
-const SHORTCODE = /:([a-z0-9][a-z0-9_-]{0,31}):/g;
+const SHORTCODE = /:([a-z0-9][a-z0-9_-]{0,31})(?:~([1-9]\d{0,18}))?:/g;
 
 class InlineEmoji extends Component {
   @service communityEmojis;
@@ -13,7 +13,7 @@ class InlineEmoji extends Component {
 
   @cached
   get emoji() {
-    const { channel, preview, topic, name } = this.args.data;
+    const { channel, preview, topic, name, id } = this.args.data;
     let catalog;
     if (preview) {
       catalog = this.communityEmojis.forComposer;
@@ -22,7 +22,11 @@ class InlineEmoji extends Component {
     } else if (topic && !topic.isPrivateMessage) {
       catalog = this.communityEmojis.forCategory(topic.category);
     }
-    const emoji = catalog?.emojis.find((item) => item.name === name);
+    const emoji = catalog?.emojis.find((item) =>
+      id
+        ? item.id === id && item.name === name
+        : item.code === this.args.data.code
+    );
     return emoji?.url !== this.failedUrl ? emoji : null;
   }
 
@@ -79,6 +83,7 @@ export default function decorateCommunityEmojis(element, helper, channel) {
       node.before(node.data.slice(start, match.index), span);
       helper.renderGlimmer(span, InlineEmoji, {
         name: match[1],
+        id: Number(match[2]),
         code: match[0],
         channel,
         preview,

@@ -47,6 +47,10 @@ after_initialize do
 
   reloadable_patch do
     SiteSetting.singleton_class.prepend(ZlbCommunity::SiteSettingLabels)
+    if defined?(::Chat::MessageReactor) && defined?(::Chat::MessageSerializer)
+      ::Chat::MessageReactor.prepend(ZlbCommunity::ChatEmojiReactions::Reactor)
+      ::Chat::MessageSerializer.prepend(ZlbCommunity::ChatEmojiReactions::Serializer)
+    end
     Guardian.prepend(ZlbCommunity::CommunityPostPermissions)
     Guardian.prepend(ZlbCommunity::CommunityGroupVisibility)
     GroupManager.prepend(ZlbCommunity::CommunityJoinGuard)

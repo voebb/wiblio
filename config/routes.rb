@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 ::ZlbCommunity::Engine.routes.draw do
+  get "/chat/:channel_id/emojis" => "chat_emojis#index", :constraints => { channel_id: /[0-9]+/ }
   get "/c/:category_id/management" => "management#show"
   post "/c/:category_id/management/category" => "management#category"
   post "/c/:category_id/management/cover" => "management#cover"

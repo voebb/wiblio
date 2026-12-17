@@ -7,9 +7,66 @@ module ::ZlbCommunity
     MAX_SIDE = 128
     MAX_ENCODED_BYTES = 100_000
 
+    STORE_PREFIX = "wiblio-community-emojis:"
+
+    def self.reaction_id(emoji)
+      emoji[/\Awce~([1-9]\d{0,18})\z/, 1]&.to_i if emoji.is_a?(String)
+    end
+
+    def self.for_chat(guardian, channel)
+      return [] unless SiteSetting.zlb_community_enabled? && SiteSetting.enable_emoji?
+      return [] unless guardian.can_join_chat_channel?(channel)
+
+      roots =
+        if channel.direct_message_channel?
+          shared_roots(guardian, channel.chatable)
+        elsif channel.category_channel?
+          category = channel.chatable
+          root = category.community_group ? category : category.parent_category
+          CommunityAccess.can_view?(guardian, root) ? [root] : []
+        else
+          []
+        end
+      by_store = roots.index_by { |community| "#{STORE_PREFIX}#{community.id}" }
+      PluginStoreRow
+        .where(plugin_name: by_store.keys)
+        .order(:key, :id)
+        .pluck(:plugin_name, :id, :key)
+        .map do |store, id, name|
+          root = by_store.fetch(store)
+          { id: id, name: name, category_id: root.id, community_name: root.name }
+        end
+    end
+
+    def self.shared_roots(guardian, chat)
+      # A staff member can inspect a group chat without being a participant.
+      # Use the actual recipients, including those who muted the conversation.
+      ids = chat.direct_message_users.pluck(:user_id).uniq
+      return [] if ids.exclude?(guardian.user.id)
+
+      groups =
+        GroupUser
+          .where(user_id: ids)
+          .group(:group_id)
+          .having("COUNT(DISTINCT user_id) = ?", ids.size)
+          .select(:group_id)
+      roots = CategoryCommunityGroup.where(group_id: groups).select(:category_id)
+      Category
+        .secured(guardian)
+        .where(id: roots)
+        .includes(:category_community_group, :category_groups)
+        .select do |category|
+          !category.read_restricted? ||
+            category.category_groups.any? do |grant|
+              grant.group_id == category.category_community_group.group_id
+            end
+        end
+    end
+    private_class_method :shared_roots
+
     def initialize(category_id)
       @category_id = category_id
-      @rows = PluginStoreRow.where(plugin_name: "wiblio-community-emojis:#{category_id}")
+      @rows = PluginStoreRow.where(plugin_name: "#{STORE_PREFIX}#{category_id}")
     end
 
     def catalog

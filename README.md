@@ -92,21 +92,28 @@ ratio and transparency on a square canvas of at most 128 pixels. The server
 validates and re-encodes the PNG. Site admins and root moderators can add
 and remove emojis. Disabling the site emoji setting hides this feature.
 
-Open the standard emoji picker in a post or category chat. The last icon
-in the sidebar opens **Community emojis**. The first uploaded emoji in
-alphabetical order represents the group. You can also search by name or
-type `:reading_owl:`. Community emojis stay out of site-wide favorites.
-The current topic, draft or channel determines the collection. Direct
-subcategories share the parent collection unless they have their own
-community. Private messages and direct chats have no collection.
+Open the emoji picker in a post, chat message or chat reaction. The group
+icon at the bottom of the sidebar opens **Community emojis**. Search by
+name or type `:reading_owl:` in a message. The current topic, draft or
+category channel determines the collection. Direct subcategories share
+the parent collection unless they have their own community.
+
+In direct chats the server checks the memberships of all participants,
+including people who muted the chat. Each shared community gets its own
+heading. The picker adds the image ID to ambiguous shortcodes, for example
+`:reading_owl~42:`. A new conversation needs a saved chat channel before
+the picker can check its participants. A chat reaction carries an opaque
+image ID. Chat validates the collection again when adding a reaction.
 
 The plugin stores images in the plugin store and checks dashboard access
 for each list and image request. Names must be unique within the community
 and cannot shadow existing site emojis. The shortcode stays in the text.
 Moving a topic resolves it against the destination community. Deleting an
 emoji leaves the shortcode visible until the name is used again. Removing
-the community link clears the collection. Reactions, account status,
-email and category icons use Discourse’s standard emoji features.
+the community link clears the collection. Profile status, private forum
+messages, site favorites, email and category icons use the standard
+Discourse emoji set. The plugin never registers a community upload as
+a site emoji.
 
 ## Checking community permissions
 

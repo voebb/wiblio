@@ -65,7 +65,7 @@ module("Wiblio | Component | CommunityEmojis", function (hooks) {
     );
     await click(".insert-composer-emoji");
     const image = ".w-emoji-picker__option img";
-    const icon = ".emoji-picker__sections-nav button:last-child img";
+    const icon = ".emoji-picker__sections-nav button:last-child .d-icon-users";
     assert
       .dom(image)
       .hasAttribute(
@@ -73,13 +73,7 @@ module("Wiblio | Component | CommunityEmojis", function (hooks) {
         "/zlb-community/c/7/emojis/27.png",
         "the first group is available"
       );
-    assert
-      .dom(icon)
-      .hasAttribute(
-        "src",
-        "/zlb-community/c/7/emojis/27.png",
-        "its icon follows the site groups"
-      );
+    assert.dom(icon).exists("a neutral group icon follows site groups");
     assert
       .dom(".emoji-picker__section-btn[data-section='custom']")
       .exists("site custom groups remain available");
@@ -93,13 +87,7 @@ module("Wiblio | Component | CommunityEmojis", function (hooks) {
         "/zlb-community/c/8/emojis/28.png",
         "the same name resolves in the new community"
       );
-    assert
-      .dom(icon)
-      .hasAttribute(
-        "src",
-        "/zlb-community/c/8/emojis/28.png",
-        "the icon changes too"
-      );
+    assert.dom(icon).exists("the same icon represents both groups");
 
     target.value = { id: 9 };
     await settled();
@@ -116,7 +104,41 @@ module("Wiblio | Component | CommunityEmojis", function (hooks) {
     assert.strictEqual(
       this.emojis.forChannel({ isCategoryChannel: false, chatableId: 7 }),
       undefined,
-      "direct messages have no collection"
+      "unresolved channels have no collection"
+    );
+  });
+
+  test("isolates direct chats and distinguishes shared emojis with the same name", async function (assert) {
+    const channel = { isDirectMessageChannel: true, id: 44 };
+    let items = [
+      { id: 22, category_id: 7, name: "eule", community_name: "Mitte" },
+      { id: 32, category_id: 8, name: "eule", community_name: "West" },
+    ];
+    pretender.get("/zlb-community/chat/44/emojis.json", () =>
+      response({ emojis: items })
+    );
+    const catalog = this.emojis.forChannel(channel);
+    await settled();
+    assert.deepEqual(
+      catalog.emojis.map(({ code, url }) => [code, url]),
+      [
+        [":eule~22:", "/zlb-community/c/7/emojis/22.png"],
+        [":eule~32:", "/zlb-community/c/8/emojis/32.png"],
+      ]
+    );
+    items = [];
+    this.emojis.forChannel(channel).recheck();
+    assert.true(catalog.checking);
+    await settled();
+    assert.false(catalog.checking);
+    assert.deepEqual(
+      catalog.emojis,
+      [],
+      "reopening the picker checks current memberships"
+    );
+    assert.strictEqual(
+      this.emojis.forChannel({ isDirectMessageChannel: true }),
+      undefined
     );
   });
 
