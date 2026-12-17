@@ -188,8 +188,14 @@ export default class CommunityEmojiPicker extends Component {
       if (chat.composer.disabled) {
         return;
       }
-      chat.composer.editor.insertTypedText(text);
-      chat.composer.composer.focus();
+      const { editor, composer } = chat.composer;
+      if (editor?.insertTypedText) {
+        editor.insertTypedText(text);
+      } else {
+        const { textarea } = composer;
+        textarea.addText(textarea.getSelected(), text);
+      }
+      composer.focus();
     } else {
       this.appEvents.trigger("composer:insert-text", text);
     }
