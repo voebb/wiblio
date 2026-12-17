@@ -269,7 +269,8 @@ en:
       dashboard:
         upcoming_events:
           event_lobby: "Go to lobby “%{name}” →"
-          demo_lobby: "Go to demo lobby →"
+          demo_lobby: "Demo lobby"
+          lobby: "Lobby →"
           load_error: "The events could not be loaded."
           retry: "Try again"
           title: "Events"

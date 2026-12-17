@@ -50,18 +50,25 @@
   }
 }
 
-.w-community-upcoming-events__lobbies {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-block-start: var(--space-4);
-}
+.w-community-upcoming-events {
+  &__row {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+  }
 
-.w-community-upcoming-events__lobby {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  &__name {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
 
-  --d-button-default-bg-color: transparent;
+  &__lobby {
+    margin-inline-start: auto;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
 }
 
 .w-community-card--event__title {

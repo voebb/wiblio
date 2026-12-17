@@ -270,7 +270,8 @@ de:
       dashboard:
         upcoming_events:
           event_lobby: "Zur Lobby „%{name}“ →"
-          demo_lobby: "Zur Demo-Lobby →"
+          demo_lobby: "Demo-Lobby"
+          lobby: "Lobby →"
           title: "Veranstaltungen"
           no_events: "Aktuell stehen keine Veranstaltungen an. Hast du eine Idee für euer nächstes Treffen? Schreib deinen Vorschlag ins Forum!"
         forum:

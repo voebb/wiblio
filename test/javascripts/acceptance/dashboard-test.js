@@ -8,11 +8,13 @@ acceptance("ZLB Community | Dashboard", function (needs) {
   let canManage;
   let memberOperations;
   let review;
+  let eventLobbies;
   needs.user();
   needs.hooks.beforeEach(() => {
     canManage = undefined;
     memberOperations = undefined;
     review = undefined;
+    eventLobbies = [];
   });
   needs.settings({
     zlb_community_enabled: true,
@@ -94,6 +96,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
         community: {
           can_manage: canManage,
           review,
+          event_lobbies: eventLobbies,
           name: "Test Community",
           category: { id: 7, slug: "test-community" },
         },
@@ -319,6 +322,36 @@ acceptance("ZLB Community | Dashboard", function (needs) {
         "href",
         "/t/game-night/44/1",
         "the event keeps its own link"
+      );
+    assert
+      .dom(".qa-dashboard-lobby")
+      .doesNotExist("events without a lobby only have their topic link");
+  });
+
+  test("keeps each lobby next to its event even beyond the calendar limit", async function (assert) {
+    eventLobbies = [
+      { event_id: 124, name: "Reading" },
+      { event_id: 123, name: "Tabletop" },
+    ];
+
+    await visit("/zlb-community/c/7/dashboard");
+
+    const row = ".w-community-upcoming-events-list li";
+    assert.dom(row).exists({ count: 2 }, "the listed event is not duplicated");
+    assert
+      .dom(row + ' a[href="/t/game-night/44/1"] + a')
+      .hasText("Lobby →", "the action is a short link")
+      .hasAttribute(
+        "href",
+        "/zlb-community/c/7/event/123/lobby",
+        "the event id determines the destination"
+      );
+    assert
+      .dom(row + ' a[href="/p/124"] + a')
+      .hasAttribute(
+        "href",
+        "/zlb-community/c/7/event/124/lobby",
+        "a lobby missing from the calendar stays reachable"
       );
   });
 
