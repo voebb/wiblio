@@ -114,6 +114,22 @@ en:
         categories:
           zlb_community: "Wiblio"
   js:
+    wiblio_emojis:
+      tab: "Emojis"
+      title: "Community emojis"
+      help: "Use these emojis in your community’s posts and category chats. Choose one in the editor or type its shortcode, for example :reading_owl:."
+      name: "Shortcode without colons"
+      name_hint: "Use 1 to 32 characters from a–z, 0–9, hyphens and underscores. Start with a letter or number."
+      file: "PNG, JPEG or WebP up to 2 MB. Images are scaled down to fit within 128 × 128 pixels."
+      preview: "Emoji preview"
+      upload: "Upload emoji"
+      added: "The emoji :%{name}: is now available."
+      remove: "Delete :%{name}:"
+      confirm: "Delete :%{name}:? Existing posts will show the shortcode."
+      removed: "Deleted :%{name}:."
+      usage: "%{used} of %{limit} community emojis"
+      invalid_image: "Choose a valid PNG, JPEG or WebP image up to 2 MB."
+      load_failed: "Could not load emojis. Reopen community management to try again."
     zlb_manage:
       color_hint: "Enter six hex digits, e.g. 287570."
       title: "Manage community"

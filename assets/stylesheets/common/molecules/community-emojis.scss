@@ -1,0 +1,39 @@
+.w-emoji-manager {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+
+  &__item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-2);
+
+    code {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+  }
+}
+
+.w-emoji-picker {
+  inline-size: min(20rem, 80vw);
+  max-inline-size: 100%;
+  padding: var(--space-3);
+  box-sizing: border-box;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr));
+    gap: var(--space-1);
+    margin-block-start: var(--space-2);
+    max-block-size: min(18rem, 48dvh);
+    overflow-y: auto;
+  }
+
+  &__option {
+    justify-content: center;
+    min-block-size: 2.75rem;
+    padding: var(--space-1);
+  }
+}

@@ -5,6 +5,9 @@
   post "/c/:category_id/management/category" => "management#category"
   post "/c/:category_id/management/cover" => "management#cover"
   post "/c/:category_id/management/membership" => "management#membership"
+  scope "/c/:category_id", constraints: { category_id: /[0-9]+/ } do
+    resources :emojis, only: %i[index show create destroy], constraints: { id: /[0-9]+/ }
+  end
   get "/c/:category_id/cover" => "management#image"
   get "/c/:category_id/handouts/:post_id" => "handouts#show", :constraints => { post_id: /[0-9]+/ }
   post "/invitations/:category_id" => "community_invitations#respond"

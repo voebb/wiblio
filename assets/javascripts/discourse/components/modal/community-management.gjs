@@ -17,10 +17,12 @@ import DPickFilesButton from "discourse/ui-kit/d-pick-files-button";
 import { i18n } from "discourse-i18n";
 import communityRequest from "../../lib/community-request.js";
 import CommunityCategoryStyle from "../community-category-style.gjs";
+import CommunityEmojiManagement from "../community-emoji-management.gjs";
 import CommunitySelect from "../community-select.gjs";
 
 export default class CommunityManagement extends Component {
   @service appEvents;
+  @service siteSettings;
 
   @tracked data;
   @tracked error;
@@ -285,8 +287,17 @@ export default class CommunityManagement extends Component {
           {{#if this.memberOperations.length}}
             <DButton
               class={{if (eq this.tab "members") "btn-primary" "btn-flat"}}
+              data-tab="members"
               @action={{fn this.switchTab "members"}}
               @label="zlb_manage.members"
+            />
+          {{/if}}
+          {{#if this.siteSettings.enable_emoji}}
+            <DButton
+              class={{if (eq this.tab "emojis") "btn-primary" "btn-flat"}}
+              data-tab="emojis"
+              @action={{fn this.switchTab "emojis"}}
+              @label="wiblio_emojis.tab"
             />
           {{/if}}
         </div>
@@ -369,6 +380,8 @@ export default class CommunityManagement extends Component {
               @icon={{if this.selected "check" "plus"}}
               @label={{if this.selected "zlb_manage.save" "zlb_manage.create"}}
             />
+          {{else if (eq this.tab "emojis")}}
+            <CommunityEmojiManagement @rootId={{@model.id}} />
           {{else if (eq this.tab "cover")}}
             <div class="w-manager__field">
               <DPickFilesButton

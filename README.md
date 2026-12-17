@@ -61,6 +61,7 @@ groups. Use a dedicated member group with no elevated site permissions.
 | --- | --- |
 | Categories | Edit name, color, icon and emoji of the root and directly moderated children. On creation choose community members and moderators, or moderators only. The server derives groups from the root. Existing permissions stay intact. |
 | Cover image | Select JPEG, PNG or WebP up to 10 MB. Preview the centered 3∶1 crop. The server re-encodes the JPEG and checks dashboard access on each read. Reset restores the site default. |
+| Emojis | Add or delete up to 50 emojis for posts and category chats in this community. |
 | Members | Invite an existing Wiblio username. The account receives a 14-day invitation on its next page load. Acceptance rechecks the inviter, group mapping and entry blocks. Site sign-in stays separate. |
 | Remove | End the membership or also block future entry. The account and other memberships stay active. Website admins receive an in-app notification. People without another community get guidance and a link to the forum. |
 | Block new joins | Only site admins can set or lift a central block. A central block preserves existing memberships and applies independently of local blocks. Lifting a block does not enroll anyone. |
@@ -82,6 +83,28 @@ messages, system posts and unrelated forums are outside the extension.
 For regression checks run the request specs in
 `spec/requests/community_management_spec.rb` with the plugin loaded in
 the Discourse test environment.
+
+## Community emojis
+
+Open **Manage community → Emojis**, choose a PNG, JPEG or WebP up to 2 MB,
+and enter a shortcode such as `reading_owl`. The client preserves the aspect
+ratio and transparency on a square canvas of at most 128 pixels. The server
+validates and re-encodes the PNG. Site admins and root moderators can add
+and remove emojis. Disabling the site emoji setting hides this feature.
+
+Use **Community emojis** in the post toolbar, in the combined emoji picker
+when enabled, or in a category chat. Typing `:reading_owl:` works too.
+The current topic, draft or channel determines the collection. Direct
+subcategories share the parent collection unless they have their own
+community. Private messages and direct chats have no collection.
+
+The plugin stores images in the plugin store and checks dashboard access
+for each list and image request. Names must be unique within the community
+and cannot shadow existing site emojis. The shortcode stays in the text.
+Moving a topic resolves it against the destination community. Deleting an
+emoji leaves the shortcode visible until the name is used again. Removing
+the community link clears the collection. Reactions, account status,
+email and category icons use Discourse’s standard emoji features.
 
 ## Checking community permissions
 

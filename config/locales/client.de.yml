@@ -114,6 +114,22 @@ de:
         categories:
           zlb_community: "Wiblio"
   js:
+    wiblio_emojis:
+      tab: "Emojis"
+      title: "Community-Emojis"
+      help: "Diese Emojis sind in den Beiträgen und Kategorie-Chats deiner Community verfügbar. Wähle sie im Editor aus oder tippe das Kürzel, zum Beispiel :leseeule:."
+      name: "Kürzel ohne Doppelpunkte"
+      name_hint: "Verwende 1 bis 32 Zeichen. Erlaubt sind a–z, 0–9, Bindestriche und Unterstriche. Beginne mit einem Buchstaben oder einer Zahl."
+      file: "PNG, JPEG oder WebP bis 2 MB. Das Bild wird auf höchstens 128 × 128 Pixel verkleinert."
+      preview: "Vorschau des Emojis"
+      upload: "Emoji hochladen"
+      added: "Das Emoji :%{name}: ist jetzt verfügbar."
+      remove: "Emoji :%{name}: löschen"
+      confirm: "Emoji :%{name}: löschen? In bisherigen Beiträgen bleibt das Kürzel stehen."
+      removed: "Das Emoji :%{name}: wurde gelöscht."
+      usage: "%{used} von %{limit} Community-Emojis"
+      invalid_image: "Wähle ein gültiges PNG-, JPEG- oder WebP-Bild bis 2 MB aus."
+      load_failed: "Die Emojis konnten nicht geladen werden. Öffne die Verwaltung erneut."
     zlb_manage:
       color_hint: "Sechs Hex-Zeichen eingeben, z. B. 287570."
       title: "Community verwalten"

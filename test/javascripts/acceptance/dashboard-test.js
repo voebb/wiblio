@@ -16,6 +16,7 @@ acceptance("ZLB Community | Dashboard", function (needs) {
   });
   needs.settings({
     zlb_community_enabled: true,
+    enable_emoji: true,
     discourse_events_enabled: true,
     discourse_post_event_enabled: true,
   });
@@ -73,7 +74,14 @@ acceptance("ZLB Community | Dashboard", function (needs) {
 
     server.get("/zlb-community/c/7/management.json", () =>
       helper.response({
-        categories: [{ id: 7, name: "Test Community", color: "009999", style_type: "square" }],
+        categories: [
+          {
+            id: 7,
+            name: "Test Community",
+            color: "009999",
+            style_type: "square",
+          },
+        ],
         subcategory_limit: 9,
         subcategory_count: 0,
         member_operations: memberOperations,
@@ -199,9 +207,11 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     memberOperations = ["unblock", "block_all"];
     await visit("/zlb-community/c/7/dashboard");
     await click(".w-manage-community");
-    await click(".w-manager__tabs button:nth-child(3)");
+    await click('.w-manager__tabs [data-tab="members"]');
     const select = ".w-manager__fields .select-kit";
-    assert.dom(select + " .select-kit-header").includesText("Lift community block");
+    assert
+      .dom(select + " .select-kit-header")
+      .includesText("Lift community block");
     await click(select + " .select-kit-header");
     assert.dom('.select-kit-row[data-value="block_all"]').exists();
     assert.dom('.select-kit-row[data-value="invite"]').doesNotExist();
@@ -212,7 +222,8 @@ acceptance("ZLB Community | Dashboard", function (needs) {
     canManage = true;
     await visit("/zlb-community/c/7/dashboard");
     await click(".w-manage-community");
-    assert.dom(".w-manager__tabs button").exists({ count: 2 });
+    assert.dom('.w-manager__tabs [data-tab="members"]').doesNotExist();
+    assert.dom('.w-manager__tabs [data-tab="emojis"]').exists();
     assert.dom("#zlb-category-name").exists();
   });
 
