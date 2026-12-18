@@ -15,8 +15,15 @@ export default class CommunityCategoryService extends Service {
   #reviews = trackedObject(PreloadStore.get("wiblio:review-queues") ?? {});
   #reviewRequest = 0;
 
+  get #hasCommunityModel() {
+    return (
+      this.router.currentRouteName === "zlbCommunityDashboard" ||
+      this.router.currentRouteName === "zlbCommunityModeration"
+    );
+  }
+
   get reviewStatus() {
-    if (this.router.currentRouteName === "zlbCommunityDashboard") {
+    if (this.#hasCommunityModel) {
       return this.router.currentRoute?.attributes?.community?.review;
     }
     return this.#reviews[this.communityCategoryId];
@@ -69,7 +76,7 @@ export default class CommunityCategoryService extends Service {
 
   get communityCategoryId() {
     return (
-      this.#fromDashboardRoute() ??
+      this.#fromCommunityRoute() ??
       this.#fromCalendarRoute() ??
       this.#fromReviewRoute() ??
       this.#fromGroupRoute() ??
@@ -89,7 +96,7 @@ export default class CommunityCategoryService extends Service {
     ) {
       return;
     }
-    if (this.router.currentRouteName === "zlbCommunityDashboard") {
+    if (this.#hasCommunityModel) {
       this.#reviews[categoryId] = this.reviewStatus;
       return;
     }
@@ -126,8 +133,8 @@ export default class CommunityCategoryService extends Service {
     return null;
   }
 
-  #fromDashboardRoute() {
-    if (this.router.currentRouteName !== "zlbCommunityDashboard") {
+  #fromCommunityRoute() {
+    if (!this.#hasCommunityModel) {
       return null;
     }
     const categoryId =

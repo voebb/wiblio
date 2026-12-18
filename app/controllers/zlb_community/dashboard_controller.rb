@@ -5,7 +5,15 @@ module ::ZlbCommunity
     before_action :fetch_category_definition_topic_list, only: :index
 
     def review_status
-      render json: { review: CommunityReviewQueue.sidebar(guardian, @category.id) }
+      review = CommunityReviewQueue.sidebar(guardian, @category.id)
+      respond_to do |format|
+        format.html do
+          raise Discourse::InvalidAccess unless review
+          store_preloaded("wiblio:moderation", MultiJson.dump(review))
+          render "default/empty"
+        end
+        format.json { render json: { review: } }
+      end
     end
 
     def index

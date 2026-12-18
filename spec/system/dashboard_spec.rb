@@ -281,20 +281,30 @@ RSpec.describe "Community Dashboard" do
             expect(page).to have_css(".w-manager #zlb-category-name")
           end
 
-          it "shows a zero for assigned reviewers before Discourse opens its first queue" do
+          it "opens moderation before the first case and refreshes into the assigned queue" do
             moderation_group.add(user)
             visit "/zlb-community/c/#{category.id}/dashboard"
             within "[data-section-name='community-nav']" do
               expect(page).to have_no_css(
                 "[data-link-name='community-dashboard'] .sidebar-section-link-content-badge",
               )
-              within "[data-link-name='group-moderator-review-empty'][aria-disabled='true']:not([href])" do
+              within "[data-link-name='group-moderator-review-empty']" do
                 expect(page).to have_text("Review")
                 expect(page).to have_css(".sidebar-section-link-content-badge", exact_text: "0")
               end
+              click_link "Review"
             end
-            moderation_group.remove(user)
+            expect(page).to have_current_path("/zlb-community/c/#{category.id}/moderation")
+            expect(page).to have_text("No pending reviews")
             page.refresh
+            expect(page).to have_text("No pending reviews")
+
+            Fabricate(:reviewable_flagged_post, category:, topic:)
+            click_button "Refresh"
+            expect(page).to have_current_path("/review?category_id=#{category.id}")
+            expect(page).to have_text("Post flagged as")
+            moderation_group.remove(user)
+            visit "/zlb-community/c/#{category.id}/dashboard"
             within "[data-section-name='community-nav']" do
               expect(page).to have_no_css("[data-link-name^='group-moderator-review-']")
             end

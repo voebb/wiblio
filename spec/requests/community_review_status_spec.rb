@@ -18,6 +18,18 @@ RSpec.describe "Community review status" do
     JSON.parse(data["wiblio:review-queues"]) if data.key?("wiblio:review-queues")
   end
 
+  it "limits direct moderation page access to the assigned community" do
+    sign_in(member)
+    get "#{url}/moderation"
+    expect(response.status).to eq(403)
+
+    specialists.add(member)
+    get "#{url}/moderation"
+    expect(response.status).to eq(200)
+    get "/zlb-community/c/#{other.id}/moderation"
+    expect(response.status).to be_in([403, 404])
+  end
+
   it "distinguishes no role, an empty assigned queue, and a visible child queue" do
     sign_in(member)
     expect(status).to be_nil

@@ -7,6 +7,10 @@ export default function () {
     path: "/zlb-community/c/:category_id/dashboard",
   });
 
+  this.route("zlbCommunityModeration", {
+    path: "/zlb-community/c/:category_id/moderation",
+  });
+
   this.route("zlbCommunityWelcome", {
     path: "/zlb-community/c/:category_id/welcome",
   });

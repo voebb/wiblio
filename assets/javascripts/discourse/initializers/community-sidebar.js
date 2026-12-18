@@ -5,7 +5,6 @@ import { applyValueTransformer } from "discourse/lib/transformer";
 import DiscourseURL from "discourse/lib/url";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
-import EmptyReviewStatus from "../components/empty-review-status";
 
 export default {
   name: "zlb-community-sidebar",
@@ -108,11 +107,10 @@ export default {
           const EmptyReviewLink = class extends CommunityLink {
             name = "group-moderator-review-empty";
             prefixValue = "flag";
-            href = "#";
+            route = "zlbCommunityModeration";
             title = i18n("zlb_community.sidebar.review_empty");
             text = i18n("zlb_community.sidebar.review");
             badgeText = "0";
-            contentComponent = EmptyReviewStatus;
           };
 
           const CommunityReviewLink = class extends CommunityLink {
