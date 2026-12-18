@@ -5,6 +5,7 @@ import { applyValueTransformer } from "discourse/lib/transformer";
 import DiscourseURL from "discourse/lib/url";
 import Category from "discourse/models/category";
 import { i18n } from "discourse-i18n";
+import EmptyReviewStatus from "../components/empty-review-status";
 
 export default {
   name: "zlb-community-sidebar",
@@ -94,12 +95,6 @@ export default {
             title = i18n("zlb_community.sidebar.dashboard");
             text = i18n("zlb_community.sidebar.dashboard");
             prefixValue = "house";
-
-            get badgeText() {
-              return communityCategoryService.showEmptyReview
-                ? i18n("zlb_community.sidebar.review_empty")
-                : undefined;
-            }
           };
 
           const CommunityCalendarLink = class extends CommunityLink {
@@ -108,6 +103,16 @@ export default {
             title = i18n("zlb_community.sidebar.calendar");
             text = i18n("zlb_community.sidebar.calendar");
             prefixValue = "calendar-days";
+          };
+
+          const EmptyReviewLink = class extends CommunityLink {
+            name = "group-moderator-review-empty";
+            prefixValue = "flag";
+            href = "#";
+            title = i18n("zlb_community.sidebar.review_empty");
+            text = i18n("zlb_community.sidebar.review");
+            badgeText = "0";
+            contentComponent = EmptyReviewStatus;
           };
 
           const CommunityReviewLink = class extends CommunityLink {
@@ -201,6 +206,9 @@ export default {
               const links = [new CommunityDashboardLink()];
               if (communityCategoryService.communityGroupName) {
                 links.push(new CommunityMembersLink());
+              }
+              if (communityCategoryService.showEmptyReview) {
+                links.push(new EmptyReviewLink());
               }
               for (const queue of communityCategoryService.reviewQueues) {
                 links.push(new CommunityReviewLink(queue));

@@ -247,7 +247,7 @@ en:
         calendar: "Calendar"
         community_category: "Community Category"
         forum: "Forum"
-        review_empty: "Review · 0"
+        review_empty: "No pending reviews"
         review: "Review"
         members: "Members"
       calendar:

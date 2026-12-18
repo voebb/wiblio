@@ -285,13 +285,18 @@ RSpec.describe "Community Dashboard" do
             moderation_group.add(user)
             visit "/zlb-community/c/#{category.id}/dashboard"
             within "[data-section-name='community-nav']" do
-              expect(page).to have_text("Review · 0")
-              expect(page).to have_no_css('a[href^="/review"]')
+              expect(page).to have_no_css(
+                "[data-link-name='community-dashboard'] .sidebar-section-link-content-badge",
+              )
+              within "[data-link-name='group-moderator-review-empty'][aria-disabled='true']:not([href])" do
+                expect(page).to have_text("Review")
+                expect(page).to have_css(".sidebar-section-link-content-badge", exact_text: "0")
+              end
             end
             moderation_group.remove(user)
             page.refresh
             within "[data-section-name='community-nav']" do
-              expect(page).to have_no_text("Review · 0")
+              expect(page).to have_no_css("[data-link-name^='group-moderator-review-']")
             end
           end
 

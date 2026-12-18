@@ -248,7 +248,7 @@ de:
         calendar: "Kalender"
         community_category: "Community-Kategorie"
         forum: "Forum"
-        review_empty: "Prüfungen · 0"
+        review_empty: "Keine offenen Prüfungen"
         review: "Moderation"
         members: "Mitglieder"
       calendar:
