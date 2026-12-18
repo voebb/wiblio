@@ -301,8 +301,8 @@ RSpec.describe "Community Dashboard" do
 
             Fabricate(:reviewable_flagged_post, category:, topic:)
             click_button "Refresh"
-            expect(page).to have_current_path("/review?category_id=#{category.id}")
             expect(page).to have_text("Post flagged as")
+            expect(page).to have_current_path("/review?category_id=#{category.id}&sort_order=score")
             moderation_group.remove(user)
             visit "/zlb-community/c/#{category.id}/dashboard"
             within "[data-section-name='community-nav']" do
