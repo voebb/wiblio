@@ -5,6 +5,18 @@ module ::ZlbCommunity
     belongs_to :category
     belongs_to :group
 
+    def self.community_wide_category_ids(guardian)
+      return [] if guardian.anonymous?
+
+      # Every category permission level includes read access.
+      Category
+        .secured(guardian)
+        .joins(:category_groups, parent_category: :category_community_group)
+        .where(read_restricted: true)
+        .where("category_groups.group_id = zlb_community_category_community_groups.group_id")
+        .pluck(:id)
+    end
+
     after_save do
       if saved_change_to_group_id? && group_id_before_last_save
         ModeratorOwnership.sync!(group_id_before_last_save)

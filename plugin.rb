@@ -110,6 +110,10 @@ after_initialize do
   end
 
   if respond_to?(:register_preloaded_data)
+    register_preloaded_data("community-wide-category-ids") do |guardian|
+      ZlbCommunity::CategoryCommunityGroup.community_wide_category_ids(guardian)
+    end
+
     register_preloaded_data("review-queues") do |guardian|
       ZlbCommunity::CommunityReviewQueue.preload_sidebar(guardian)
     end
