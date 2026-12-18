@@ -10,7 +10,15 @@ RSpec.describe SessionController do
       Invite.generate(inviter, email: "invited@example.com", group_ids: [group.id], topic:)
     end
 
-    let(:login_code) { EmailLoginCode.generate!(email: invite.email) }
+    let(:verification_params) do
+      # Discourse #47967 renamed the request field to keep login codes out of logs.
+      code_param =
+        described_class.private_method_defined?(:login_code_service_params) ? :login_code : :code
+      {
+        code_param => EmailLoginCode.generate!(email: invite.email).code,
+        :invite_key => invite.invite_key,
+      }
+    end
 
     before do
       if !defined?(Invite::RedeemWithEmailCode)
@@ -25,11 +33,7 @@ RSpec.describe SessionController do
       ZlbCommunity::CategoryCommunityGroup.create!(category:, group:)
 
       post "/session/login-code/verify.json",
-           params: {
-             invite_key: invite.invite_key,
-             code: login_code.code,
-             username: "invited-person",
-           }
+           params: verification_params.merge(username: "invited-person")
 
       expect(response.status).to eq(200)
       expect(response.parsed_body).to include(
@@ -43,11 +47,7 @@ RSpec.describe SessionController do
       ZlbCommunity::CategoryCommunityGroup.create!(category:, group:)
       member = Fabricate(:user, email: invite.email)
 
-      post "/session/login-code/verify.json",
-           params: {
-             invite_key: invite.invite_key,
-             code: login_code.code,
-           }
+      post "/session/login-code/verify.json", params: verification_params
 
       expect(response.status).to eq(200)
       expect(response.parsed_body["redirect_url"]).to eq("/zlb-community/c/#{category.id}/welcome")
@@ -56,11 +56,7 @@ RSpec.describe SessionController do
 
     it "takes a non-community invitee to the invited topic" do
       post "/session/login-code/verify.json",
-           params: {
-             invite_key: invite.invite_key,
-             code: login_code.code,
-             username: "invited-person",
-           }
+           params: verification_params.merge(username: "invited-person")
 
       expect(response.status).to eq(200)
       expect(response.parsed_body["redirect_url"]).to eq(topic.relative_url)
